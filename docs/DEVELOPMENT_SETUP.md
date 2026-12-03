@@ -1,0 +1,3 @@
+# Ortam doğrulama
+
+Kurulum hazır kabul edilir. Repository kökünde PowerShell veya terminal aç. `git status`, `flutter --version`, `dart --version`, `flutter doctor -v`, `flutter devices`, `adb devices` çalıştır. Android cihazda USB debugging ve RSA iznini kontrol et. `flutter pub get`, `flutter analyze`, `flutter test`, `flutter run -d DEVICE_ID` ile smoke test yap. Flutter projesi yoksa ENG-02'de onaylı application ID ile oluştur; mevcut projeyi yeniden oluşturma. Windows desktop toolchain mobil hedef için şart değildir. iOS için Mac, Xcode, signing ve iPhone gerekir; yoksa BLOCKED. Sürüm ve cihaz kayıtlarını docs/environment.md içine ekle. Paket eklemeden önce pub.dev lisans, bakım, SDK uyumu ve changelog kontrolü; lockfile commit edilir.

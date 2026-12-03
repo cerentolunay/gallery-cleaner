@@ -1,0 +1,3 @@
+# GitHub Actions tasarımı
+
+ENG-02/29 sırasında gerçek Flutter SDK sürümü doğrulanıp workflow oluşturulur. PR ve main push tetikleyicisi; read-only contents izni; checkout ve Flutter setup action sürümleri doğrulanıp tercihen commit SHA ile pinlenir. Sıra: flutter pub get, dart format --output=none --set-exit-if-changed lib test, flutter analyze, flutter test. Native Android build ayrı job; iOS macOS runner ve signing gereksinimleri ayrı. PR job secret kullanmaz. Release job manuel onaylı ve korumalı environment üzerinden çalışır. Bu doküman çalışır workflow değildir; doğrulanmamış action veya SDK sürümü uydurmamak için YAML ENG-29 teslimatıdır.
