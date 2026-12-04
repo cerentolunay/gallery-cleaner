@@ -65,3 +65,19 @@ Android ve iOS uygulama kimlikleri geliştirmeye özel geçici değerlerdir. Yay
 | `flutter build apk --debug --no-pub` ve `aapt dump badging` | **PASS** | Android debug APK üretildi. Geçici paket kimliği korundu ve medya okuma izni eklenmedi. |
 | Fiziksel Android cihazda ENG-03 ekranı | **NOT RUN** | Örnek durumlar widget testinde doğrulandı. |
 | iOS derlemesi ve cihaz testi | **BLOCKED** | macOS ve Xcode gerekiyor. |
+
+## ENG-04 · 4 Aralık 2026
+
+- **Taban:** f04f8e4. GitHub üzerindeki birleştirme tabanı 364ce47 aynı kaynak ağacını içeriyor.
+- **Ortam:** Windows 11 x64, Flutter 3.44.0, Dart 3.12.0, Android SDK API 36.
+- **Test verisi:** İki albüme dağıtılmış 10 sentetik medya kaydı. Aynı çekim zamanına sahip kayıtlar ve eksik metadata eklendi.
+
+| Komut veya kontrol | Durum | Sonuç |
+|---|---|---|
+| `flutter pub get --offline --enforce-lockfile` | **PASS** | Mevcut kilit dosyasından bağımlılıklar kuruldu. |
+| `dart format lib test`, `flutter analyze --no-pub` | **PASS** | 24 Dart dosyası kontrol edildi. Analiz sorunu bulunmadı. |
+| `flutter test --no-pub` | **PASS** | 12 yeni domain ve sentetik kaynak testi ile 3 mevcut widget testi geçti. Kimlik eşitliği, nullable metadata, tarih sınırları, kararlı sayfalama, geçersiz cursor ve ayrı silme sonuçları doğrulandı. |
+| Dart VM üzerinde modeller ve portlar | **PASS** | Sentetik galeri, oturum model ve portları Flutter motoru olmadan derlenip çalıştı. |
+| `flutter build apk --debug --no-pub` ve `aapt dump badging` | **PASS** | APK üretildi. Geçici paket kimliği korundu ve medya okuma izni eklenmedi. |
+| Fiziksel Android doğrulaması | **NOT RUN** | Bu görevde sentetik veri ve platformdan bağımsız sözleşmeler test edildi. |
+| iOS derlemesi ve cihaz testi | **BLOCKED** | macOS ve Xcode gerekiyor. |

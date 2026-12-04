@@ -11,8 +11,7 @@ class GalleryPreviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final status = switch (ref.watch(galleryPreviewProvider)) {
       Success(:final value) => 'Sample photos: $value',
-      Failed(failure: Failure.galleryUnavailable) =>
-        'Sample gallery unavailable',
+      Failed() => 'Sample gallery unavailable',
     };
 
     return Scaffold(
