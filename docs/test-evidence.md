@@ -79,5 +79,10 @@ Android ve iOS uygulama kimlikleri geliştirmeye özel geçici değerlerdir. Yay
 | `flutter test --no-pub` | **PASS** | 12 yeni domain ve sentetik kaynak testi ile 3 mevcut widget testi geçti. Kimlik eşitliği, nullable metadata, tarih sınırları, kararlı sayfalama, geçersiz cursor ve ayrı silme sonuçları doğrulandı. |
 | Dart VM üzerinde modeller ve portlar | **PASS** | Sentetik galeri, oturum model ve portları Flutter motoru olmadan derlenip çalıştı. |
 | `flutter build apk --debug --no-pub` ve `aapt dump badging` | **PASS** | APK üretildi. Geçici paket kimliği korundu ve medya okuma izni eklenmedi. |
-| Fiziksel Android doğrulaması | **NOT RUN** | Bu görevde sentetik veri ve platformdan bağımsız sözleşmeler test edildi. |
+| `adb -d install -r`, `adb -d shell am start -W` ve UI Automator | **PASS** | Galaxy Tab S9 FE+ (SM-X610), Android 16 (API 36). Debug APK USB üzerinden kuruldu. Gallery Cleaner başlığı ve Sample photos: 3 alanı tablette görüldü. |
+| `flutter test -d <USB_DEVICE_ID> integration_test/eng04_device_test.dart --no-pub --reporter expanded` | **PASS** | Aynı tablette 12 domain ve sentetik kaynak testi ile 3 widget testi geçti (15/15). |
 | iOS derlemesi ve cihaz testi | **BLOCKED** | macOS ve Xcode gerekiyor. |
+
+### Fiziksel Android testinin kapsamı
+
+9dc27bf commit kodu USB üzerinden Galaxy Tab S9 FE+ üzerinde doğrulandı. Cihaz koşusu için aynı commit geçici bir klasöre çıkarıldı. Flutter SDK içindeki integration_test paketiyle 15 mevcut test tek koşucuda toplandı ve test APK’sı ayrı bir geliştirme kimliğiyle kuruldu. Galeri verileri sentetikti.
