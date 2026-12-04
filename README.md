@@ -32,3 +32,7 @@ Geliştirmeye özel geçici uygulama kimlikleri Android'de `test.gallerycleaner.
 - [Katkı kuralları](CONTRIBUTING.md)
 
 - [ENG-02 başlangıç görevi](docs/DEVELOPMENT_ROADMAP.md#eng-02--repository-ve-başlangıç-uygulaması)
+
+## ENG-06 güvenli çöp kutusu prototipi
+
+Yalnız üretilmiş tek fixture için debug test ekranı: `flutter run --debug --target lib/main_android_trash_spike.dart -d DEVICE_ID`. [Onay, iptal ve doğrulama adımları](docs/spikes/android-trash.md) uygulanır; kalıcı silme veya otomatik retry yoktur.

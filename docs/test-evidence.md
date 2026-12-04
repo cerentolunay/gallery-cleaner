@@ -86,3 +86,32 @@ Android ve iOS uygulama kimlikleri geliştirmeye özel geçici değerlerdir. Yay
 ### Fiziksel Android testinin kapsamı
 
 9dc27bf commit kodu USB üzerinden Galaxy Tab S9 FE+ üzerinde doğrulandı. Cihaz koşusu için aynı commit geçici bir klasöre çıkarıldı. Flutter SDK içindeki integration_test paketiyle 15 mevcut test tek koşucuda toplandı ve test APK’sı ayrı bir geliştirme kimliğiyle kuruldu. Galeri verileri sentetikti.
+
+## ENG-06 · 4 Aralık 2026
+
+- **Issue:** #7. **Dal:** feature/eng-06. **Taban:** origin/main, 084c388; ENG-05 PR #36 merge edilmeden bağımsız spike hazırlandı.
+- **Ortam:** Windows x64; Flutter 3.44.0 / Dart 3.12.0, Java 21.0.9 (Android Studio JBR), AGP 9.0.1 / Gradle 9.1.0.
+- **Veri:** tools/create_eng06_fixture.py ile üretilen tek geometrik PNG. Gerçek kişisel fotoğraf kullanılmaz.
+- **Yeni Dart bağımlılığı:** Yok. Kotlin birim testleri için JUnit 4.13.2 testImplementation eklendi.
+- **Giriş:** lib/main_android_trash_spike.dart; normal uygulama ve ENG-05 dalı değiştirilmedi.
+
+| Komut / kontrol | Durum | Sonuç |
+|---|---|---|
+| `flutter pub get --offline --enforce-lockfile` | **PASS** | Main tabanındaki lockfile korundu; yeni Dart paketi yok. |
+| `flutter analyze --no-pub` | **PASS** | İlk koşudaki iki curly-braces uyarısı giderildi; analiz temiz. |
+| `flutter test --no-pub` | **PASS** | Son tam koşuda 28/28 test geçti (15 mevcut + 13 yeni). Zaman aşımı, geç callback, uygulama onayı, tekrar istek engeli ve salt okunur reconciliation doğrulandı. |
+| `flutter build apk --debug --no-pub --target lib/main_android_trash_spike.dart` | **PASS** | İlk debug APK 49,6 saniyede üretildi. Yinelenen native callback korumasından sonra 30,8 saniyelik derleme de başarılı. |
+| `android/gradlew.bat :app:testDebugUnitTest --console=plain` | **PASS** | TrashProbePolicyTest: 5 test, 0 hata/başarısızlık. Approval + IS_TRASHED kombinasyonları, URI ve operationId sınırları doğrulandı. |
+| Kaynak incelemesi | **PASS** | Yalnız sabit fixture sorgusu, createTrashRequest(..., true), dar doğrulama sorgusu. Kalıcı silme, File.delete, ContentResolver.delete, keyfî URI girdisi ve medya logu yok. |
+| `python tools/create_eng06_fixture.py build/eng06-fixture` | **PASS** | EXIF içermeyen tek geometrik PNG üretildi; var olan dizin ezilmedi. |
+| Gerçek cihazda kurulum ve izinsiz başlangıç | **PASS** | USB onayı sonrasında debug APK SM-A336E / Android 16 cihazına kuruldu. Başlangıçta status=permissionDenied, verified=false; trash düğmesi devre dışı. Tek sentetik PNG ayrı fixture klasörüne eklendi. Kurulum sürerken erken UI dump denemesi XML parse hatası verdi; kurulum tamamlandıktan sonraki kontrol başarılı. |
+| Gerçek cihazda sistem iptali | **PASS** | SM-A336E / Android 16: kullanıcı Android sistem penceresinde İptal seçti. Uygulama status=cancelled ve verified=true gösterdi; native IS_TRASHED=false kontrolü fixture’ın korunduğunu doğruladı. Yeni istek yalnız tekrar açık onay ile başlatılabilir. |
+| Gerçek cihazda sistem onayı ve IS_TRASHED | **PASS** | Kullanıcı yalnız sentetik eng06_fixture.png için uygulama ve Android sistem onayını verdi. SM-A336E / Android 16: status=success, verified=true; native IS_TRASHED=true sorgusu doğruladı. Yeni trash isteği düğmesi devre dışı. Kişisel medya kullanılmadı. |
+| Tamamlanan işlemden sonra soğuk başlangıç | **PASS** | adb force-stop ve am start -W sonrası status=success, verified=true korundu; yeni trash isteği kapalı. İlk erken UI kontrolü etiket döndürmedi; ekran hazır olunca tekrar kontrol doğrulandı. Bu test, sistem penceresi açıkken process death testinin yerine geçmez. |
+| Process death / Activity recreation sırasında gerçek cihaz kurtarma | **NOT RUN** | Journal ve UNKNOWN engeli kodda mevcut; gerçek callback kaybı senaryosu henüz cihazda denenmedi. Saf politika ve kanal testleri cihaz lifecycle kanıtı yerine geçmez. |
+| Diğer Android sürümleri / OEM matrisi | **NOT RUN** | Fiziksel kontrol yalnız SM-A336E / Android 16 ile sınırlı. |
+| iOS | **BLOCKED** | Android-only spike; Windows ortamı. |
+
+İlk analiz koşusu blok parantezi uyarıları nedeniyle başarısız sayıldı ve düzeltildi. Gradle, mevcut builtInKotlin=false / newDsl=false ayarları ve Kotlin plugin uyumu için deprecation uyarıları veriyor; derleme ve native testler başarılı. Bu görevde Gradle/Kotlin migrasyonu yapılmadı.
+
+Üretim Drift operasyon günlüğü, modern Activity Result entegrasyonu, toplu silme ve tam kurtarma bu prototipin kapsamı değildir. Native journal sistem penceresinden önce commit edilir; belirsiz sonuç yeni istekleri bloke eder. Debug-only tek fixture prototipi üretim güvenlik veya platform kapsama garantisi olarak sunulmaz. Ayrıntılı manuel test ve geri dönüş sınırları: [android-trash.md](spikes/android-trash.md).
