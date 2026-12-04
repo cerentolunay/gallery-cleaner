@@ -396,7 +396,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 **Teknik bağlam:** SQLite, ORM, code generation.
 
-**İlgili dosyalar:** `lib/core/database/app_database.dart`, `test/core/database/` (mevcut yapıya göre uyarlanabilir).
+**İlgili dosyalar:** `lib/infrastructure/database/app_database.dart`, `test/infrastructure/database/` (mevcut yapıya göre uyarlanabilir).
 
 **Uygulama sırası:**
 
@@ -432,7 +432,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 **Teknik bağlam:** Primary key, foreign key, index, transaction.
 
-**İlgili dosyalar:** `lib/core/database/tables/`, `lib/core/database/app_database.dart`, `test/core/database/migration_test.dart` (mevcut yapıya göre uyarlanabilir).
+**İlgili dosyalar:** `lib/infrastructure/database/tables/`, `lib/infrastructure/database/app_database.dart`, `test/infrastructure/database/migration_test.dart` (mevcut yapıya göre uyarlanabilir).
 
 **Uygulama sırası:**
 
