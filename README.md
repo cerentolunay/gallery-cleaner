@@ -3,7 +3,23 @@
 Ticari mobil galeri temizleme uygulaması. MVP 1: manuel swipe, geri alma, filtreleme, oturum devamı ve kullanıcı onaylı güvenli silme. MVP 2: cihaz üzerinde AI; bu repository başlangıç kapsamına dahil değil.
 
 ## Başlangıç
-Bu paket dokümantasyon içerir; çalışan Flutter uygulaması veya doğrulanmış CI içermez. Mevcut repository köküne dosyaları inceleyerek ekleyin, mevcut dosyaları ezmeyin.
+Flutter başlangıç uygulaması Android ve iOS için sade bir Gallery Cleaner ekranı açar. MVP 1 akışları geliştirme planındaki ilgili görevlerle eklenecek.
+
+Projeyi Flutter 3.44.0 ve Dart 3.12.0 ile doğrulayın. Depo kökünde şu komutları çalıştırın.
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter devices
+flutter run -d DEVICE_ID
+```
+
+`DEVICE_ID` yerine `flutter devices` çıktısındaki hedef cihaz kimliğini yazın. Windows'ta Android SDK ve yetkilendirilmiş bir Android cihaz veya emülatör kullanın. iOS derleme ve çalıştırma için macOS ve Xcode gerekir.
+
+Geliştirmeye özel geçici uygulama kimlikleri Android'de `test.gallerycleaner.gallery_cleaner`, iOS'ta `test.gallerycleaner.galleryCleaner`. Yayın öncesinde ekibin onayladığı kalıcı kimlikler kullanılmalı.
+
+## Belgeler
 
 - [Ürün gereksinimleri](docs/PRODUCT_REQUIREMENTS.md)
 - [Teknik tasarım](docs/TECHNICAL_DESIGN.md)
@@ -15,4 +31,4 @@ Bu paket dokümantasyon içerir; çalışan Flutter uygulaması veya doğrulanm�
 - [Mimari kararlar](docs/adr/README.md)
 - [Katkı kuralları](CONTRIBUTING.md)
 
-İlk görev ENG-01. Flutter projesi mevcutsa `flutter pub get`, `flutter analyze`, `flutter test`, `flutter devices` ve `flutter run -d DEVICE_ID` ile doğrulayın. DEVICE_ID gerçek cihaz kimliği ile değiştirilir. Windows Android için yeterlidir; iOS için Mac/Xcode gerekir.
+- [ENG-02 başlangıç görevi](docs/DEVELOPMENT_ROADMAP.md#eng-02--repository-ve-başlangıç-uygulaması)
