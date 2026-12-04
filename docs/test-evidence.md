@@ -86,3 +86,38 @@ Android ve iOS uygulama kimlikleri geliştirmeye özel geçici değerlerdir. Yay
 ### Fiziksel Android testinin kapsamı
 
 9dc27bf commit kodu USB üzerinden Galaxy Tab S9 FE+ üzerinde doğrulandı. Cihaz koşusu için aynı commit geçici bir klasöre çıkarıldı. Flutter SDK içindeki integration_test paketiyle 15 mevcut test tek koşucuda toplandı ve test APK’sı ayrı bir geliştirme kimliğiyle kuruldu. Galeri verileri sentetikti.
+
+## ENG-05 · 4 Aralık 2026
+
+- **Issue:** #6. **Taban commit:** 084c388. **Dal:** feature/eng-05.
+- **Ortam:** Windows x64, Flutter 3.44.0 (framework 559ffa3f75, ayrı SDK çalışma dizini), Dart 3.12.0; Java 21.0.9 (Android Studio JBR), AGP 9.0.1 / Gradle 9.1.0.
+- **Bağımlılık:** photo_manager 3.12.0; resmi paket manifesti, Apache-2.0 lisansı, değişiklik günlüğü ve Android kaynakları incelendi. Komşu bağımlılıklar yükseltilmedi.
+- **Fixture:** tools/create_eng05_fixtures.py ile üretilmiş 5 geometrik PNG; kişisel fotoğraf kullanılmadı.
+- **Not:** Prototip lib/main_android_gallery_spike.dart ile açıkça başlatılır; normal uygulama girişi değişmedi.
+
+| Komut veya kontrol | Durum | Sonuç |
+|---|---|---|
+| `flutter pub add photo_manager:3.12.0` | **PASS** | Pinli paket ve lockfile eklendi; diğer paketler korundu. |
+| `flutter pub get --offline --enforce-lockfile` | **PASS** | Kilitli bağımlılıklar mevcut önbellekten çözüldü. |
+| `dart format --output=none --set-exit-if-changed lib test` | **PASS** | 31 Dart dosyası, biçim farkı yok. |
+| `flutter analyze --no-pub` | **PASS** | Analiz sorunu yok. |
+| `flutter test --no-pub` | **PASS** | 31/31 test: 15 mevcut ve 16 yeni adaptör/widget testi. Native kanal testleri sadece log kapatma, izin, fixture albümü, sınırlı kayıt listesi ve thumbnail çağrılarına izin verir; beklenmeyen native çağrı test başarısızlığına yol açar. |
+| `flutter build apk --debug --no-pub --target lib/main_android_gallery_spike.dart` | **PASS** | Debug APK üretildi (ilk Gradle koşusu 372 saniye). Eksik Build Tools 36.0.0, mevcut kabul edilmiş lisansla kuruldu. |
+| Birleşik Android manifest incelemesi | **PASS** | Fotoğraf okuma + seçili medya izni mevcut; video/ses/konum/yazma veya geniş dosya erişim izni yok. READ_EXTERNAL_STORAGE maxSdkVersion=32. Önceki minSdk 24 / targetSdk 36 korundu. Debug INTERNET izni Flutter debug manifestinden gelir. |
+| `python tools/create_eng05_fixtures.py build/eng05-fixtures`, `adb -d push`, medya tarama broadcast'i | **PASS** | İlk bağlı SM-A336E Android 16/API 36 cihazına yalnız 5 sentetik fixture eklendi. |
+| `adb -d install -r`, `adb -d shell am start -W` | **PASS** | USB bağlantısı/onay engeli kullanıcı tarafından giderildikten sonra debug APK SM-A336E Android 16/API 36 cihazına kuruldu ve prototip açıldı. |
+| Gerçek cihazda tam fotoğraf erişimi | **PASS** | Ekranda authorized ve 5 fixture etiketi görüldü; yalnız sentetik kareli thumbnail'ların görsel kontrolü yapıldı. Ekran görüntüsü build klasöründe kaldı, Git'e eklenmedi. |
+| Gerçek sistem penceresinden Reddet | **PASS** | permission_deny_button resource-id ile seçildi; ekran denied / No photos loaded gösterdi, çökme olmadı. İlk koordinat denemesinde tam erişim görüldüğünden o deneme reddetme kanıtı sayılmadı; doğru sistem düğmesiyle yeniden doğrulandı. |
+| Android seçili fotoğraf erişimi | **PASS** | Kullanıcı sistem seçicisinde yalnız iki sentetik fixture seçti. Ekran limited / Accessible fixtures: 2 ve fixture_1/2 etiketlerini gösterdi. READ_MEDIA_IMAGES=false ve READ_MEDIA_VISUAL_USER_SELECTED=true bayrakları doğrulandı. Kişisel medya etiketleri toplanmadı. |
+| İzinleri ADB ile kaldırıp yeniden açma | **PASS** | Yalnız geliştirme uygulamasının fotoğraf izinleri kaldırıldı; açılışta denied ve boş görünüm doğrulandı. Bu kontrol Android ayar ekranından iptal testinin yerine sayılmadı. |
+| Android ayar ekranından izin iptali ve dönüş | **NOT RUN** | Uygulamanın kendi ayar sayfası açıldı; kullanıcıdan fotoğraf iznini kaldırıp geri dönmesi istendi. Son kontrolde limited / 2 fixture kaldığı için ayarlardan iptal henüz doğrulanmadı. Issue bu kabul adımı için açık tutulur. |
+| Android 11–12 / 13 / 14–15 cihaz matrisi | **NOT RUN** | Bu sürümlerde erişilebilir test cihazı henüz doğrulanmadı; API 36 kanıtı bunların yerine geçmez. |
+| iOS derlemesi / cihaz testi | **BLOCKED** | Windows ortamı; bu Android prototipinin kapsamı dışında. |
+
+### Düzeltilen ilk koşu hataları
+
+İlk yeni test koşusu iki test dosyasında derleme hatasıyla başarısız oldu: void lifecycle çağrısına await ve mevcut olmayan test yardımcısı kullanımı. Düzeltildi. Statik analiz daha sonra gereksiz typed_data importunu bildirdi; Windows satır sonu farkı nedeniyle ilk kaldırma denemesi etkisiz kaldı, import düzeltilerek analiz ve tüm testler yeniden geçirildi. Başarısız ilk koşular gizlenmedi.
+
+### Risk ve geri dönüş
+
+İzin penceresi davranışı OEM/OS sürümüne bağlıdır. Prototip yalnız fixture albümünü ve beş sentetik dosya etiketini işler; üretim galerisi, MediaId/volume mapping ve üretim sayfalaması bu görevde eklenmedi. Ayarlardan dönüşte provider geçersiz kılınır; eski sonuçlar ve thumbnail'lar atılır. Native hata içeriği loglanmaz. Mevcut projede android.builtInKotlin=false kullanıldığından Flutter gelecekteki KGP uyumluluğuna dair uyarı verdi; derleme başarılı, Kotlin geçişi bu göreve eklenmedi. Normal giriş dosyasıyla çalıştırmak mevcut sentetik başlangıç ekranını açar; gerekirse ENG-05 commit'i geri alınabilir. Cihaz fixture'ları otomatik silinmez.
