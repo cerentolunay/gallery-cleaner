@@ -49,3 +49,19 @@ adb devices
 | iOS derlemesi ve cihaz testi | **BLOCKED** | macOS ve Xcode gerekiyor. Runner yapılandırmasındaki geçici bundle ID dosya üzerinden doğrulandı. |
 
 Android ve iOS uygulama kimlikleri geliştirmeye özel geçici değerlerdir. Yayın için ekip onaylı kimlikler kullanılmalıdır.
+
+## ENG-03 · 4 Aralık 2026
+
+- **Taban commit:** a8bf005. ENG-02 çalışma kopyasının kaynak dosyaları bu dala yerel olarak aktarıldı.
+- **Ortam:** Windows 11 x64, Flutter 3.44.0, Dart 3.12.0, Android SDK API 36.
+- **Bağımlılık:** flutter_riverpod 3.5.0. Pub.dev sürüm bilgisi, paket manifesti, değişiklik günlüğü ve MIT lisansı incelendi.
+
+| Komut veya kontrol | Durum | Sonuç |
+|---|---|---|
+| `flutter pub get --enforce-lockfile` | **PASS** | Riverpod 3.5.0 kilit dosyasından çözüldü. |
+| `dart format lib test`, `flutter analyze --no-pub` | **PASS** | Dokuz Dart dosyası biçimlendirildi. Analiz sorunu bulunmadı. |
+| `flutter test --no-pub` | **PASS** | Üç widget testi geçti. Uygulama girişi örnek galeriyi gösterdi, override ekrandaki örnek sayısını değiştirdi ve hata durumu görüntülendi. |
+| Dart VM üzerinde çekirdek ve galeri sözleşmeleri | **PASS** | Geçici saf Dart betiğinde galeri kaynağı, Result/Failure ve Clock Flutter motoru olmadan çalıştı. |
+| `flutter build apk --debug --no-pub` ve `aapt dump badging` | **PASS** | Android debug APK üretildi. Geçici paket kimliği korundu ve medya okuma izni eklenmedi. |
+| Fiziksel Android cihazda ENG-03 ekranı | **NOT RUN** | Örnek durumlar widget testinde doğrulandı. |
+| iOS derlemesi ve cihaz testi | **BLOCKED** | macOS ve Xcode gerekiyor. |
