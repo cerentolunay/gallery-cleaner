@@ -30,3 +30,22 @@ flutter test
 flutter build apk --debug
 adb devices
 ```
+
+## ENG-02 · 4 Aralık 2026
+
+- **Taban commit:** a8bf005
+- **Ortam:** Windows 11 x64, Flutter 3.44.0, Dart 3.12.0, Temurin 25.0.3 ve Android SDK API 36.
+- **Temiz kaynak kopyası:** Git'in gördüğü kaynak dosyaları geçici bir dizine kopyalandı. Testler bu dizinde yeni paket yapılandırmasıyla çalıştı.
+
+| Komut veya kontrol | Durum | Sonuç |
+|---|---|---|
+| `flutter pub get` ve temiz kopyada `flutter pub get --enforce-lockfile` | **PASS** | Bağımlılıklar kuruldu. Temiz kopyada `pubspec.lock` değişmedi. |
+| `dart format --output=none --set-exit-if-changed lib test` | **PASS** | İki Dart dosyası biçim kontrolünden geçti. |
+| `flutter analyze --no-pub` | **PASS** | Temiz kaynak kopyasında sorun bulunmadı. |
+| `flutter test --no-pub` | **PASS** | Başlangıç ekranı widget testi geçti (1 test). |
+| `flutter build apk --debug --no-pub` ve `aapt dump badging` | **PASS** | Debug APK üretildi. Uygulama adı ve geçici Android kimliği doğrulandı. |
+| `git check-ignore --verbose` ve `git ls-files` | **PASS** | Derleme çıktısı, yerel Android ayarları, örnek imzalama yolları ve ortam dosyaları yok sayılıyor. `pubspec.lock` Git kapsamına dahil. |
+| Fiziksel Android cihazda ENG-02 ekranı | **NOT RUN** | Başlangıç ekranı widget testiyle, Android projesi debug APK derlemesiyle doğrulandı. |
+| iOS derlemesi ve cihaz testi | **BLOCKED** | macOS ve Xcode gerekiyor. Runner yapılandırmasındaki geçici bundle ID dosya üzerinden doğrulandı. |
+
+Android ve iOS uygulama kimlikleri geliştirmeye özel geçici değerlerdir. Yayın için ekip onaylı kimlikler kullanılmalıdır.

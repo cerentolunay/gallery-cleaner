@@ -11,3 +11,4 @@ Bu ticari ürün repository'sidir; eğitim ödevi değildir. Geliştirici junior
 - Git commit/push, merge, signing, mağaza yükleme ve yıkıcı işlemler için açık yetki al. Secret okuma veya paylaşma yok.
 - Teslim: değişen dosyalar, teknik gerekçe, gerçek komut/sonuçlar, manuel doğrulama, riskler ve PR açıklaması. Akademik ödev, sınav, öğrenme raporu isteme.
 - Sonraki issue'ya kendiliğinden geçme. Çelişkide güvenlik kuralları ve onaylı ADR önceliklidir; Tech Lead'e bildir.
+- Her ENG görevi kendi dalında yürütülür. Flutter kodunu biçimlendir, analiz ve test sonuçlarını docs/test-evidence.md içinde kaydet ve temiz checkout adımlarını CONTRIBUTING.md ile doğrula.
