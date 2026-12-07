@@ -36,3 +36,7 @@ Geliştirmeye özel geçici uygulama kimlikleri Android'de `test.gallerycleaner.
 ## ENG-05 Android galeri prototipi
 
 Yalnız sentetik fixture albümünü kullanan izin ve thumbnail prototipi için [çalıştırma ve test adımları](docs/spikes/android-gallery.md). Normal uygulamadan ayrı olarak `flutter run --target lib/main_android_gallery_spike.dart -d DEVICE_ID` ile açılır.
+
+## ENG-06 güvenli çöp kutusu prototipi
+
+Yalnız üretilmiş tek fixture için debug test ekranı: `flutter run --debug --target lib/main_android_trash_spike.dart -d DEVICE_ID`. [Onay, iptal ve doğrulama adımları](docs/spikes/android-trash.md) uygulanır; kalıcı silme veya otomatik retry yoktur.

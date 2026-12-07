@@ -125,3 +125,60 @@ Android ve iOS uygulama kimlikleri geliştirmeye özel geçici değerlerdir. Yay
 ### Son cihaz kabulü
 
 4 Aralık 2026 tarihinde kullanıcı Android ayarlarından fotoğraf iznini kaldırdıktan sonra gerçek cihaz kontrolü tamamlandı. `adb -d shell dumpsys package test.gallerycleaner.gallery_cleaner` ile yalnız fotoğraf izin bayrakları, UI Automator ile yalnız prototipin erişilebilirlik etiketleri kontrol edildi. Dönüşte ve Refresh sonrasında denied durumu, eski fixture listesinin yokluğu ve otomatik izin penceresi açılmaması assertion ile PASS. Kod değişmediği için önceki 31/31 otomatik test ve debug APK sonuçları geçerlidir; bu belge güncellemesinde test paketi yeniden çalıştırılmadı. Android 11–15 NOT RUN ve iOS BLOCKED sınırları korunur.
+
+## ENG-06 · 4 Aralık 2026
+
+- **Issue:** #7. **Dal:** feature/eng-06. **Taban:** origin/main, 084c388; ENG-05 PR #36 merge edilmeden bağımsız spike hazırlandı.
+- **Ortam:** Windows x64; Flutter 3.44.0 / Dart 3.12.0, Java 21.0.9 (Android Studio JBR), AGP 9.0.1 / Gradle 9.1.0.
+- **Veri:** tools/create_eng06_fixture.py ile üretilen tek geometrik PNG. Gerçek kişisel fotoğraf kullanılmaz.
+- **Yeni Dart bağımlılığı:** Yok. Kotlin birim testleri için JUnit 4.13.2 testImplementation eklendi.
+- **Giriş:** lib/main_android_trash_spike.dart; normal uygulama ve ENG-05 dalı değiştirilmedi.
+
+| Komut / kontrol | Durum | Sonuç |
+|---|---|---|
+| `flutter pub get --offline --enforce-lockfile` | **PASS** | Main tabanındaki lockfile korundu; yeni Dart paketi yok. |
+| `flutter analyze --no-pub` | **PASS** | İlk koşudaki iki curly-braces uyarısı giderildi; analiz temiz. |
+| `flutter test --no-pub` | **PASS** | Son tam koşuda 28/28 test geçti (15 mevcut + 13 yeni). Zaman aşımı, geç callback, uygulama onayı, tekrar istek engeli ve salt okunur reconciliation doğrulandı. |
+| `flutter build apk --debug --no-pub --target lib/main_android_trash_spike.dart` | **PASS** | İlk debug APK 49,6 saniyede üretildi. Yinelenen native callback korumasından sonra 30,8 saniyelik derleme de başarılı. |
+| `android/gradlew.bat :app:testDebugUnitTest --console=plain` | **PASS** | TrashProbePolicyTest: 5 test, 0 hata/başarısızlık. Approval + IS_TRASHED kombinasyonları, URI ve operationId sınırları doğrulandı. |
+| Kaynak incelemesi | **PASS** | Yalnız sabit fixture sorgusu, createTrashRequest(..., true), dar doğrulama sorgusu. Kalıcı silme, File.delete, ContentResolver.delete, keyfî URI girdisi ve medya logu yok. |
+| `python tools/create_eng06_fixture.py build/eng06-fixture` | **PASS** | EXIF içermeyen tek geometrik PNG üretildi; var olan dizin ezilmedi. |
+| Gerçek cihazda kurulum ve izinsiz başlangıç | **PASS** | USB onayı sonrasında debug APK SM-A336E / Android 16 cihazına kuruldu. Başlangıçta status=permissionDenied, verified=false; trash düğmesi devre dışı. Tek sentetik PNG ayrı fixture klasörüne eklendi. Kurulum sürerken erken UI dump denemesi XML parse hatası verdi; kurulum tamamlandıktan sonraki kontrol başarılı. |
+| Gerçek cihazda sistem iptali | **PASS** | SM-A336E / Android 16: kullanıcı Android sistem penceresinde İptal seçti. Uygulama status=cancelled ve verified=true gösterdi; native IS_TRASHED=false kontrolü fixture’ın korunduğunu doğruladı. Yeni istek yalnız tekrar açık onay ile başlatılabilir. |
+| Gerçek cihazda sistem onayı ve IS_TRASHED | **PASS** | Kullanıcı yalnız sentetik eng06_fixture.png için uygulama ve Android sistem onayını verdi. SM-A336E / Android 16: status=success, verified=true; native IS_TRASHED=true sorgusu doğruladı. Yeni trash isteği düğmesi devre dışı. Kişisel medya kullanılmadı. |
+| Tamamlanan işlemden sonra soğuk başlangıç | **PASS** | adb force-stop ve am start -W sonrası status=success, verified=true korundu; yeni trash isteği kapalı. İlk erken UI kontrolü etiket döndürmedi; ekran hazır olunca tekrar kontrol doğrulandı. Bu test, sistem penceresi açıkken process death testinin yerine geçmez. |
+| Process death / Activity recreation sırasında gerçek cihaz kurtarma | **NOT RUN** | Journal ve UNKNOWN engeli kodda mevcut; gerçek callback kaybı senaryosu henüz cihazda denenmedi. Saf politika ve kanal testleri cihaz lifecycle kanıtı yerine geçmez. |
+| Diğer Android sürümleri / OEM matrisi | **NOT RUN** | Fiziksel kontrol yalnız SM-A336E / Android 16 ile sınırlı. |
+| iOS | **BLOCKED** | Android-only spike; Windows ortamı. |
+
+İlk analiz koşusu blok parantezi uyarıları nedeniyle başarısız sayıldı ve düzeltildi. Gradle, mevcut builtInKotlin=false / newDsl=false ayarları ve Kotlin plugin uyumu için deprecation uyarıları veriyor; derleme ve native testler başarılı. Bu görevde Gradle/Kotlin migrasyonu yapılmadı.
+
+Üretim Drift operasyon günlüğü, modern Activity Result entegrasyonu, toplu silme ve tam kurtarma bu prototipin kapsamı değildir. Native journal sistem penceresinden önce commit edilir; belirsiz sonuç yeni istekleri bloke eder. Debug-only tek fixture prototipi üretim güvenlik veya platform kapsama garantisi olarak sunulmaz. Ayrıntılı manuel test ve geri dönüş sınırları: [android-trash.md](spikes/android-trash.md).
+
+## ENG-05 + ENG-06 main entegrasyonu · 7 Aralık 2026
+
+- **Yetki / kapsam:** Kullanıcı iki tamamlanmış prototipi main'e birleştirmeyi ve issue'ları kapatmayı açıkça istedi. ENG-05 kaynak ucu 94f062e (PR #36), ENG-06 kaynak ucu fca678f; entegrasyon tabanı 084c388.
+- **Çalışma alanı:** integration/eng05-eng06 dalı ayrı git worktree içinde hazırlandı. Asıl çalışma alanındaki docs/ux-01 dalı, commit edilmemiş UX taslağı ve onun test-evidence.md değişikliği korunuyor; bu entegrasyona dahil edilmedi.
+- **Birleştirme:** Yalnız README.md ve docs/test-evidence.md içinde append/append çakışması çıktı; iki dalın eklediği bölümler de korundu. Manifestin aynı izinleri otomatik birleşti; Dart/native kaynak kodu değiştirilmedi.
+- **Ortam:** Windows, Flutter 3.44.0 / Dart 3.12.0, Android Studio JBR Java 21.0.9, mevcut AGP 9.0.1 / Gradle 9.1.0.
+
+| Komut / kontrol | Durum | Sonuç |
+|---|---|---|
+| flutter pub get --offline --enforce-lockfile | **PASS** | ENG-05'in kilit dosyasıyla kuruldu; flutter_riverpod 3.5.0 ve photo_manager 3.12.0 korundu. Entegrasyon yeni paket/sürüm getirmedi. |
+| dart format --output=none --set-exit-if-changed lib test | **PASS** | 38 Dart dosyası, değişiklik gerekmiyor. |
+| flutter analyze --no-pub | **PASS** | Sorun bulunmadı; 28,5 saniye. |
+| flutter test --no-pub --reporter expanded | **PASS** | 44/44 Flutter testi geçti; ENG-05 ve ENG-06 testleri aynı kaynak ağacında birlikte çalıştı. |
+| flutter build apk --debug --no-pub --target lib/main.dart | **PASS** | Normal giriş APK'sı üretildi; Gradle 57,1 saniye. |
+| flutter build apk --debug --no-pub --target lib/main_android_gallery_spike.dart | **PASS** | Galeri prototipi APK'sı üretildi; Gradle 17,2 saniye. |
+| flutter build apk --debug --no-pub --target lib/main_android_trash_spike.dart | **PASS** | Güvenli trash prototipi APK'sı üretildi; Gradle 14,4 saniye. |
+| android/gradlew.bat :app:testDebugUnitTest --console=plain | **PASS** | BUILD SUCCESSFUL; TrashProbePolicyTest XML sonucu 5 test, 0 failure/error/skipped. |
+| Kaynak ve bağımlılık bütünlüğü | **PASS** | İki dalın toplam 25 doküman dışı dosya girdisi kaynak dallarla birebir aynı. Tekrarlı ortak manifest girdisi de iki dala karşı doğrulandı; kapsam dışı kod değişikliği yok. |
+| Kaynak ve derlenmiş merged manifest kontrolü | **PASS** | READ_EXTERNAL_STORAGE (maxSdk 32), READ_MEDIA_IMAGES ve READ_MEDIA_VISUAL_USER_SELECTED birer kez var. Yeni medya/broad-write/location izni yok. |
+| Native callback kod incelemesi | **PASS** | ENG-06 kodları 6061/6062; photo_manager izinleri 3001/3002, ilgili plugin sistem işlem kodları 40069/40070/40071. MainActivity yalnız kendi kodlarını tüketir, diğerlerini super'a iletir. Bu kaynak incelemesi gerçek cihaz testi değildir. |
+| git diff --cached --check | **PASS** | Çakışma çözümü ve staged kaynaklarda whitespace sorunu yok. Son doküman kaydı ayrıca kontrol edilir. |
+| GitHub CI | **NOT RUN** | Depoda .github/workflows bulunmuyor. PR #36 ucu için combined status listesi ve pull_request workflow run listesi boş. Main'de zorunlu check/branch protection görünmüyor; CI yeşil diye sunulmadı. Workflow listeleme genel fetch isteği desteklenmedi; özel commit-status/workflow-run araçlarıyla kontrol edildi. |
+| Birleşik APK ile yeni fiziksel Android testi | **BLOCKED** | ADB bağlantı listesi boş; bu oturumda cihaz kurulumu, izin akışı veya trash işlemi çalıştırılmadı. 4 Aralık tek dal cihaz kanıtları yukarıda korunur; birleşik APK cihaz testi olarak yeniden etiketlenmez. |
+| Diğer Android sürümleri/OEM, işlem sırasında process death | **NOT RUN** | Önceki prototip sınırları devam ediyor; üretim kapsam garantisi yok. |
+| iOS | **NOT RUN** | Android prototip entegrasyonu. Bu Windows oturumunda iOS derlemesi/cihaz testi yapılmadı. iOS fizibilitesi #8 ve native köprü #21 @ozgurdagli'dadır; iPhone mevcudiyeti test başarısı değildir. |
+
+Gradle/Kotlin ve photo_manager built-in Kotlin uyumu için mevcut deprecation uyarıları devam ediyor; bu koşulda üç APK ve native testler başarılı. Paket/Gradle migrasyonu bu entegrasyonda yapılmadı. Otomatik silme/kalıcı silme fallback'i eklenmedi; fixture dışı medya kullanılmadı. Normal uygulama hâlâ örnek galeri girişini kullanır; prototipler ayrı debug target'lardır, üretim özelliklerinin tamamlandığı iddia edilmez.
