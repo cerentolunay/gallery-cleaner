@@ -32,3 +32,7 @@ Geliştirmeye özel geçici uygulama kimlikleri Android'de `test.gallerycleaner.
 - [Katkı kuralları](CONTRIBUTING.md)
 
 - [ENG-02 başlangıç görevi](docs/DEVELOPMENT_ROADMAP.md#eng-02--repository-ve-başlangıç-uygulaması)
+
+## ENG-05 Android galeri prototipi
+
+Yalnız sentetik fixture albümünü kullanan izin ve thumbnail prototipi için [çalıştırma ve test adımları](docs/spikes/android-gallery.md). Normal uygulamadan ayrı olarak `flutter run --target lib/main_android_gallery_spike.dart -d DEVICE_ID` ile açılır.
