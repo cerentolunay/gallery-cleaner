@@ -182,3 +182,84 @@ Android ve iOS uygulama kimlikleri geliştirmeye özel geçici değerlerdir. Yay
 | iOS | **NOT RUN** | Android prototip entegrasyonu. Bu Windows oturumunda iOS derlemesi/cihaz testi yapılmadı. iOS fizibilitesi #8 ve native köprü #21 @ozgurdagli'dadır; iPhone mevcudiyeti test başarısı değildir. |
 
 Gradle/Kotlin ve photo_manager built-in Kotlin uyumu için mevcut deprecation uyarıları devam ediyor; bu koşulda üç APK ve native testler başarılı. Paket/Gradle migrasyonu bu entegrasyonda yapılmadı. Otomatik silme/kalıcı silme fallback'i eklenmedi; fixture dışı medya kullanılmadı. Normal uygulama hâlâ örnek galeri girişini kullanır; prototipler ayrı debug target'lardır, üretim özelliklerinin tamamlandığı iddia edilmez.
+
+## ENG-08 · 7 Aralık 2026
+
+- **Issue:** #9. **Dal:** feature/eng-08. **Taban:** 93af3405f49deb90400ecf248c259236f355f0db. Bu bölüm ENG-08 Android kaynaklarıyla yapılan kontrolleri kaydeder; teslim commit'i Git geçmişi ve ilgili PR üzerinden izlenir.
+- **Kapsam:** Android izin portu/adaptörü, Riverpod lifecycle controller, davranış kapısı ve ayrı teknik test girişi. Normal giriş, ENG-05/06, native kod, manifest ve bağımlılıklar değiştirilmedi.
+- **Ortam:** Windows; Flutter 3.44.0 / Dart 3.12.0, mevcut photo_manager 3.12.0 ve flutter_riverpod 3.5.0. Java 21 (Android Studio JBR).
+- **Ürün sınırı:** #46 tasarım kapısı ve #47/#48 ortak UI tamamlanmadan üretim ekranı/TR-EN metinleri teslim edilmiş sayılmaz. #9 açık kalır. iOS davranışı doğrulanmadı.
+
+| Komut / kontrol | Durum | Sonuç |
+|---|---|---|
+| dart format --output=none --set-exit-if-changed lib test | **PASS** | 49 Dart dosyası, 0 değişiklik. |
+| flutter pub get --offline --enforce-lockfile | **PASS** | Mevcut lockfile ile kuruldu; yeni paket/sürüm yok. |
+| flutter analyze --no-pub | **PASS** | Son tam koşuda sorun yok; 11,7 saniye. |
+| flutter test --no-pub --reporter expanded | **PASS** | 84/84 test; 44 mevcut + 40 yeni. Yeni testler: controller 18, adapter 11, widget 11. |
+| Küçük ekran / büyük yazı / semantics | **PASS** | 320x700, text scale 2; teknik ekranın durum etiketleri ve erişilebilir aksiyonlar widget testinde doğrulandı. Bu onaylı ürün UI kabulü değildir. |
+| python tools/create_eng05_fixtures.py build/eng08-fixtures; adb push ve medya tarama | **PASS** | Beş geometrik PNG üretildi; cihazda önceden bulunmayan GalleryCleaner_ENG08_Fixtures albümüne eklendi. Mevcut medya ezilmedi; medya sorgusu yapılmadı. |
+| flutter build apk --debug --no-pub --target lib/main_permission_probe.dart | **PASS** | Debug APK: Gradle 35,0 saniye. Mevcut photo_manager/KGP uyum uyarısı devam ediyor. |
+| adb install -r; am start -W | **PASS** | SM-A336E, Android 16/API 36. Streamed install Success ve Activity Status ok; veri sıfırlanmadı. Kurulumdan sonra ADB bağlantısı kesildi; kullanıcı ENG-08 ekranının açık olduğunu doğruladı. İzin senaryoları aşağıda ayrı kaydedilir. |
+| Gerçek sistem penceresinde reddetme | **PASS — kullanıcı gözlemi** | Kullanıcı Request photo access ile sistem penceresini açtı, İzin verme seçti ve Permission: denied kaldığını bildirdi. ADB bağlantısı yok; bağımsız UI assertion/permission flag kanıtı yok. |
+| Tekrarlı ret sonrası yeniden istek | **PASS — kullanıcı + ADB teşhisi** | Kullanıcı sonraki istekte popup açılmadığını bildirdi. İlk ADB sorgusunda USER_FIXED=false idi; sonraki tekrar denemelerinden sonra her iki fotoğraf izninde granted=false ve USER_SET/USER_FIXED doğrulandı. GrantPermissionsActivity çok kısa açılıp uygulamaya denied dönüyordu; bu geçici activity görünümü izin diyaloğu gösterildiğinin kanıtı sayılmadı. Uygulama otomatik retry yapmıyor. |
+| adb shell pm clear-permission-flags (yalnız geliştirme paketi, iki fotoğraf izni, user-set/user-fixed) | **PASS** | Gerçek limited testini tekrar açabilmek için yalnız test uygulamasının ret karar bayrakları temizlendi; granted=false ön koşulu kontrol edildi. Fotoğraf izni verilmedi, uygulama verisi silinmedi. Ardından yalnız kendi Request photo access düğmesi tetiklendi; sistem seçimi kullanıcıya bırakıldı. Üretim uygulamasında bu komut yok. |
+| Gerçek limited / selected access | **PASS — kullanıcı + ADB** | Temiz sistem isteğinde Sınırlı erişime izin ver seçeneği görsel olarak doğrulandı. Kullanıcı yalnız iki fixture seçti. Uygulama Permission: limited, Foreground: true, Action in flight: false, Synthetic access marker ve Limited access: selected photos only etiketlerini gösterdi; Full photo permission granted yoktu. READ_MEDIA_IMAGES=false / READ_MEDIA_VISUAL_USER_SELECTED=true doğrulandı. Ekran medya sorgulamadığı için seçili dosya sayısı kullanıcı gözlemidir; uygulama sayım kanıtı değildir. |
+| Gerçek seçili erişimi genişletme | **PASS — kullanıcı + ADB** | Kullanıcı Manage selected photos yoluyla yalnız bir ek fixture seçip döndü. Uygulama limited, Foreground: true ve Action in flight: false; selected-only açıklaması ve marker korundu, full metni yoktu. READ_MEDIA_IMAGES=false / READ_MEDIA_VISUAL_USER_SELECTED=true doğrulandı. Seçilen adet kullanıcı gözlemidir; medya sorgulanmadı. |
+| Ayarlardan iptal ve dönüş | **PASS — gerçek Android ayarı + ADB assertion** | ENG-08 Open app settings düğmesinden uygulama ayarları açıldı. Gallery Cleaner kimliği doğrulanarak İzinler → Fotoğraflar ve videolar → İzin verme seçildi. İki fotoğraf izni false oldu. Uygulama tekrar açıldığında Permission: denied, Foreground: true, Action in flight: false ve kapalı gate görüldü; Synthetic access marker/full metni yoktu. Son doğrulama pm revoke yerine gerçek Android ayar UI'siyle yapıldı. |
+| Gerçek sistem izin penceresinde kapı | **PASS** | Yalnız kendi test ekranı üzerindeki GrantPermissionsActivity görüntüsünde permission unknown, Foreground: false, Action in flight: true ve kapalı gate görüldü; aksiyon düğmeleri kapalıydı. Medya/picker görüntüsü alınmadı. |
+| Home / aynı süreçte resume | **PASS — denied senaryosu** | İlk limited denemesi ön plan koşulu sağlanmadığı için komut göndermeden durdu; limited Home testi NOT RUN kalır. Son denied koşusunda KEYCODE_HOME ile arka plana alınıp am start -W ile dönüldü; süreç kimliğinin değişmediği doğrulandı. Tekrar denied/kapalı gate, marker yokluğu ve iki false izin bayrağı assertion ile PASS; otomatik izin penceresi açılmadı. |
+| Refresh permission sonrası güvenli durum | **PASS — ADB assertion** | Kendi test ekranındaki Refresh permission düğmesine basıldı. Denied, foreground=true, actionInFlight=false, kapalı gate ve iki izin false korundu; marker/full metni ve otomatik izin penceresi yok. |
+| Geçici cihaz güç ayarını geri yükleme | **PASS** | Kilit engelinde eski stay_on_while_plugged_in değeri kaydedilip USB test süresince 2 yapıldı. Kullanıcı güvenli kilidi açtı; kimlik doğrulama aşılmadı. Son komutun finally bloğunda önceki değer geri yazılıp eşitliği doğrulandı. |
+| Diff ve kapsam kontrolü | **PASS** | git diff --check temiz; 12 yeni dosyada trailing whitespace yok. pubspec/lockfile, android ve normal lib/main.dart değişmedi. Geçici build test yardımcıları/görüntüler Git dışında. |
+| Gerçek full erişim | **PASS — kullanıcı + izin bayrakları** | Kullanıcı ayarlardan tam erişim verip döndü; Permission: authorized, Full photo permission granted ve Synthetic access marker etiketlerini doğruladı. Bağlantı geri gelince dar ADB sorgusu READ_MEDIA_IMAGES=true ve READ_MEDIA_VISUAL_USER_SELECTED=true, USER_FIXED=false gösterdi. Ekran etiketleri kullanıcı gözlemidir; ön planda sistem izin activity'si görüldüğü için UI dump yapılmadı. |
+| Diğer Android API/OEM matrisi | **NOT RUN** | Bu oturumdaki tek telefon kontrolü diğer sürümlerin yerine geçmez. |
+| iOS build/device | **BLOCKED / ERTELENDİ — PM kararı** | 7 Aralık 2026: iOS izin geliştirmesi ve gerçek cihaz doğrulaması @cerentolunay sorumluluğunda. PM, Mac erişimi olmadığını doğruladı; Mac/Xcode ortamı sağlanana kadar ertelendi. Mevcut iOS izin adaptörü unsupported; yalnız test eksik değil, iOS implementasyonu da bekliyor. Ortam/fizibilite #8, izin entegrasyonu #9 altında takip edilir. |
+| Üretim UI / gerçek galeri entegrasyonu | **NOT RUN** | Ürün UI #46/#47/#48 bekler; gerçek galeri cache ve permission revision entegrasyonu ENG-09 teslimidir. |
+
+### İlk başarısız koşular ve düzeltmeler
+
+1. İlk controller/adapter koşusu 28 PASS / 1 FAIL: pinli plugin presentLimited içinde dart:io Platform kontrolü Windows'ta native picker çağrısını atladı. Üretim default'u aynı bırakılarak dar picker callback'i enjekte edilebilir yapıldı; test image-only argüman ve limited ön koşulunu doğrular. Gerçek Android picker testi ayrı tutuldu.
+2. İlk widget dahil koşu 39 PASS / 1 FAIL: büyük yazıda lazy ListView içindeki izin kapısı mount edilmiyor, ilk check başlamıyordu. Kapı her zaman mount edilen dış katmana alındı; erişilebilir etiketler scroll ile kontrol edildi.
+3. Sonraki odak koşusu 39 PASS / 1 FAIL: testin SemanticsHandle temizliği framework kontrolünden sonra kalıyordu. try/finally ile açık dispose düzeltildi. Önce odak test, ardından analiz ve tam 84 test geçti.
+
+
+### Manuel denemelerdeki uyuşmazlıklar ve tekrar doğrulama
+
+İlk ret sonrasında sistem penceresinin açılmaması ve ayarlarda seçili fotoğraf seçeneğinin bulunamaması limited başarısı sayılmadı. Bazı kontrol anlarında izin activity'si ön planda değildi; sistem/picker içeriği okunmadı. USER_FIXED nedeniyle çok kısa görünen GrantPermissionsActivity ardından ekran denied'a dönüyordu. Teste özel ret bayrağı temizliği yapıldı.
+
+Bir ilk limited bildirimi ADB'de authorized, READ_MEDIA_IMAGES=true ve full metni ile uyuşmadı; limited kabul edilmedi. Yalnız geliştirme uygulamasının READ_MEDIA_IMAGES ve READ_MEDIA_VISUAL_USER_SELECTED izinleri pm revoke ile kaldırılıp user-set/user-fixed temizlendi. Yeni sistem isteği, fotoğraf seçicisi olmadığı doğrulanmış GrantPermissionsActivity üzerinde görüntülendi: cihazın etiketi Sınırlı erişime izin ver idi. Kullanıcı bu yoldan iki fixture seçtikten sonra limited + false/true bayrakları doğrulandı. Uygulama verisi veya medya silinmedi; sistemde izin seçimini kullanıcı yaptı. Üretim kodu ret bayraklarını temizlemez.
+
+Yalnız izin diyaloğu ve kendi teknik ekranının geçici görüntüleri build dizininde kaldı, Git'e dahil edilmez. Sistem seçicisinin galeri içeriği/medya etiketleri toplanmadı.
+
+
+Son iptal denemesinde kullanıcı auth bildirdiğinde ADB de authorized ve iki grant=true gösterdi; bu durum izin kaybına rağmen stale grant hatası sayılmadı, sistemde izin hâlâ açıktı. Ekran kilidi yüzünden bazı güvenli ön koşul kontrolleri giriş göndermeden durdu; kullanıcı kilidi açınca devam edildi. İlk settings açılış kontrolü geçiş tamamlanmadan, ilk deny kontrolü ise Samsung'un uzun sayfa başlığı nedeniyle durdu. Bunlar yerel test yardımcısında bekleme/başlık eşleşmesiyle giderildi; uygulama kaynak kodu değiştirilmedi. Son tekrar, gerçek Android ayar UI'sindeki İzin verme seçimi + false/false izin bayrağı + denied ekranı + Refresh + aynı süreçte Home/dönüş assertion'larıyla geçti.
+
+### Güvenlik ve entegrasyon sınırı
+
+Test ekranı medya/albüm sorgulamaz, thumbnail okumaz ve silme API'si içermez. Synthetic access marker yalnız sentetik metindir; kaybolması gerçek galeri cache temizliği kanıtı değildir. ENG-09 galeri okuyucuları permission grant + revision değişimini izleyip kendi eski async sonuç/cache'ini atmalıdır. İzin hatalarında native mesaj/medya kimliği/path loglanmaz; sistem picker içeriği dump edilmez. Geçmiş native testler bu değişiklik için yeniden çalıştırılmış sayılmadı.
+
+Ayrıntılı sözleşme, resmi kaynaklar ve manuel senaryolar: [permission-lifecycle.md](spikes/permission-lifecycle.md).
+
+### iOS erteleme kararı · 7 Aralık 2026
+
+PM, iOS izin geliştirmesi ve cihaz doğrulamasını kendisinin (@cerentolunay) yapacağını, Mac erişimi olmadığını ve bu işi sonraya bırakmak istediğini belirtti. Güncel sorumluluk ve blocker yukarıdaki iOS satırına işlendi; önceki tarihlerde @ozgurdagli'ya ait kayıtlar geçmiş planı gösterir. Mac/Xcode ve gerçek iPhone erişimi sağlanınca #8 ortam/fizibilite ve #9 iOS izin adaptörü/testleri devam eder. Üretim UI tasarım kapısı ayrıca açıktır; Android sonuçları iOS kanıtı değildir.
+
+Bu planlama düzenlemesinde uygulama/test kaynakları değişmedi. Yeni analyze, test, APK veya cihaz koşusu **NOT RUN**; önceki 84/84 test ve Android cihaz kanıtları geçerlidir. Doküman farkları ve whitespace ayrıca kontrol edildi. Ayrıntılı devam adımları [izin belgesinde](spikes/permission-lifecycle.md#ios-devam-işi--7-aralık-2026).
+
+### ENG-08 Android teslim kontrolü · 7 Aralık 2026
+
+Kullanıcı ENG-08 Android çalışmasının commit/push ile ortak repoya teslimini onayladı. ENG-09 #10, @ozgurdagli sorumluluğunda kalır; bu teslimde o göreve geçilmedi.
+
+Yalnız ilgili 14 dosya stage edildi. git checkout-index --all --prefix=TEMP_SNAPSHOT/ ile stage edilmiş tüm kaynaklardan boş bir geçici dizine temiz kopya çıkarıldı; önceki build çıktıları, yerel kontrol yardımcıları ve cihaz görüntüleri kopyaya dahil edilmedi. CONTRIBUTING.md doğrulama adımları bu kopyada uygulandı.
+
+| Komut / kontrol | Durum | Gerçek sonuç |
+|---|---|---|
+| flutter pub get --offline --enforce-lockfile | **PASS** | Mevcut önbellek ve lockfile ile kuruldu; bağımlılık yükseltmesi yok. |
+| dart format --output=none --set-exit-if-changed lib test | **PASS** | 49 dosya; 0 değişiklik. |
+| flutter analyze --no-pub | **PASS** | Sorun bulunmadı; 31,8 saniye. |
+| flutter test --no-pub --reporter expanded | **PASS** | Temiz kopyada 84/84 test; exit 0, All tests passed. |
+| Kaynak / bağımlılık bütünlüğü | **PASS** | 49 Dart kaynağı/testi + pubspec.yaml/lock olmak üzere 51 dosyanın satır sonları normalize edilmiş SHA-256 özeti çalışma ağacı ve temiz kopyada aynı: c5bf190e0a3493a4305bb43ab4ccde3dcdf2bf1c7b597d463e6ef0f8619723cc. |
+| git diff --cached --check ve kapsam incelemesi | **PASS** | 14 ilgili dosya; yeni native kod, paket, normal uygulama girişi veya ENG-09 değişikliği yok. Geçici araç/görüntüler dışarıda. |
+| Bu teslimde yeni APK/native veya cihaz koşusu | **NOT RUN** | Uygulama/test kaynakları önceki başarılı APK ve fixture cihaz testinden sonra değişmedi; yukarıdaki gerçek cihaz kanıtı korundu. |
+
+Bu Android altyapısı teslimidir. Ürün UI #46/#47/#48 bekler; iOS izin geliştirmesi ve native doğrulaması Mac/Xcode erişimi olmadığı için PM sorumluluğunda ertelenmiştir. #9 tamamen bitti diye kapatılmaz. Son kaynak commit'i ve inceleme bağlantısı Git geçmişi/PR ve issue #9 üzerinden takip edilir.

@@ -40,3 +40,9 @@ Yalnız sentetik fixture albümünü kullanan izin ve thumbnail prototipi için 
 ## ENG-06 güvenli çöp kutusu prototipi
 
 Yalnız üretilmiş tek fixture için debug test ekranı: `flutter run --debug --target lib/main_android_trash_spike.dart -d DEVICE_ID`. [Onay, iptal ve doğrulama adımları](docs/spikes/android-trash.md) uygulanır; kalıcı silme veya otomatik retry yoktur.
+
+## ENG-08 izin ve uygulama yaşam döngüsü
+
+Android izin mantığı ve davranış kapısı için ürün tasarımından ayrı teknik test girişi: `flutter run --debug --target lib/main_permission_probe.dart -d DEVICE_ID`. [Sınırlar, entegrasyon ve test adımları](docs/spikes/permission-lifecycle.md). Bu ekran medya okumaz veya silmez; ürün UI onayı yerine geçmez.
+
+iOS izin geliştirmesi ve gerçek cihaz doğrulaması PM kararıyla ertelendi: sorumlu @cerentolunay, mevcut engel Mac/Xcode erişiminin olmaması. [ENG-07 / #8](https://github.com/cerentolunay/gallery-cleaner/issues/8) ortam/fizibiliteyi, [ENG-08 / #9](https://github.com/cerentolunay/gallery-cleaner/issues/9) izin adaptörünü takip eder. Android ilerleyebilir; iOS desteği henüz doğrulanmadı.
