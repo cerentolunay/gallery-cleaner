@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr" data-theme="system">
+<head><base href="prototype/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gallery Cleaner · UX-07</title>
+<link rel="stylesheet" href="prototype.css">
+<script defer src="session.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="toolbar"><div class="tool-inner">
+<div class="tool-row"><p id="preview-label" class="tool-heading">Gallery Cleaner · Tıklanabilir prototip</p><button id="reset" class="action quiet" type="button">Baştan başla</button></div>
+<div class="selectors">
+<label><span id="language-label">Dil</span><select id="language"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
+<label><span id="theme-label">Tema</span><select id="theme"><option value="system">Sistem</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label>
+<label><span id="platform-label">Platform örneği</span><select id="platform"><option value="android">Android</option><option value="ios">iOS</option></select></label>
+</div></div></header>
+<main class="preview" id="preview" aria-labelledby="screen-title"></main>
+<p id="prototype-announcement" class="live-message" role="status" aria-live="polite" aria-atomic="true"></p>
+<noscript>Yerel prototipi açmak için JavaScript’i etkinleştir. / Enable JavaScript to open this local prototype.</noscript>
+
+<script>window.addEventListener('load',async()=>{
+const heartbeat=setInterval(()=>{},100);setTimeout(()=>{clearInterval(heartbeat);if(!document.getElementById('result').textContent)document.getElementById('result').textContent='FAIL image decoding timed out'},12000);const output=document.createElement('pre');output.id='result';document.body.append(output);
+try{
+ const d=GalleryDemo,assert=(v,m)=>{if(!v)throw Error(m)};
+ function step(s,a,v){return d.apply(s,a,v)}
+ function begin(permission='full'){let s=d.start();for(const [a,v]of [['permission'],['grant',permission],['new'],['begin']])s=step(s,a,v);return s}
+ let s=begin();assert(s.ids.length===7,'seven fixtures');
+ for(let i=0;i<3;i++){s=step(s,'decide','candidate');assert(step(s,'decide','candidate')===s,'busy decision');s=step(s,'decisionReady')}
+ assert(d.candidates(s).length===3,'three consecutive candidates');
+ assert(step(s,'decide','candidate').cursor===3,'favorite protected');
+ let review=step(s,'review');assert(review.requests===0,'review has no native call');
+ for(const outcome of ['success','partial','unknown','cancelled']){
+  let operation=step(step(review,'confirmPrompt'),'appConfirm');
+  assert(operation.requests===1,'one explicit system request');
+  operation=step(operation,'systemResult',outcome);
+  if(outcome!=='cancelled'){assert(step(operation,'systemResult',outcome)===operation,'busy gate');operation=step(operation,'settle')}
+  assert(operation.outcome.kind===outcome,'result kind');
+  if(outcome==='unknown'){
+   operation=step(operation,'recovery');
+   for(let i=0;i<3;i++)operation=step(operation,'check');
+   assert(operation.requests===1,'read-only recovery');
+  }
+ }
+ s=step(review,'remove',d.candidates(review)[0].id);assert(d.candidates(s).length===2,'remove one');
+ s=step(step(s,'clearPrompt'),'clear');assert(!d.candidates(s).length&&step(s,'confirmPrompt')===s,'empty blocked');
+ assert(d.swipeAction(-10,1,500,320)===null,'below threshold');
+ assert(d.swipeAction(-100,1,400,320)==='candidate','left swipe');
+ const hashes=new Set();for(const id of ['cove-a','cove-b','cove-g','cove-c','cove-d','cove-e','cove-f']){
+ const image=new Image();image.src=photoSource({id});
+ if(!image.complete)await new Promise((ok,fail)=>{image.onload=ok;image.onerror=()=>fail(Error('Asset load '+id))});assert(image.naturalWidth>0,'asset decoded');hashes.add(image.src)}
+ assert(hashes.size===7,'unique photo paths');
+ let renders=0;
+ for(const languageValue of ['tr','en'])for(const themeValue of ['light','dark']){
+ language.value=languageValue;theme.value=themeValue;
+ for(const scale of [100,200]){
+ document.documentElement.style.fontSize=scale+'%';
+ const states=[d.start(),step(d.start(),'permission'),step(step(d.start(),'permission'),'grant','denied'),step(step(d.start(),'permission'),'grant','limited'),begin(),review,step(review,'confirmPrompt'),step(review,'clearPrompt'),step(step(review,'confirmPrompt'),'appConfirm')];
+ for(const candidateState of states){
+ render(candidateState);renders++;
+ assert(document.querySelector('#preview h1')?.textContent.length>0,'screen title');
+ const bad=[...document.querySelectorAll('.app,.body,.action,.rows li,.choice,.field-select')].find(n=>n.scrollWidth>n.clientWidth+1);
+ assert(!bad,'overflow '+candidateState.screen+' '+languageValue+' '+scale);
+ for(const n of document.querySelectorAll('button,select')){
+ const box=n.getBoundingClientRect();assert(box.width>=47.5&&box.height>=47.5,'touch target');
+ }
+ }
+ }
+ }
+ output.textContent='PASS model guards, 7 image assets, '+renders+' localized themed screen renders';
+}catch(error){output.textContent='FAIL '+error.message}
+});
+</script></body></html>

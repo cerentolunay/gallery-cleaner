@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="tr" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gallery Cleaner · UX-05</title>
+<style>
+:root,html[data-theme=light]{--background:#F7F6F2;--surface:#FFFFFF;--surfaceAlt:#EFEEE8;--onSurface:#19211B;--muted:#49534A;--outline:#646B64;--focus:#24553C;--primary:#24553C;--onPrimary:#FFFFFF;--primaryPressed:#173F2C;--keep:#DDEDE3;--onKeep:#16442D;--candidate:#F7E7C3;--onCandidate:#573600;--error:#FBE1DC;--onError:#701C16;--warning:#FFF1CA;--onWarning:#4E3604;--disabled:#E8E9E4;--onDisabled:#505950;--scrim:#00000099;color-scheme:light}
+html[data-theme=dark]{--background:#141815;--surface:#1D231E;--surfaceAlt:#262E28;--onSurface:#F0F3EB;--muted:#BCC6BB;--outline:#99A79B;--focus:#AFE5C6;--primary:#AFE5C6;--onPrimary:#152B1E;--primaryPressed:#93CEAC;--keep:#19362A;--onKeep:#B5E7C5;--candidate:#443314;--onCandidate:#FFE0A0;--error:#4A2422;--onError:#FFD9D2;--warning:#413315;--onWarning:#FFE7AA;--disabled:#303833;--onDisabled:#BBC5BB;--scrim:#000000B3;color-scheme:dark}
+@media(prefers-color-scheme:dark){html[data-theme=system]{--background:#141815;--surface:#1D231E;--surfaceAlt:#262E28;--onSurface:#F0F3EB;--muted:#BCC6BB;--outline:#99A79B;--focus:#AFE5C6;--primary:#AFE5C6;--onPrimary:#152B1E;--primaryPressed:#93CEAC;--keep:#19362A;--onKeep:#B5E7C5;--candidate:#443314;--onCandidate:#FFE0A0;--error:#4A2422;--onError:#FFD9D2;--warning:#413315;--onWarning:#FFE7AA;--disabled:#303833;--onDisabled:#BBC5BB;--scrim:#000000B3;color-scheme:dark}}
+*{box-sizing:border-box}html{scrollbar-gutter:stable}body{margin:0;background:var(--background);color:var(--onSurface);font:1rem/1.5 system-ui,sans-serif}a{color:inherit}button,select{font:inherit;color:inherit}h1,h2,p,figure{margin:0}h1,p,button,a,dd,dt,legend,label{overflow-wrap:anywhere}h1{font-size:clamp(1.65rem,5vw,2rem);letter-spacing:-.04em;line-height:1.15}a:focus-visible,select:focus-visible,button:focus-visible,h1:focus-visible{outline:2px solid var(--focus);outline-offset:3px}button,a,select{-webkit-tap-highlight-color:transparent}.toolbar{background:var(--surface);border-bottom:1px solid var(--outline);padding:max(.75rem,env(safe-area-inset-top)) max(.65rem,env(safe-area-inset-right)) .65rem max(.65rem,env(safe-area-inset-left))}.tool-inner{max-width:38rem;margin:auto;display:grid;gap:.5rem}.tool-heading{font-size:.875rem;font-weight:650;color:var(--muted)}.selectors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,7.5rem) minmax(0,7.5rem);gap:.5rem}.selectors label{display:grid;gap:.25rem;min-width:0;font-size:.75rem;font-weight:650}.selectors select{min-width:0;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--outline);background:var(--surface);padding:.35rem .45rem}.preview{max-width:38rem;margin:auto;padding:clamp(.55rem,2vw,1.25rem) max(.55rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(.55rem,env(safe-area-inset-left))}.app{background:var(--surface);border:1px solid var(--outline);border-radius:24px;box-shadow:0 4px 22px color-mix(in srgb,var(--onSurface) 9%,transparent);min-width:0}.appbar{min-width:0;display:flex;align-items:center;gap:.65rem;padding:.6rem clamp(.75rem,3vw,1.3rem);border-bottom:1px solid var(--outline);font-size:.95rem;font-weight:700}.brand{display:inline-flex;align-items:center;gap:.5rem;min-width:0}.brand-text{overflow-wrap:anywhere}.mark{flex:0 0 18px;height:18px;display:inline-grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;transform:rotate(-12deg)}.mark i{background:var(--primary);border-radius:2px}.mark i:last-child{background:transparent;border:1px solid var(--primary)}.back{display:grid;place-items:center;min-width:48px;min-height:48px;flex:0 0 48px;border:1px solid var(--outline);border-radius:12px;text-decoration:none;font-weight:600}.body{display:grid;gap:1rem;min-width:0;padding:clamp(.75rem,3vw,1.3rem)}.intro h1{margin-bottom:.35rem}.sub{color:var(--muted)}.photo{display:grid;min-width:0;background:var(--surfaceAlt);border-radius:16px;border:1px solid var(--outline);overflow:hidden}.photo img{display:block;width:100%;aspect-ratio:4/3;max-height:26rem;object-fit:contain}.photo.cover img{object-fit:cover;aspect-ratio:16/9;max-height:18rem}.photo figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.2rem .6rem;padding:.55rem .75rem;color:var(--muted);font-size:.875rem;font-weight:550}.meter{height:.3rem;border-radius:4px;background:var(--surfaceAlt);overflow:hidden;border:1px solid var(--outline)}.meter span{width:33%;height:100%;display:block;background:var(--primary)}.actions{display:grid;grid-template-columns:1fr;gap:.55rem}.actions.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.action,.small-action{display:grid;place-items:center;text-align:center;text-decoration:none;min-width:48px;min-height:48px;padding:.5rem .7rem;border-radius:12px;border:1px solid var(--outline);color:var(--onSurface);font-weight:650;line-height:1.3;overflow-wrap:anywhere}.action.primary{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}.action.keep{background:var(--keep);color:var(--onKeep)}.action.candidate{background:var(--candidate);color:var(--onCandidate)}.action.secondary{background:var(--surfaceAlt)}.action.quiet{border-color:transparent;color:var(--muted)}.action.disabled{background:var(--disabled);color:var(--onDisabled)}.banner{border:1px solid var(--outline);background:var(--surfaceAlt);border-radius:16px;padding:.75rem .85rem}.banner.keep{background:var(--keep);color:var(--onKeep)}.banner.warn{background:var(--warning);color:var(--onWarning)}.banner.error{background:var(--error);color:var(--onError)}.banner.candidate{background:var(--candidate);color:var(--onCandidate)}.banner strong{display:block}.banner p{margin-top:.25rem}.rows{list-style:none;display:grid;gap:.5rem;padding:0;margin:0}.rows li{background:var(--surfaceAlt);border:1px solid var(--outline);border-radius:12px;display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:.65rem;align-items:center;padding:.5rem;min-width:0}.rows img{width:3rem;height:3rem;object-fit:cover;border-radius:7px}.small-action{font-size:.875rem}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:.5rem;margin:0}.metrics div{padding:.65rem;background:var(--surfaceAlt);border-radius:12px;border:1px solid var(--outline)}.metrics dt,.data dt{color:var(--muted);font-size:.85rem}.metrics dd{font-size:1.4rem;font-weight:700;margin:0}.data{display:grid;gap:.45rem;margin:0}.data div{padding:.65rem;border:1px solid var(--outline);border-radius:12px;background:var(--surfaceAlt)}.data dd{font-weight:650;margin:0}.sample-note{font-size:.78rem;color:var(--muted);margin-top:.55rem}.boundary{max-width:32rem;margin:auto;border:1px dashed var(--outline);border-radius:16px;padding:1rem}.boundary p{margin-top:.5rem}.footer-link{display:inline-block;margin-top:.65rem;padding:.55rem 0;min-height:48px;font-weight:650}.split-help{display:flex;gap:.6rem;flex-wrap:wrap}
+@media(max-width:365px){.selectors{grid-template-columns:repeat(2,minmax(0,1fr))}.selectors label:first-child{grid-column:1/-1}.rows li{grid-template-columns:min(3rem,20vw) minmax(0,1fr)}.rows li img{width:100%;height:auto;aspect-ratio:1}.rows li span{min-width:0;overflow-wrap:anywhere}.rows li .small-action{grid-column:1/-1}.actions.pair{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="toolbar">
+<div class="tool-inner"><p class="tool-heading" id="preview-label">Gallery Cleaner · Tasarım önizlemesi</p>
+<div class="selectors">
+<label><span id="screen-label">Ekran veya durum</span><select id="screens"></select></label>
+<label><span id="language-label">Dil</span><select id="language"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
+<label><span id="theme-label">Tema</span><select id="theme"><option value="system">Sistem</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label>
+</div></div>
+</header>
+<main class="preview" id="preview"></main>
+<noscript>Bu yerel önizlemeyi açmak için tarayıcıda JavaScript etkin olmalı. / Enable JavaScript to view the local preview.</noscript>
+<script>
+const frames=[
+  {
+    "id": "ONB",
+    "tr": "Fotoğraflarını gözden geçir",
+    "en": "Review your photos",
+    "bt": "Fotoğrafların cihazında kalır. Adayları sistem onayından önce inceleyebilirsin.",
+    "be": "Your photos stay on your device. Review candidates before the system asks for confirmation.",
+    "nav": "İlk açılış → PER. Geri → çıkış.",
+    "type": "intro",
+    "actions": [
+      {
+        "tr": "Devam",
+        "en": "Continue",
+        "to": "PER"
+      },
+      {
+        "tr": "Çık",
+        "en": "Exit",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "PER",
+    "tr": "Fotoğraf erişimi",
+    "en": "Photo access",
+    "bt": "Albüm seçip fotoğrafları incelemek için erişim gerekiyor.",
+    "be": "Allow access to choose an album and review photos.",
+    "nav": "ONB veya SET → PER. İzin → HOM. Geri → önceki güvenli ekran.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Fotoğraf erişimi iste",
+        "en": "Request photo access",
+        "to": "PER-LIMITED"
+      },
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "ONB"
+      }
+    ]
+  },
+  {
+    "id": "HOM",
+    "tr": "Galeri temizliği",
+    "en": "Gallery cleanup",
+    "bt": "Bir albüm veya tarih aralığı seçerek başla.",
+    "be": "Start by choosing an album or a date range.",
+    "nav": "Normal açılış → HOM. Yeni → FIL. Kök geri → platform çıkışı.",
+    "type": "home",
+    "actions": [
+      {
+        "tr": "Yeni oturum",
+        "en": "New session",
+        "to": "FIL"
+      },
+      {
+        "tr": "Geçmiş",
+        "en": "History",
+        "to": "HIS"
+      },
+      {
+        "tr": "Ayarlar",
+        "en": "Settings",
+        "to": "SET"
+      }
+    ]
+  },
+  {
+    "id": "FIL",
+    "tr": "İncelenecek fotoğraflar",
+    "en": "Photos to review",
+    "bt": "Albüm: Kamera. Tarih: 1–7 Aralık.",
+    "be": "Album: Camera. Date: December 1–7.",
+    "nav": "HOM → FIL. Sonuç varsa SWP. Geri → HOM.",
+    "type": "filter",
+    "actions": [
+      {
+        "tr": "Fotoğrafları göster",
+        "en": "Show photos",
+        "to": "SWP"
+      },
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "SWP",
+    "tr": "Fotoğrafı incele",
+    "en": "Review photo",
+    "bt": "4 / 12 · Kamera. Silme adayı yalnızca inceleme listesine eklenir. Fotoğraf galerinde kalır.",
+    "be": "4 / 12 · Camera. Marking a candidate adds it to the review list and keeps the photo in your library.",
+    "nav": "FIL veya HOM → SWP. İncele → REV. Geri veya Duraklat → oturumu kaydet, HOM.",
+    "type": "photo",
+    "actions": [
+      {
+        "tr": "Tut",
+        "en": "Keep",
+        "to": "SWP-KEPT"
+      },
+      {
+        "tr": "Silme adayı yap",
+        "en": "Mark for removal review",
+        "to": "SWP-CANDIDATE"
+      },
+      {
+        "tr": "Geri al",
+        "en": "Undo",
+        "to": "SWP"
+      },
+      {
+        "tr": "Adayları incele",
+        "en": "Review candidates",
+        "to": "REV"
+      },
+      {
+        "tr": "Duraklat",
+        "en": "Pause",
+        "to": "HOM-RESUME"
+      }
+    ]
+  },
+  {
+    "id": "REV",
+    "tr": "Adayları incele",
+    "en": "Review candidates",
+    "bt": "2 aday. Bir öğeyi çıkarabilir veya tümünü iptal edebilirsin.",
+    "be": "2 candidates. Remove any item from the list or cancel all selections.",
+    "nav": "SWP → REV. Uygun aday varsa REV-CONFIRM. Geri → SWP.",
+    "type": "list",
+    "actions": [
+      {
+        "tr": "Onaya geç",
+        "en": "Continue to confirmation",
+        "to": "REV-CONFIRM"
+      },
+      {
+        "tr": "Aday listesini iptal et",
+        "en": "Cancel candidate list",
+        "to": "REV-CANCEL"
+      },
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "SWP"
+      }
+    ]
+  },
+  {
+    "id": "RES",
+    "tr": "Oturum sonucu",
+    "en": "Session result",
+    "bt": "Sistem işlemi doğrulandı · 2 öğe. Potansiyel alan tahmini: 4 MB.",
+    "be": "System action confirmed · 2 items. Estimated potential space: 4 MB.",
+    "nav": "Sistem dönüşü → RES. Bitti veya geri → HOM. Geçmiş → HIS.",
+    "type": "result",
+    "actions": [
+      {
+        "tr": "Bitti",
+        "en": "Done",
+        "to": "HOM"
+      },
+      {
+        "tr": "Geçmişi aç",
+        "en": "Open history",
+        "to": "HIS"
+      }
+    ]
+  },
+  {
+    "id": "HIS",
+    "tr": "Temizleme geçmişi",
+    "en": "Cleanup history",
+    "bt": "7 Aralık · 2 doğrulanmış öğe.",
+    "be": "December 7 · 2 confirmed items.",
+    "nav": "HOM veya RES → HIS. Oturum → salt okunur RES. Geri → geldiği ekran.",
+    "type": "history",
+    "actions": [
+      {
+        "tr": "Oturumu görüntüle",
+        "en": "View session",
+        "to": "RES"
+      },
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "SET",
+    "tr": "Ayarlar",
+    "en": "Settings",
+    "bt": "Dil: Türkçe. Görünüm: Sistem. Favori fotoğraflar korunur.",
+    "be": "Language: English. Appearance: System. Favorites are protected.",
+    "nav": "HOM → SET. Erişim → PER veya sistem ayarları. Geri → HOM.",
+    "type": "settings",
+    "actions": [
+      {
+        "tr": "Dili değiştir",
+        "en": "Change language",
+        "to": "SET"
+      },
+      {
+        "tr": "Fotoğraf erişimini yönet",
+        "en": "Manage photo access",
+        "to": "PER"
+      },
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "PER-DENIED",
+    "tr": "Fotoğraf erişimi reddedildi",
+    "en": "Photo access declined",
+    "bt": "Fotoğrafları incelemek için erişimi ayarlardan açabilirsin.",
+    "be": "To review photos, you can allow access in system settings.",
+    "nav": "İzin reddi → PER. Geri → güvenli önceki ekran.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Sistem ayarlarını aç",
+        "en": "Open system settings",
+        "to": "SET"
+      },
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "PER-LIMITED",
+    "tr": "Seçili fotoğraflara erişim",
+    "en": "Access to selected photos",
+    "bt": "Yalnız izin verilen fotoğraflar listelenir.",
+    "be": "Only photos you allow will appear in the session.",
+    "nav": "Sistem sınırlı izin → PER. Devam → HOM; erişimi yönet → desteklenen sistem yolu.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Seçili fotoğraflarla devam et",
+        "en": "Continue with selected photos",
+        "to": "HOM"
+      },
+      {
+        "tr": "Erişimi yönet",
+        "en": "Manage access",
+        "to": "SET"
+      },
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "PER-RESTRICTED",
+    "tr": "Erişim kısıtlanmış",
+    "en": "Access is restricted",
+    "bt": "Galeri erişimi bu cihazda kısıtlı.",
+    "be": "Access to the photo library is restricted on this device.",
+    "nav": "Restricted izin → PER. Sistem isteği tekrarlanmaz. Geri → güvenli önceki ekran.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "PER-REVOKED",
+    "tr": "Erişim değişti",
+    "en": "Photo access changed",
+    "bt": "Oturum kaldığı yerde duruyor. Devam etmeden önce erişim yeniden kontrol edilir.",
+    "be": "Your session is paused. Photo access will be checked before you resume.",
+    "nav": "Oturum sürerken izin kaybı → PER. Geri → HOM, oturum kaydı korunur.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Erişimi yönet",
+        "en": "Manage access",
+        "to": "PER"
+      },
+      {
+        "tr": "Ana sayfaya dön",
+        "en": "Return home",
+        "to": "HOM-RESUME"
+      }
+    ]
+  },
+  {
+    "id": "HOM-LOADING",
+    "tr": "Galeri hazırlanıyor",
+    "en": "Preparing your library",
+    "bt": "Erişilebilir fotoğraflar kontrol ediliyor.",
+    "be": "Checking which photos are available.",
+    "nav": "Açılış → yükleniyor. Sonuç → HOM veya izin ekranı. Geri → çıkış.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "HOM-EMPTY",
+    "tr": "Gösterilecek fotoğraf yok",
+    "en": "No photos to show",
+    "bt": "İzin verilen galeride inceleyebileceğin fotoğraf bulunamadı.",
+    "be": "There are no photos available in the accessible library.",
+    "nav": "Yetki kontrolü → boş galeri. Erişim → PER. Geri → çıkış.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Erişimi yönet",
+        "en": "Manage access",
+        "to": "PER"
+      },
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "HOM-RESUME",
+    "tr": "Oturuma devam et",
+    "en": "Resume your session",
+    "bt": "Kamera · 4 / 12 fotoğraf incelendi.",
+    "be": "Camera · 4 of 12 photos reviewed.",
+    "nav": "Kayıtlı oturum → HOM. Devam → izin ve öğe kontrolü, sonra SWP veya REV. Geri → çıkış.",
+    "type": "home",
+    "actions": [
+      {
+        "tr": "Oturuma devam et",
+        "en": "Resume session",
+        "to": "SWP"
+      },
+      {
+        "tr": "Yeni oturum",
+        "en": "New session",
+        "to": "FIL"
+      },
+      {
+        "tr": "Geçmiş",
+        "en": "History",
+        "to": "HIS"
+      },
+      {
+        "tr": "Ayarlar",
+        "en": "Settings",
+        "to": "SET"
+      }
+    ]
+  },
+  {
+    "id": "FIL-EMPTY",
+    "tr": "Bu filtreyle fotoğraf yok",
+    "en": "No photos match this filter",
+    "bt": "Bir başka albüm veya tarih aralığı seç.",
+    "be": "Choose another album or change the date range.",
+    "nav": "FIL → boş sonuç. Değiştir → FIL. Geri → HOM.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Filtreyi değiştir",
+        "en": "Change filters",
+        "to": "FIL"
+      },
+      {
+        "tr": "Ana sayfaya dön",
+        "en": "Return home",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "SWP-IMAGE",
+    "tr": "Önizleme yüklenemedi",
+    "en": "Preview failed to load",
+    "bt": "Fotoğrafı yeniden önizleyebilir veya sıradaki öğeye geçebilirsin.",
+    "be": "Try loading the preview again or move to the next photo.",
+    "nav": "SWP → thumbnail hatası. Yenile yalnız görseli yükler. Geri/Duraklat → HOM.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Önizlemeyi yeniden yükle",
+        "en": "Reload preview",
+        "to": "SWP"
+      },
+      {
+        "tr": "Atla",
+        "en": "Skip",
+        "to": "SWP"
+      },
+      {
+        "tr": "Duraklat",
+        "en": "Pause",
+        "to": "HOM-RESUME"
+      }
+    ]
+  },
+  {
+    "id": "SWP-MISSING",
+    "tr": "Fotoğraf artık erişilebilir değil",
+    "en": "This photo is no longer available",
+    "bt": "Fotoğraf oturum dışında kaldırılmış veya erişimi değişmiş olabilir.",
+    "be": "The photo may have been removed or its access may have changed outside this session.",
+    "nav": "SWP → öğe erişilemiyor. Adaydan çıkar. Geri → oturumu duraklat, HOM.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Sıradaki fotoğrafa geç",
+        "en": "Go to next photo",
+        "to": "SWP"
+      },
+      {
+        "tr": "Duraklat",
+        "en": "Pause",
+        "to": "HOM-RESUME"
+      }
+    ]
+  },
+  {
+    "id": "SWP-CLOUD",
+    "tr": "Fotoğraf çevrim dışı",
+    "en": "Photo unavailable offline",
+    "bt": "Bu iCloud fotoğrafı cihazda hazır değil.",
+    "be": "This iCloud photo is not available on your device right now.",
+    "nav": "iOS önizleme erişilemiyor → SWP. Atla → sıradaki. Geri → HOM.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Atla",
+        "en": "Skip",
+        "to": "SWP"
+      },
+      {
+        "tr": "Duraklat",
+        "en": "Pause",
+        "to": "HOM-RESUME"
+      }
+    ]
+  },
+  {
+    "id": "SWP-FAVORITE",
+    "tr": "Favori fotoğraf korunuyor",
+    "en": "Favorite photo is protected",
+    "bt": "Bu fotoğrafı tutabilir veya atlayabilirsin.",
+    "be": "Keep this photo or move to the next one.",
+    "nav": "Favori → SWP. Aday eylemi kapalı. Geri → HOM.",
+    "type": "photo",
+    "actions": [
+      {
+        "tr": "Tut",
+        "en": "Keep",
+        "to": "SWP"
+      },
+      {
+        "tr": "Atla",
+        "en": "Skip",
+        "to": "SWP"
+      },
+      {
+        "tr": "Duraklat",
+        "en": "Pause",
+        "to": "HOM-RESUME"
+      }
+    ]
+  },
+  {
+    "id": "SWP-NO-FAVORITE",
+    "tr": "Favori durumu bilinmiyor",
+    "en": "Favorite status is unknown",
+    "bt": "Bu fotoğraf şimdilik aday yapılamıyor.",
+    "be": "This photo cannot be marked as a candidate right now.",
+    "nav": "Metadata belirsiz → SWP. Aday eylemi kapalı. Geri → HOM.",
+    "type": "photo",
+    "actions": [
+      {
+        "tr": "Tut",
+        "en": "Keep",
+        "to": "SWP"
+      },
+      {
+        "tr": "Atla",
+        "en": "Skip",
+        "to": "SWP"
+      },
+      {
+        "tr": "Duraklat",
+        "en": "Pause",
+        "to": "HOM-RESUME"
+      }
+    ]
+  },
+  {
+    "id": "SWP-DB",
+    "tr": "Karar kaydedilemedi",
+    "en": "Decision could not be saved",
+    "bt": "Son kaydedilen kararlar korunuyor.",
+    "be": "Your last saved decisions are still available.",
+    "nav": "Yerel DB hatası → SWP. Yeniden dene yalnız yerel kaydı etkiler. Geri → HOM.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Kaydetmeyi yeniden dene",
+        "en": "Try saving again",
+        "to": "SWP"
+      },
+      {
+        "tr": "Ana sayfaya dön",
+        "en": "Return home",
+        "to": "HOM-RESUME"
+      }
+    ]
+  },
+  {
+    "id": "REV-EMPTY",
+    "tr": "İncelenecek aday yok",
+    "en": "No candidates to review",
+    "bt": "Onaya geçmek için en az bir uygun aday gerekiyor.",
+    "be": "At least one eligible candidate is required to continue.",
+    "nav": "Son aday çıkarıldı → REV. Fotoğraflar → SWP. Geri → SWP.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Fotoğraflara dön",
+        "en": "Return to photos",
+        "to": "SWP"
+      },
+      {
+        "tr": "Oturumu bitir",
+        "en": "End session",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "REV-CONFIRM",
+    "tr": "2 adayla devam et?",
+    "en": "Continue with 2 candidates?",
+    "bt": "Devam edersen işletim sistemi ayrıca izin isteyecek.",
+    "be": "The operating system will ask for confirmation after you continue.",
+    "nav": "REV → uygulama onayı. Açık onay → OS-AUTH. Vazgeç veya geri → REV.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Sistem onayına geç",
+        "en": "Continue to system confirmation",
+        "to": "OS-AUTH"
+      },
+      {
+        "tr": "Vazgeç",
+        "en": "Cancel",
+        "to": "REV"
+      }
+    ]
+  },
+  {
+    "id": "OS-AUTH",
+    "tr": "Sistem onayı",
+    "en": "System confirmation",
+    "bt": "Bir sonraki ekranı işletim sistemi açar.",
+    "be": "The operating system opens the next screen.",
+    "nav": "Yalnız uygulama onayı sonrası. Sistem iptali → RES-CANCELLED. Görünüm işletim sistemine ait.",
+    "type": "notice",
+    "actions": []
+  },
+  {
+    "id": "RES-BUSY",
+    "tr": "Sistem sonucu bekleniyor",
+    "en": "Waiting for the system result",
+    "bt": "Yeni işlem şu anda başlatılamıyor.",
+    "be": "You can start another action after this request is resolved.",
+    "nav": "Sistem isteği sürüyor → RES. Geri → HOM, işlem kaydı korunur. İkinci istek kapalı.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Ana sayfaya dön",
+        "en": "Return home",
+        "to": "HOM-RESUME"
+      }
+    ]
+  },
+  {
+    "id": "RES-CANCELLED",
+    "tr": "Sistem işlemi iptal edildi",
+    "en": "System action cancelled",
+    "bt": "İptal edilen öğeler işlem sonucu olarak sayılmadı.",
+    "be": "Cancelled items were not counted as completed.",
+    "nav": "Sistem iptali → RES. Liste → REV; geri → HOM.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Aday listesine dön",
+        "en": "Return to candidates",
+        "to": "REV"
+      },
+      {
+        "tr": "Bitti",
+        "en": "Done",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "RES-FAILED",
+    "tr": "İşlem tamamlanamadı",
+    "en": "Action could not be completed",
+    "bt": "Başarı doğrulanmadı. Oturum özeti geçmişte görülebilir.",
+    "be": "No success was confirmed. You can view the session summary in history.",
+    "nav": "Sistem hata sonucu → RES. Geri → HOM.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Geçmişi aç",
+        "en": "Open history",
+        "to": "HIS"
+      },
+      {
+        "tr": "Bitti",
+        "en": "Done",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "RES-PARTIAL",
+    "tr": "Bazı öğeler işlenemedi",
+    "en": "Some items could not be processed",
+    "bt": "1 doğrulandı · 1 iptal · 1 doğrulanamadı.",
+    "be": "1 confirmed · 1 cancelled · 1 unverified.",
+    "nav": "Karışık sonuç → RES. Doğrulanamayan ayrıntılar yalnız okunur. Geri → HOM.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Sonucu görüntüle",
+        "en": "View result",
+        "to": "RES-UNKNOWN"
+      },
+      {
+        "tr": "Bitti",
+        "en": "Done",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "RES-UNKNOWN",
+    "tr": "Bazı sonuçlar doğrulanamadı",
+    "en": "Some results could not be verified",
+    "bt": "Doğrulanamayan öğeler tamamlanmış sayılmıyor.",
+    "be": "Unverified items are not counted as completed.",
+    "nav": "Belirsiz sonuç → RES. Kontrol yalnız sorgular. Geri → HOM.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Durumu kontrol et",
+        "en": "Check status",
+        "to": "RES-RECOVERY"
+      },
+      {
+        "tr": "Bitti",
+        "en": "Done",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "RES-RECOVERY",
+    "tr": "Bekleyen işlem var",
+    "en": "There is a pending action",
+    "bt": "Uygulama son sistem işleminin sonucunu kontrol edebilir.",
+    "be": "The app can check the result of the last system action.",
+    "nav": "Kesinti sonrası HOM → RES. Kontrol → doğrulanmış veya UNKNOWN. Geri → HOM.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Durumu kontrol et",
+        "en": "Check status",
+        "to": "RES-UNKNOWN"
+      },
+      {
+        "tr": "Çık",
+        "en": "Exit",
+        "to": "HOM"
+      }
+    ]
+  },
+  {
+    "id": "SWP-CANDIDATE",
+    "tr": "Silme adayı olarak işaretlendi",
+    "en": "Marked as candidate",
+    "bt": "Son karar inceleme listesine eklendi. Fotoğraf galerinde duruyor.",
+    "be": "The last decision was added to the review list. The photo is still in your library.",
+    "nav": "SWP → son aday işaretlendi. Geri al → SWP. İncele → REV.",
+    "type": "photo",
+    "actions": [
+      {
+        "tr": "Geri al",
+        "en": "Undo",
+        "to": "SWP"
+      },
+      {
+        "tr": "Adayları incele",
+        "en": "Review candidates",
+        "to": "REV"
+      },
+      {
+        "tr": "Fotoğraflara dön",
+        "en": "Return to photos",
+        "to": "SWP"
+      }
+    ]
+  },
+  {
+    "id": "RES-SIZE-UNKNOWN",
+    "tr": "Oturum sonucu",
+    "en": "Session result",
+    "bt": "2 öğe doğrulandı. Depolama tasarrufu hesaplanamadı.",
+    "be": "2 items confirmed. Storage savings could not be estimated.",
+    "nav": "Sonuç doğrulandı, boyut bilinmiyor. Geri → HOM.",
+    "type": "result",
+    "actions": [
+      {
+        "tr": "Bitti",
+        "en": "Done",
+        "to": "HOM"
+      },
+      {
+        "tr": "Geçmişi aç",
+        "en": "Open history",
+        "to": "HIS"
+      }
+    ]
+  },
+  {
+    "id": "REV-CANCEL",
+    "tr": "Aday listesini iptal et?",
+    "en": "Cancel the candidate list?",
+    "bt": "Aday listesi temizlenecek. Galerideki fotoğraflar korunur.",
+    "be": "The candidate list will be cleared. Photos in your library will be kept.",
+    "nav": "REV → uygulama iptali. Onay → REV-EMPTY. Geri → REV.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Aday listesini iptal et",
+        "en": "Cancel candidate list",
+        "to": "REV-EMPTY"
+      },
+      {
+        "tr": "İncelemeye dön",
+        "en": "Return to review",
+        "to": "REV"
+      }
+    ]
+  },
+  {
+    "id": "SWP-LOCKED",
+    "tr": "Karar kaydediliyor",
+    "en": "Saving decision",
+    "bt": "Karar tamamlandığında sıradaki fotoğraf gösterilecek.",
+    "be": "The next photo will appear once this decision is saved.",
+    "nav": "SWP → yerel kayıt bekleniyor. Karar eylemleri pasif. Geri → güvenli duraklatma.",
+    "type": "photo",
+    "actions": [
+      {
+        "tr": "Tut",
+        "en": "Keep",
+        "to": null
+      },
+      {
+        "tr": "Silme adayı yap",
+        "en": "Mark for removal review",
+        "to": null
+      },
+      {
+        "tr": "Duraklat",
+        "en": "Pause",
+        "to": "HOM-RESUME"
+      }
+    ]
+  },
+  {
+    "id": "REV-ONE",
+    "tr": "Adayları incele",
+    "en": "Review candidates",
+    "bt": "1 aday kaldı. Sistem işlemi henüz başlatılmadı.",
+    "be": "One candidate remains. The system action has not started.",
+    "nav": "REV → bir aday çıkarıldı. Geri → SWP.",
+    "type": "list",
+    "actions": [
+      {
+        "tr": "Onaya geç",
+        "en": "Continue to confirmation",
+        "to": "REV-CONFIRM-ONE"
+      },
+      {
+        "tr": "Aday listesini iptal et",
+        "en": "Cancel candidate list",
+        "to": "REV-CANCEL"
+      },
+      {
+        "tr": "Geri",
+        "en": "Back",
+        "to": "SWP"
+      }
+    ]
+  },
+  {
+    "id": "REV-CONFIRM-ONE",
+    "tr": "1 adayla devam et?",
+    "en": "Continue with 1 candidate?",
+    "bt": "Devam edersen işletim sistemi ayrıca izin isteyecek.",
+    "be": "The operating system will ask for confirmation after you continue.",
+    "nav": "REV-ONE → ayrı uygulama onayı. Geri → REV-ONE.",
+    "type": "notice",
+    "actions": [
+      {
+        "tr": "Sistem onayına geç",
+        "en": "Continue to system confirmation",
+        "to": "OS-AUTH"
+      },
+      {
+        "tr": "Vazgeç",
+        "en": "Cancel",
+        "to": "REV-ONE"
+      }
+    ]
+  },
+  {
+    "id": "SWP-KEPT",
+    "tr": "Fotoğraf tutuldu",
+    "en": "Photo kept",
+    "bt": "5 / 12 · Kamera. Son kararı geri alabilirsin.",
+    "be": "5 / 12 · Camera. You can undo the last decision.",
+    "nav": "SWP → Tut kararı kaydedildi. Undo → SWP. İncele → REV.",
+    "type": "photo",
+    "actions": [
+      {
+        "tr": "Geri al",
+        "en": "Undo",
+        "to": "SWP"
+      },
+      {
+        "tr": "Adayları incele",
+        "en": "Review candidates",
+        "to": "REV"
+      },
+      {
+        "tr": "Fotoğraflara dön",
+        "en": "Return to photos",
+        "to": "SWP"
+      }
+    ]
+  }
+];
+const common={"preview.title":{"tr":"Gallery Cleaner · Tasarım önizlemesi","en":"Gallery Cleaner · Design preview"},"preview.frame":{"tr":"Ekran veya durum","en":"Screen or state"},"preview.language":{"tr":"Dil","en":"Language"},"preview.theme":{"tr":"Tema","en":"Theme"},"theme.system":{"tr":"Sistem","en":"System"},"theme.light":{"tr":"Açık","en":"Light"},"theme.dark":{"tr":"Koyu","en":"Dark"},"photo.fixtureAlt":{"tr":"Kayalık bir koy ve turkuaz deniz","en":"Rocky cove and teal sea"},"photo.date":{"tr":"6 Aralık 2026","en":"December 6, 2026"},"photo.album":{"tr":"Kamera","en":"Camera"},"a11y.back":{"tr":"Önceki önizleme ekranı","en":"Previous preview screen"},"review.remove":{"tr":"Listeden çıkar","en":"Remove from list"},"result.matchLabel":{"tr":"Doğrulandı","en":"Confirmed"},"result.cancelLabel":{"tr":"İptal","en":"Cancelled"},"result.unknownLabel":{"tr":"Doğrulanamadı","en":"Unverified"},"filter.start":{"tr":"Başlangıç","en":"Start"},"filter.end":{"tr":"Bitiş","en":"End"},"history.latest":{"tr":"Son oturum","en":"Most recent session"},"settings.theme":{"tr":"Görünüm","en":"Appearance"},"settings.language":{"tr":"Uygulama dili","en":"App language"},"settings.access":{"tr":"Fotoğraf erişimi","en":"Photo access"},"notice.osBoundary":{"tr":"Bu frame bir sınır işaretidir. Sistem onayı uygulamadan ayrı açılır.","en":"This frame marks a boundary. System confirmation opens separately from the app."},"preview.back":{"tr":"Önizlemeye dön","en":"Return to preview"},"preview.status":{"tr":"Durum","en":"Status"},"preview.selectedPhotos":{"tr":"Seçili fotoğraflar","en":"Selected photos"},"album.label":{"tr":"Albüm","en":"Album"},"photo.label":{"tr":"Kamera fotoğrafı","en":"Camera photo"},"session.progressLabel":{"tr":"Oturum ilerlemesi","en":"Session progress"},"dates.start":{"tr":"1 Aralık 2026","en":"December 1, 2026"},"dates.end":{"tr":"7 Aralık 2026","en":"December 7, 2026"}};
+
+const $=id=>document.getElementById(id);
+const frameSelect=$('screens'), langSelect=$('language'), themeSelect=$('theme'), preview=$('preview');
+const framesById=new Map(frames.map(f=>[f.id.toLowerCase(),f]));
+const route=id=>'#'+id.toLowerCase();
+const current=()=>framesById.get(location.hash.slice(1).toLowerCase())||framesById.get('swp');
+const lang=()=>langSelect.value;
+const tr=()=>lang()==='tr';
+const t=key=>common[key][lang()];
+function el(tag,cls,content){
+ const n=document.createElement(tag);
+ if(cls)n.className=cls;
+ if(content!==undefined)n.textContent=content;
+ return n;
+}
+function next(to,label,style=''){
+ const n=el(to?'a':'span','action '+style,label);
+ if(to){n.href=route(to);}else{n.setAttribute('aria-disabled','true');n.classList.add('disabled');}
+ return n;
+}
+function photo(cover=false){
+ const f=el('figure','photo'+(cover?' cover':''));
+ const img=el('img');
+ img.src='coast.png';img.alt=t('photo.fixtureAlt');img.width=1448;img.height=1086;
+ const c=el('figcaption');
+ c.append(el('span','',t('photo.album')),el('span','',t('photo.date')));
+ f.append(img,c);return f;
+}
+function banner(kind,heading,message){
+ const n=el('aside','banner '+kind);
+ n.append(el('strong','',heading),el('p','',message));return n;
+}
+function list(rows){
+ const dl=el('dl','data');
+ for(const [label,value] of rows){
+   const item=el('div');item.append(el('dt','',label),el('dd','',value));dl.append(item);
+ }
+ return dl;
+}
+function results(id){
+ const values=id==='RES-PARTIAL'?[1,1,1]:id==='RES-UNKNOWN'?[0,0,1]:id==='RES-CANCELLED'?[0,2,0]:id==='RES-FAILED'?[0,0,0]:[2,0,0];
+ const dl=el('dl','metrics');
+ ['result.matchLabel','result.cancelLabel','result.unknownLabel'].forEach((k,i)=>{
+  const d=el('div');d.append(el('dt','',t(k)),el('dd','',String(values[i])));dl.append(d);
+ });
+ return dl;
+}
+function reviewRows(count){
+ const list=el('ul','rows');
+ for(let i=1;i<=count;i++){
+  const li=el('li'),img=el('img');img.src='coast.png';img.alt='';img.width=48;img.height=48;
+  if(i===2)img.style.objectPosition='left bottom';
+  const label=el('span','',t('photo.label')+' '+i);
+  const remove=el('a','small-action',t('review.remove'));remove.href=route(count===1?'REV-EMPTY':'REV-ONE');
+  remove.setAttribute('aria-label',remove.textContent+' · '+label.textContent);
+  li.append(img,label,remove);list.append(li);
+ }
+ return list;
+}
+const backTo={ONB:'HOM',PER:'ONB',HOM:'ONB',FIL:'HOM',SWP:'HOM-RESUME',REV:'SWP',RES:'HOM',HIS:'HOM',SET:'HOM'};
+function frameBack(id){return backTo[id]||backTo[id.split('-')[0]]||'HOM';}
+const statusKind={'PER-DENIED':'warn','PER-LIMITED':'warn','PER-RESTRICTED':'warn','PER-REVOKED':'warn','SWP-IMAGE':'error','SWP-MISSING':'warn','SWP-CLOUD':'warn','SWP-FAVORITE':'keep','SWP-NO-FAVORITE':'warn','SWP-DB':'error','RES-PARTIAL':'warn','RES-UNKNOWN':'warn','RES-FAILED':'error','RES-RECOVERY':'warn','SWP-CANDIDATE':'candidate','SWP-KEPT':'keep'};
+function renderFrame(f){
+ preview.replaceChildren();
+ const title=tr()?f.tr:f.en;
+ const body=tr()?f.bt:f.be;
+ if(f.id==='OS-AUTH'){
+  const n=el('section','boundary');
+  const h=el('h1','',title);h.tabIndex=-1;
+  const a=el('a','footer-link',t('preview.back'));a.href=route('REV-CONFIRM');
+  n.append(h,el('p','',t('notice.osBoundary')),a);preview.append(n);return;
+ }
+ const app=el('article','app'),bar=el('header','appbar'),b=el('a','back','←');
+ b.href=route(frameBack(f.id));b.setAttribute('aria-label',t('a11y.back'));
+ const brand=el('span','brand'),mark=el('span','mark');
+ mark.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)mark.append(el('i'));
+ brand.append(mark,el('span','brand-text','Gallery Cleaner'));bar.append(b,brand);
+ const pane=el('div','body'),intro=el('div','intro'),h=el('h1','',title);h.tabIndex=-1;intro.append(h);
+ if(!statusKind[f.id])intro.append(el('p','sub',body));
+ pane.append(intro);
+ if (f.id==='SWP'){
+  const meter=el('div','meter');meter.setAttribute('role','progressbar');meter.setAttribute('aria-label',t('session.progressLabel'));meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','12');meter.setAttribute('aria-valuenow','4');meter.append(el('span'));pane.append(meter);
+ }
+ if(f.type==='photo')pane.append(photo());
+ if(f.type==='home'||f.type==='intro')pane.append(photo(true));
+ if(statusKind[f.id])pane.append(banner(statusKind[f.id],t('preview.status'),body));
+ if(f.id==='REV'||f.id==='REV-ONE')pane.append(reviewRows(f.id==='REV'?2:1));
+ if(f.type==='filter')pane.append(list([[t('album.label'),t('photo.album')],[t('filter.start'),t('dates.start')],[t('filter.end'),t('dates.end')]]));
+ if(f.id==='HIS')pane.append(list([[t('history.latest'),t('dates.end')]]));
+ if(f.id==='SET')pane.append(list([[t('settings.theme'),t('theme.'+themeSelect.value)],[t('settings.language'),tr()?'Türkçe':'English'],[t('settings.access'),t('preview.selectedPhotos')]]));
+ if(['RES','RES-CANCELLED','RES-PARTIAL','RES-UNKNOWN','RES-SIZE-UNKNOWN'].includes(f.id))pane.append(results(f.id));
+ const actionSet=el('div','actions');
+ const start=f.id==='SWP'||f.id==='SWP-LOCKED'?2:0;
+ if(start){
+  const pair=el('div','actions pair');
+  f.actions.slice(0,start).forEach((a,i)=>pair.append(next(a.to,a[lang()],i===0?'keep':'candidate')));
+  actionSet.append(pair);
+ }
+ f.actions.slice(start).forEach((a,index)=>{
+  let style=index===0?'primary':index===1?'secondary':'quiet';
+  if(f.id==='SWP')style=index===1?'primary':'secondary';
+  actionSet.append(next(a.to,a[lang()],style));
+ });
+ if(f.actions.length)pane.append(actionSet);
+ app.append(bar,pane);preview.append(app);
+}
+function update(focus=false){
+ const f=current();
+ document.documentElement.lang=lang();
+ document.documentElement.dataset.theme=themeSelect.value;
+ $('preview-label').textContent=t('preview.title');
+ $('screen-label').textContent=t('preview.frame');
+ $('language-label').textContent=t('preview.language');
+ $('theme-label').textContent=t('preview.theme');
+ for(const opt of themeSelect.options)opt.textContent=t('theme.'+opt.value);
+ const options=frames.map(row=>{
+   const opt=el('option','',row.id+' · '+row[lang()]);opt.value=row.id;return opt;
+ });
+ frameSelect.replaceChildren(...options);frameSelect.value=f.id;
+ renderFrame(f);
+ if(focus){window.scrollTo(0,0);preview.querySelector('h1').focus({preventScroll:true});}
+}
+frameSelect.addEventListener('change',()=>{location.hash=route(frameSelect.value);});
+langSelect.addEventListener('change',()=>update());
+themeSelect.addEventListener('change',()=>update());
+window.addEventListener('hashchange',()=>update(true));
+update();
+</script>
+</body></html>
