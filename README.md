@@ -50,3 +50,7 @@ iOS izin geliştirmesi ve gerçek cihaz doğrulaması PM kararıyla ertelendi: s
 ## Tasarım
 
 [Spec](docs/design/UI_UX_DESIGN_SPEC.md) · [Prototip](docs/design/prototype/index.html) · [Teslim](docs/design/handoff.md) · [İnceleme](docs/design/review.md)
+
+## ENG-09 galeri repository ve metadata
+
+Gerçek fotoğraf metadata'sını domain portuna bağlayan Android adaptörü ve ayrı fixture doğrulama ekranı için [sözleşme, sınırlamalar ve test adımları](docs/spikes/gallery-repository.md). `flutter run --debug --target lib/main_gallery_repository_probe.dart -d DEVICE_ID`. Android tablette test edilecek; iOS desteği doğrulanmadı.
