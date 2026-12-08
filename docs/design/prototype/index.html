@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gallery Cleaner · UX-07</title>
+<link rel="stylesheet" href="prototype.css">
+<script defer src="session.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="toolbar"><div class="tool-inner">
+<div class="tool-row"><p id="preview-label" class="tool-heading">Gallery Cleaner · Tıklanabilir prototip</p><button id="reset" class="action quiet" type="button">Baştan başla</button></div>
+<div class="selectors">
+<label><span id="language-label">Dil</span><select id="language"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
+<label><span id="theme-label">Tema</span><select id="theme"><option value="system">Sistem</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label>
+<label><span id="platform-label">Platform örneği</span><select id="platform"><option value="android">Android</option><option value="ios">iOS</option></select></label>
+</div></div></header>
+<main class="preview" id="preview" aria-labelledby="screen-title"></main>
+<p id="prototype-announcement" class="live-message" role="status" aria-live="polite" aria-atomic="true"></p>
+<noscript>Yerel prototipi açmak için JavaScript’i etkinleştir. / Enable JavaScript to open this local prototype.</noscript>
+</body></html>
