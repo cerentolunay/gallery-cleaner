@@ -1,4 +1,4 @@
-﻿# Test kanıtları
+# Test kanıtları
 
 ## ENG-01 · 4 Aralık 2026
 
@@ -360,3 +360,10 @@ Bu Android altyapısı teslimidir. Ürün UI #46/#47/#48 bekler; iOS izin geliş
 - PASS: `dart format --output=none --set-exit-if-changed lib test`: 58 dosya, 0 değişiklik. `flutter analyze --no-pub`: No issues found. Son test koşusu 124/124 PASS; SDK ve albüm sorgusu sırasında grant kaybında sonraki native okumanın başlamaması için iki ek regresyon testi eklendi. İlk SDK regresyon koşusu FAIL idi; ara erişim kontrolü tamamlanıp son koşuda PASS oldu.
 - PASS: `flutter build apk --debug --no-pub --target lib/main_gallery_repository_probe.dart`: ilk derleme 67,3 saniye, son kaynaklarla tekrar derleme 19,9 saniye. APK: `build/app/outputs/flutter-apk/app-debug.apk`. Java native-access ve photo_manager KGP gelecek uyumluluk uyarıları var; derleme exit 0. Bu APK fiziksel cihaza kurulmadı.
 - PASS: tracked ve yeni dosyalarda `git diff --check` / `git diff --no-index --check`; whitespace hatası yok. Dosya sonu LF/CRLF uyarıları Git'in Windows dönüşüm ayarıdır. İncelemede DB/schema/native silme/lockfile ve normal uygulama girişinde değişiklik olmadığı doğrulandı.
+
+## UX-09 ürün kararı ve gerçek onay · 8 Aralık 2026
+
+- Kullanıcı sade/kolay arayüzü, izin sonrası cihaz galerisinden fotoğraf okumayı ve UX-09 → UI-01 → UI-02 → UI-03 → ilgili ENG → UI-04 sırasını onayladı.
+- Reviewer sorusuna kullanıcı kendisini atayıp açık onay verdi; tasarım sahibi ve teknik reviewer @ozgurdagli olarak kaydedildi. Aynı kişi olması açık kullanıcı kararıdır; ikinci insan veya GitHub review yapılmış gibi sunulmadı.
+- Spec 0.7 onay kaydı review.md içinde; önceki PR #52/main paket bilgileri düzeltildi, ENG-09 PR #53 bağlantısı eklendi. Cihaz ve katılımcılı testler açık kaldı; UI-01/UI-02/UI-04/ENG görevlerine teslim edildi.
+- PASS: değişen üç tasarım belgesinde 76 yerel dosya bağlantısı çözüldü, eksik yok. Token JSON parse edildi (0.2; değerler korunarak approved durumu atandı, tasarım paketi 0.7). Üretim Flutter kodu değişmediği için Flutter testleri bu doküman değişikliği için yeniden çalıştırılmadı. Yeni cihaz testi NOT RUN.

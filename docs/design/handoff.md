@@ -1,6 +1,6 @@
 # UX-08 · Geliştirici teslimi
 
-8 Aralık 2026 · Draft 0.6 · Tasarım sahibi Özgür (@ozgurdagli).
+8 Aralık 2026 · Approved 0.7 · Tasarım sahibi Özgür (@ozgurdagli).
 [Spec](UI_UX_DESIGN_SPEC.md) · [Token verisi](tokens/theme.json) · [Ekranlar](screens.md) · [Metinler](copy.md) · [Prototip](prototype/index.html) · [Doğrulama](validation.md)
 
 ## Flutter eşlemesi
@@ -66,3 +66,19 @@ Android ve iOS native onayı kendi platformlarında test edilir. Favori ve bilin
 ## ENG-08 ile entegrasyon
 
 GalleryPermissionGate ve galleryPermissionProvider mevcut erişim kapısıdır. canRead true ve güncel revision olmadan galeri önizlemesi gösterilmez. UI ayrı izin controller kopyası oluşturmaz. check salt okunur, request/settings/manageSelectedPhotos açık eylemdir. Yeniden açılışta access yeniden sorgulanır. ENG-09 medya cache ve Future cevaplarını bu revision ile ilişkilendirir.
+
+## Sade ürün arayüzü ve gerçek galeri bağlantısı · 8 Aralık 2026
+
+Kullanıcının güncel hedefi sade ve kolay kullanım; fotoğraf kaynağı izin sonrası cihaz galerisidir. Spec 0.7 bu kararı taşır; tasarım sahibi/reviewer kullanıcı tarafından onaylandı. Teknik probe, demo izin seçimleri ve sentetik fotoğraflar ürün akışına taşınmaz.
+
+| Görev | Uygulamada beklenen teslim | Kontrol |
+|---|---|---|
+| UI-01 #47 | Tek kaynaktan açık/koyu tema, okunabilir metin, anlaşılır etiketli ortak buton/mesaj/yüklenme durumları, TR/EN altyapısı | Küçük ekran/büyük yazı, semantik etiketler, disabled/loading/focus; ARB anahtar eşlemesi |
+| UI-02 #48 | İlk açılış, izin ve normal açılış geçişleri; mevcut permission controller/gate adaptasyonu | Sadece kontrol kendiliğinden; request açık eylem; denied/limited/revoked ve geri yolları; stale navigasyon yok |
+| UI-03 #49 | Tek belirgin temizlemeye giriş ve sade ikincil bağlantılar | Loading/empty/error/limited ayrı; sahte sayaç yok; henüz hazır olmayan oturum bağlantısı açık test stub'ı |
+| ENG-10/11 ve ekran özellikleri | Gerçek repository filtre/sayfalama verisini onaylı bileşenlerle bağlama | İzin ve filtre revizyonunda eski sayfa/thumbnail'ın karışmaması |
+| UI-04 #50 | Gerçek Flutter ekranlarını sabit tasarım sürümüyle karşılaştırma | Cihaz ve erişilebilirlik sonuçları gerçek yöntem/commit ile kaydedilir |
+
+ENG-09 repository kodu [PR #53](https://github.com/cerentolunay/gallery-cleaner/pull/53) içindedir; main'e geçtiği varsayılmaz. Gerçek veri için `galleryRepositoryProvider`/`galleryControllerProvider`, izin için `galleryPermissionProvider`/`GalleryPermissionGate` yeniden kullanılır. UI ikinci native izin veya galeri erişim katmanı oluşturmaz. Girişte otomatik popup veya her durumda tam erişim talebi yoktur; limited erişim geçerli bir kullanım biçimidir.
+
+Üretim UI uygulaması için #46 gerçek kullanıcı onayı review.md son bölümünde kayıtlıdır; bu kayıt ana dala merge edildiğinde kapı açılır. Bu dosya UI-01 implementasyonu ya da cihaz testi tamamlanma kanıtı değildir.
