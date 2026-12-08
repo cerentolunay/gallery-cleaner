@@ -1,0 +1,379 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'gallery_localizations_en.dart';
+import 'gallery_localizations_tr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of GalleryLocalizations
+/// returned by `GalleryLocalizations.of(context)`.
+///
+/// Applications need to include `GalleryLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/gallery_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: GalleryLocalizations.localizationsDelegates,
+///   supportedLocales: GalleryLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the GalleryLocalizations.supportedLocales
+/// property.
+abstract class GalleryLocalizations {
+  GalleryLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static GalleryLocalizations of(BuildContext context) {
+    return Localizations.of<GalleryLocalizations>(
+      context,
+      GalleryLocalizations,
+    )!;
+  }
+
+  static const LocalizationsDelegate<GalleryLocalizations> delegate =
+      _GalleryLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('tr'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery Cleaner'**
+  String get appTitle;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get commonContinue;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get commonRetry;
+
+  /// No description provided for @commonLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get commonLoading;
+
+  /// No description provided for @commonWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get commonWorking;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsTheme;
+
+  /// No description provided for @swpAction1.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get swpAction1;
+
+  /// No description provided for @swpAction2.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark for removal review'**
+  String get swpAction2;
+
+  /// No description provided for @swpAction3.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get swpAction3;
+
+  /// No description provided for @candidateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo stays in your library until you review and confirm.'**
+  String get candidateHelp;
+
+  /// No description provided for @favoriteExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is marked as a favorite with a heart or star in your gallery. Candidate selection is disabled to protect it from accidental removal. Choose Keep or swipe right to continue.'**
+  String get favoriteExplanation;
+
+  /// No description provided for @photoPreviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview unavailable'**
+  String get photoPreviewUnavailable;
+
+  /// No description provided for @photoPreviewLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading photo preview'**
+  String get photoPreviewLoading;
+
+  /// No description provided for @photoPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo preview'**
+  String get photoPreviewLabel;
+
+  /// No description provided for @galleryLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading photos'**
+  String get galleryLoading;
+
+  /// No description provided for @galleryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos to review'**
+  String get galleryEmpty;
+
+  /// No description provided for @galleryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos could not be loaded. Try again.'**
+  String get galleryError;
+
+  /// No description provided for @permissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access'**
+  String get permissionTitle;
+
+  /// No description provided for @permissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access to choose an album and review photos. Your photos stay on your device.'**
+  String get permissionBody;
+
+  /// No description provided for @permissionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Request photo access'**
+  String get permissionAction;
+
+  /// No description provided for @permissionLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the photos you selected are available.'**
+  String get permissionLimited;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access is off. You can grant access when you are ready.'**
+  String get permissionDenied;
+
+  /// No description provided for @permissionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app settings'**
+  String get permissionSettings;
+
+  /// No description provided for @permissionRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access changed. Allow access to continue.'**
+  String get permissionRevoked;
+
+  /// No description provided for @previewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Design system preview'**
+  String get previewTitle;
+
+  /// No description provided for @previewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample components. This screen does not read or change your photo library.'**
+  String get previewBody;
+
+  /// No description provided for @previewLargeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Large text'**
+  String get previewLargeText;
+
+  /// No description provided for @previewDisabledReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the selected photos before continuing.'**
+  String get previewDisabledReason;
+
+  /// No description provided for @previewConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your choices'**
+  String get previewConfirmTitle;
+
+  /// No description provided for @previewConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This component preview does not request deletion.'**
+  String get previewConfirmBody;
+
+  /// No description provided for @sessionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {index} of {total}'**
+  String sessionProgress(int index, int total);
+
+  /// No description provided for @reviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No candidates} one{1 candidate} other{{count} candidates}}'**
+  String reviewCount(int count);
+
+  /// No description provided for @photoSizeEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated size: {formattedSize}'**
+  String photoSizeEstimate(String formattedSize);
+
+  /// No description provided for @photoCaptureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}'**
+  String photoCaptureDate(DateTime date);
+}
+
+class _GalleryLocalizationsDelegate
+    extends LocalizationsDelegate<GalleryLocalizations> {
+  const _GalleryLocalizationsDelegate();
+
+  @override
+  Future<GalleryLocalizations> load(Locale locale) {
+    return SynchronousFuture<GalleryLocalizations>(
+      lookupGalleryLocalizations(locale),
+    );
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'tr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_GalleryLocalizationsDelegate old) => false;
+}
+
+GalleryLocalizations lookupGalleryLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return GalleryLocalizationsEn();
+    case 'tr':
+      return GalleryLocalizationsTr();
+  }
+
+  throw FlutterError(
+    'GalleryLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

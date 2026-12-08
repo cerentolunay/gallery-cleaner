@@ -1,0 +1,172 @@
+{
+  "specVersion": "0.7",
+  "tokenVersion": "0.2",
+  "source": "docs/design/copy.md",
+  "messages": {
+    "appTitle": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "commonContinue": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "commonCancel": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "commonBack": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "commonRetry": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "commonLoading": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "commonWorking": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "themeSystem": {
+      "copyKey": "theme.system",
+      "origin": "copy.md"
+    },
+    "themeLight": {
+      "copyKey": "theme.light",
+      "origin": "copy.md"
+    },
+    "themeDark": {
+      "copyKey": "theme.dark",
+      "origin": "copy.md"
+    },
+    "settingsLanguage": {
+      "copyKey": "settings.language",
+      "origin": "copy.md"
+    },
+    "settingsTheme": {
+      "copyKey": "settings.theme",
+      "origin": "copy.md"
+    },
+    "swpAction1": {
+      "copyKey": "swp.action1",
+      "origin": "copy.md"
+    },
+    "swpAction2": {
+      "copyKey": "swp.action2",
+      "origin": "copy.md"
+    },
+    "swpAction3": {
+      "copyKey": "swp.action3",
+      "origin": "copy.md"
+    },
+    "candidateHelp": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "favoriteExplanation": {
+      "copyKey": "favorite.explanation",
+      "origin": "copy.md"
+    },
+    "photoPreviewUnavailable": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "photoPreviewLoading": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "photoPreviewLabel": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "galleryLoading": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "galleryEmpty": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "galleryError": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "permissionTitle": {
+      "copyKey": "per.title",
+      "origin": "copy.md"
+    },
+    "permissionBody": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "permissionAction": {
+      "copyKey": "per.action1",
+      "origin": "copy.md"
+    },
+    "permissionLimited": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "permissionDenied": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "permissionSettings": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "permissionRevoked": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "previewTitle": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "previewBody": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "previewLargeText": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "previewDisabledReason": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "previewConfirmTitle": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "previewConfirmBody": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "sessionProgress": {
+      "copyKey": "swipe.progress",
+      "origin": "copy.md"
+    },
+    "reviewCount": {
+      "copyKey": "review.count",
+      "origin": "copy.md"
+    },
+    "photoSizeEstimate": {
+      "copyKey": null,
+      "origin": "UI-01 shared component wording"
+    },
+    "photoCaptureDate": {
+      "copyKey": "photo.capturedAt",
+      "origin": "copy.md"
+    }
+  },
+  "adaptations": {
+    "favoriteExplanation": "Remove sample/örnek wording when describing an actual photo.",
+    "permissionBody": "Combines the existing access purpose with the device-only privacy explanation.",
+    "photoSizeEstimate": "Metadata size estimate wording; does not claim reclaimed storage."
+  }
+}

@@ -50,3 +50,7 @@ iOS izin geliştirmesi ve gerçek cihaz doğrulaması PM kararıyla ertelendi: s
 ## Tasarım
 
 [Spec](docs/design/UI_UX_DESIGN_SPEC.md) · [Prototip](docs/design/prototype/index.html) · [Teslim](docs/design/handoff.md) · [İnceleme](docs/design/review.md)
+
+## UI-01 ortak Flutter bileşenleri
+
+Onaylı spec 0.7, ortak tema ve TR/EN l10n altyapısı için [UI-01 uygulama notları](docs/design/ui-01.md). Bileşenleri ayrı test ekranında görmek için `flutter run --debug --target lib/main_design_system.dart -d DEVICE_ID`. Bu önizleme cihaz galerisini okumaz; gerçek ekran/veri bağlantıları sonraki UI/ENG görevlerindedir.
