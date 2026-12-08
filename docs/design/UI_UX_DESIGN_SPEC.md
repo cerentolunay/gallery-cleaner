@@ -2,12 +2,12 @@
 
 | Alan | Değer |
 |---|---|
-| Durum | Draft · UX-08 teslimi, UX-09 incelemesi bekliyor |
-| Sürüm ve tarih | 0.6 · 8 Aralık 2026 |
-| Kaynak sürüm | `93af340` · ENG-05 ve ENG-06 dahil |
+| Durum | Approved · tasarım sahibi/teknik reviewer onayı; cihaz kabulü ayrı |
+| Sürüm ve tarih | 0.7 · 8 Aralık 2026 |
+| Kaynak sürüm | `0b8f6de` · ENG-08 ve UX paketinin main entegrasyonu; ENG-09 PR #53 ayrı incelemede |
 | PM | @cerentolunay |
 | Tasarım sahibi | Özgür (@ozgurdagli) · kullanıcının beyanı |
-| Tech Lead reviewer | PM ataması bekleniyor |
+| Tech Lead reviewer | Özgür (@ozgurdagli) · kullanıcının açık ataması |
 | Tasarım referansı | [UX-06 tıklanabilir prototip](prototype/index.html), [UX-05 ekran önizlemesi](high-fidelity/index.html#swp), [Wireframe export](wireframes/index.html) ve [akış envanteri](flows.md) |
 | İlgili işler | [UX-01 #38](https://github.com/cerentolunay/gallery-cleaner/issues/38), [UX-02 #39](https://github.com/cerentolunay/gallery-cleaner/issues/39), [UX-03 #40](https://github.com/cerentolunay/gallery-cleaner/issues/40), [UX-04 #41](https://github.com/cerentolunay/gallery-cleaner/issues/41), [UX-05 #42](https://github.com/cerentolunay/gallery-cleaner/issues/42), [UX-06 #43](https://github.com/cerentolunay/gallery-cleaner/issues/43), [UX-07 #44](https://github.com/cerentolunay/gallery-cleaner/issues/44) |
 
@@ -19,7 +19,7 @@
 
 | Yön | Güçlü taraf | Ödünleşim | Durum |
 |---|---|---|---|
-| A · Sakin ve fotoğraf odaklı | Büyük tek fotoğraf, görünür Tut/Aday düğmeleri, ayrı inceleme ve onay | Tek tek karar verildiğinde yoğun galeri daha yavaş taranabilir | **Önerilen.** Öncelik karar güveni ve okunabilirlik |
+| A · Sakin ve fotoğraf odaklı | Büyük tek fotoğraf, görünür Tut/Aday düğmeleri, ayrı inceleme ve onay | Tek tek karar verildiğinde yoğun galeri daha yavaş taranabilir | **Onaylanan yön.** Öncelik karar güveni ve okunabilirlik |
 | B · Yoğun liste ve özet | Daha çok öğe aynı anda görülebilir | Küçük önizlemeler ayrıntıyı azaltır. Seçim ile işlem arasındaki sınır daha az görünür | Ana karar ekranı için önerilmedi. Liste düzeni review içinde değerlendirildi |
 
 Öncelikli senaryolar, albüm/tarih ile kısa oturum, yanlış aday kararını geri alma, aday listesini iptal etme ve kesilen oturuma erişim kontrolüyle dönme. AI, video, hesap, backend, bulut, reklam, abonelik ve oyunlaştırma MVP 1 kapsamı dışında. [Ürün gereksinimleri](../PRODUCT_REQUIREMENTS.md)
@@ -29,6 +29,19 @@
 | Adayı gerçek işlem sanan katılımcı 0; haber verilmeden native işlem yolu 0 | 2–3 kişiyle sentetik senaryo ve akış incelemesi | Kullanıcı testi NOT RUN |
 | Katılımcıların tümü yardım almadan Undo, aday çıkarma ve iptali bulur | Aynı prototip oturumu, başarı ve hata notu | NOT RUN |
 | 320 CSS px eşdeğeri dar ekranda uzun TR/EN metinleriyle yatay taşma 0 | Tarayıcı wireframe kontrolü; cihaz kabulü ayrı | [Doğrulama](#11-prototip-ve-doğrulama) |
+
+### Kullanıcının netleştirdiği ürün kararı · 8 Aralık 2026
+
+Kullanıcı sade ve kolay kullanılabilir arayüz istedi; fotoğrafların galeri erişim izni alındıktan sonra kullanıcının cihazından okunacağını netleştirdi. UX-09 → UI-01 → UI-02 → UI-03, ardından özellik bazlı ENG ve son UI-04 sırasını kabul etti. Bu beyan ürün hedefini ve çalışma sırasını doğrular; tüm 0.7 token/metin/eşiklerin incelendiği veya adı belirtilmiş Tech Lead onayı verildiği anlamına gelmez.
+
+- Ana sayfada temizlemeye giriş tek belirgin ana eylemdir; ikincil ayarlar ve geçmiş akışı gölgelememelidir.
+- Karar ekranının odağı fotoğraftır; Tut, Silme adayı yap ve Geri al yolları anlaşılır metinlerle görünürdür. Yardım metni aday kararının fotoğrafı henüz silmediğini açıklar.
+- İzin ekranı önce amacı kısa açıklar. Açılışta yalnız mevcut izin kontrol edilir; sistem izni kullanıcı galeri erişimi eylemine dokununca istenir. Ret durumunda sürekli yeniden popup açılmaz.
+- Tam izin erişilebilir galeri fotoğraflarını, limited izin yalnız kullanıcının seçtiği fotoğrafları getirir. İzin verilmediyse kişisel medya sorgulanmaz; tekrar deneme/ayarlar yolu mevcut izin durumuna göre gösterilir.
+- İzin kaldırıldığında veya seçim değiştiğinde eski fotoğraflar/thumbnail'lar gizlenir ve erişim yeniden doğrulanır. Ürün ekranlarında örnek fotoğraf, teknik probe bilgisi veya sahte sayaç gerçek veri olarak gösterilmez.
+- Sadelik; geri alma, aday inceleme, açık uygulama onayı ve platform yetkilendirmesi adımlarını kaldırmaz. Renklerin yanında görünür metin ve erişilebilir eylem etiketleri kullanılır.
+
+Bunlar UI-01/UI-02/UI-03 incelemesinde kullanılacak kabul sınırlarıdır. Üretim Flutter UI kodu UX-09 gerçek inceleme/onay kapısından sonra başlar. Gerçek cihaz doğrulaması ayrıca kaydedilir.
 
 ## 2. Referans analizi
 
@@ -60,7 +73,7 @@ Yüksek doğruluklu ekranlar ve focus sıraları [ekran spesifikasyonunda](scree
 
 ## 6. Görsel kimlik ve token’lar
 
-**Taslak karar sahibi** Özgür (@ozgurdagli). **Durum** öneri, teknik inceleme bekliyor. Çalışma adı **Gallery Cleaner**. A yönünü temel alan açık/koyu öneride fotoğraf odak noktasıdır. Sıcak nötr yüzeyler ve tek ana eylem rengi, fotoğraflar ile işlem durumunu ayırmayı kolaylaştırır. Tema varsayılanı Sistem, Açık ve Koyu tercihi kullanılabilir.
+**Taslak karar sahibi** Özgür (@ozgurdagli). **Durum** 0.7 sürümü kullanıcı tarafından onaylandı; cihaz kabulü ayrı. Çalışma adı **Gallery Cleaner**. A yönünü temel alan açık/koyu öneride fotoğraf odak noktasıdır. Sıcak nötr yüzeyler ve tek ana eylem rengi, fotoğraflar ile işlem durumunu ayırmayı kolaylaştırır. Tema varsayılanı Sistem, Açık ve Koyu tercihi kullanılabilir.
 
 | Semantik roller | Açık | Koyu | Kullanım |
 |---|---|---|---|
@@ -162,13 +175,14 @@ Aday kararı **Silme adayı yap** metniyle ve fotoğrafın galeride kaldığın�
 
 | Karar | Sorumlu | Gerekçe | Durum |
 |---|---|---|---|
-| Tasarım sahibi ve teknik reviewer | PM / Özgür (@ozgurdagli) | Özgür tasarım sahipliğini üstlendi. Bağımsız teknik review kaydı gerekiyor | Reviewer bekliyor |
-| A ana ürün yönü ve wireframe alternatifleri | Özgür (@ozgurdagli) | Fotoğraf görünürlüğü, geri dönüş ve güvenli onay adımlarını öne çıkarır | Taslak öneri |
-| Favori durumu bilinmeyen öğede aday eylemini engelleme | Özgür (@ozgurdagli) ve Tech Lead · reviewer bekliyor | Belirsiz koruma durumunda öğe sistem isteğine girmez | Taslak öneri |
-| Açık/koyu token değerleri, bileşenler ve kaydırma eşikleri | Özgür (@ozgurdagli) | Fotoğraf odağı, okunabilirlik ve kazara karar riskini azaltmak | Taslak öneri |
-| Yüksek doğruluklu ekranlar ve TR/EN metinler | Özgür (@ozgurdagli) | UX-04 token değerleri ve güvenli karar akışı | Taslak öneri |
-| UI onayı ve cihaz testlerinin kapsamı | Tech Lead · atama bekliyor | Wireframe kontrolü cihaz doğrulaması olarak kullanılamaz | UX-07/09 bekliyor |
+| Tasarım sahibi ve teknik reviewer | PM / Özgür (@ozgurdagli) | Kullanıcı iki rolü üstlendi; bağımsız ikinci insan incelemesi yapılmış sayılmaz | Kullanıcının açık atamasıyla @ozgurdagli |
+| Sade ve kolay kullanım; izinle cihaz galerisinden fotoğraf okuma | Özgür (@ozgurdagli) · kullanıcı beyanı | Kullanıcının 8 Aralık 2026 mesajı; sıralama ve ürün hedefi açıkça netleştirildi | Ürün hedefi ve 0.7 tasarım kullanıcıca onaylandı |
+| A ana ürün yönü ve wireframe alternatifleri | Özgür (@ozgurdagli) | Fotoğraf görünürlüğü, geri dönüş ve güvenli onay adımlarını öne çıkarır | 0.7 onaylandı; uygulama/cihaz kabulü ayrı |
+| Favori durumu bilinmeyen öğede aday eylemini engelleme | Özgür (@ozgurdagli) ve Tech Lead @ozgurdagli | Belirsiz koruma durumunda öğe sistem isteğine girmez | 0.7 onaylandı; uygulama/cihaz kabulü ayrı |
+| Açık/koyu token değerleri, bileşenler ve kaydırma eşikleri | Özgür (@ozgurdagli) | Fotoğraf odağı, okunabilirlik ve kazara karar riskini azaltmak | 0.7 onaylandı; uygulama/cihaz kabulü ayrı |
+| Yüksek doğruluklu ekranlar ve TR/EN metinler | Özgür (@ozgurdagli) | UX-04 token değerleri ve güvenli karar akışı | 0.7 onaylandı; uygulama/cihaz kabulü ayrı |
+| UI onayı ve cihaz testlerinin kapsamı | Özgür (@ozgurdagli) · teknik reviewer | Wireframe kontrolü cihaz doğrulaması olarak kullanılamaz | Açık cihaz kontrolleri UI-04 ve ilgili ENG işlerine teslim edildi |
 
 ## 14. İnceleme ve onay
 
-Draft 0.6. Tasarım sahibi Özgür (@ozgurdagli). Tech Lead ataması, yön ve teknik review bekliyor. [İnceleme paketi](review.md).
+Approved 0.7. Tasarım sahibi ve teknik reviewer Özgür (@ozgurdagli), 8 Aralık 2026 tarihinde sohbet üzerinden kendisini reviewer olarak atayıp onay verdi. Tasarım onayı bu kayıt ana dala birleştiğinde UI-01 kapısını açar; yapılmamış cihaz/erişilebilirlik testlerini PASS saymaz. [İnceleme paketi](review.md).
