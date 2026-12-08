@@ -346,3 +346,10 @@ Bu Android altyapısı teslimidir. Ürün UI #46/#47/#48 bekler; iOS izin geliş
 - UX-09 teknik reviewer ve gerçek onay alanı bekliyor. Kullanıcı şimdilik test notuyla kaydetmeyi istedi.
 
 - PASS: Flutter testleri ve Android debug APK derlemesi tamamlandı. Derleme 326 saniye sürdü. photo_manager KGP ve SDK XML sürüm uyarıları verdi. Android tablette test edilecek.
+
+## UX-09 ürün kararı ve gerçek onay · 8 Aralık 2026
+
+- Kullanıcı sade/kolay arayüzü, izin sonrası cihaz galerisinden fotoğraf okumayı ve UX-09 → UI-01 → UI-02 → UI-03 → ilgili ENG → UI-04 sırasını onayladı.
+- Reviewer sorusuna kullanıcı kendisini atayıp açık onay verdi; tasarım sahibi ve teknik reviewer @ozgurdagli olarak kaydedildi. Aynı kişi olması açık kullanıcı kararıdır; ikinci insan veya GitHub review yapılmış gibi sunulmadı.
+- Spec 0.7 onay kaydı review.md içinde; önceki PR #52/main paket bilgileri düzeltildi, ENG-09 PR #53 bağlantısı eklendi. Cihaz ve katılımcılı testler açık kaldı; UI-01/UI-02/UI-04/ENG görevlerine teslim edildi.
+- PASS: değişen üç tasarım belgesinde 76 yerel dosya bağlantısı çözüldü, eksik yok. Token JSON parse edildi (0.2; değerler korunarak approved durumu atandı, tasarım paketi 0.7). Üretim Flutter kodu değişmediği için Flutter testleri bu doküman değişikliği için yeniden çalıştırılmadı. Yeni cihaz testi NOT RUN.
