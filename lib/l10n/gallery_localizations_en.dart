@@ -48,14 +48,14 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get swpAction1 => 'Keep';
 
   @override
-  String get swpAction2 => 'Mark for removal review';
+  String get swpAction2 => 'Mark for trash review';
 
   @override
   String get swpAction3 => 'Undo';
 
   @override
   String get candidateHelp =>
-      'The photo stays in your library until you review and confirm.';
+      'The photo stays in your library until you review and confirm moving it to trash.';
 
   @override
   String get favoriteExplanation =>
@@ -153,4 +153,129 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
     return '$dateString';
   }
+
+  @override
+  String get welcomeTitle => 'Review your photos';
+
+  @override
+  String get welcomeBody =>
+      'Your photos stay on your device. Review candidates before the system asks for confirmation.';
+
+  @override
+  String get homeTitle => 'Gallery cleanup';
+
+  @override
+  String get homeStart => 'New session';
+
+  @override
+  String get homeHistory => 'History';
+
+  @override
+  String get homeSettings => 'Settings';
+
+  @override
+  String get filterTitle => 'Photos to review';
+
+  @override
+  String get sessionTitle => 'Review photo';
+
+  @override
+  String get reviewTitle => 'Review candidates';
+
+  @override
+  String get resultTitle => 'Session result';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get sessionResume => 'Continue session';
+
+  @override
+  String get goHome => 'Return to home';
+
+  @override
+  String get sessionUnavailableTitle => 'Session unavailable';
+
+  @override
+  String get sessionUnavailableBody =>
+      'This session could not be opened. Return to home and try again.';
+
+  @override
+  String get routeNotFoundTitle => 'Page unavailable';
+
+  @override
+  String get routeNotFoundBody => 'This page could not be opened.';
+
+  @override
+  String get featurePendingTitle => 'Development preview';
+
+  @override
+  String get featurePendingBody =>
+      'This screen is not ready to use yet. No changes are made to your library.';
+
+  @override
+  String get startupLoading => 'Opening your app';
+
+  @override
+  String get startupError =>
+      'The app could not load its saved state. Try again.';
+
+  @override
+  String get permissionChecking => 'Checking photo access';
+
+  @override
+  String get permissionUnsupported =>
+      'Photo access is not available on this platform yet.';
+
+  @override
+  String get permissionRestricted =>
+      'Photo access is restricted by the system.';
+
+  @override
+  String get permissionFull =>
+      'Your accessible gallery photos can be reviewed.';
+
+  @override
+  String get permissionSelection => 'Manage selected photos';
+
+  @override
+  String get permissionRefresh => 'Check photo access';
+
+  @override
+  String get permissionActionError =>
+      'Photo access could not be updated. Try again.';
+
+  @override
+  String get navigationPauseFailed =>
+      'The session could not be paused. You are still on this screen; try again.';
+
+  @override
+  String get navigationResumeFailed =>
+      'The session could not be resumed. Try again.';
+
+  @override
+  String get sessionReadOnly =>
+      'This is a read-only result view. No system action is started.';
+
+  @override
+  String get recoveryReadOnly =>
+      'An operation is pending or could not be verified. Starting another cleanup is unavailable.';
+
+  @override
+  String get previewConfirmationAction => 'Preview the confirmation step';
+
+  @override
+  String get reviewContinueConfirmation => 'Continue to confirmation';
+
+  @override
+  String get trashPolicy =>
+      'This app never permanently deletes your photos. Confirmed selections are moved to the system trash.';
+
+  @override
+  String get trashRetention =>
+      'Your device\'s gallery controls trash retention and restoration.';
 }

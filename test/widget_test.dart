@@ -1,49 +1,36 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gallery_cleaner/app/gallery_cleaner_app.dart';
-import 'package:gallery_cleaner/core/result.dart';
-import 'package:gallery_cleaner/features/gallery/data/fake_gallery_preview_source.dart';
-import 'package:gallery_cleaner/features/gallery/gallery_preview_providers.dart';
-import 'package:gallery_cleaner/main.dart' as app;
+import 'package:gallery_cleaner/app/navigation/launch_state_source.dart';
+import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
+
+import 'app/support/navigation_harness.dart';
+import 'features/gallery/support/fake_gallery_permission_gateway.dart';
 
 void main() {
-  testWidgets('the app entry point shows the sample gallery', (tester) async {
-    app.main();
-    await tester.pumpAndSettle();
-
-    expect(find.text('Gallery Cleaner'), findsOneWidget);
-    expect(find.text('Sample photos: 3'), findsOneWidget);
-  });
-
-  testWidgets('shows a photo count from the overridden source', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          galleryPreviewSourceProvider.overrideWithValue(
-            const FakeGalleryPreviewSource(Success(7)),
-          ),
-        ],
-        child: const GalleryCleanerApp(),
-      ),
-    );
-
-    expect(find.text('Sample photos: 7'), findsOneWidget);
-    expect(find.text('Sample photos: 3'), findsNothing);
-  });
-
-  testWidgets('shows an unavailable state from the source', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          galleryPreviewSourceProvider.overrideWithValue(
-            const FakeGalleryPreviewSource(Failed(Failure.galleryUnavailable)),
-          ),
-        ],
-        child: const GalleryCleanerApp(),
-      ),
-    );
-
-    expect(find.text('Sample gallery unavailable'), findsOneWidget);
+  testWidgets('app shell starts with welcome and no fabricated gallery count', (
+    tester,
+  ) async {
+    final h = NavigationHarness();
+    h.launch.snapshot = const LaunchSnapshot(welcomeCompleted: false);
+    await h.open(tester);
+    expect(find.text('Review your photos'), findsOneWidget);
     expect(find.textContaining('Sample photos:'), findsNothing);
+    expect(h.permissions.requestCalls, 0);
+  });
+
+  testWidgets('normal startup uses the real permission state port', (
+    tester,
+  ) async {
+    final h = NavigationHarness();
+    await h.open(tester);
+    expect(find.text('Gallery cleanup'), findsOneWidget);
+    expect(h.permissions.checkCalls, greaterThan(0));
+  });
+
+  testWidgets('denied access opens the permission surface', (tester) async {
+    final h = NavigationHarness();
+    h.permissions.access = accessFor(PermissionState.denied);
+    await h.open(tester);
+    expect(find.text('Photo access'), findsOneWidget);
+    expect(h.permissions.requestCalls, 0);
   });
 }

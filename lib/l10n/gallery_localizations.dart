@@ -182,7 +182,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @swpAction2.
   ///
   /// In en, this message translates to:
-  /// **'Mark for removal review'**
+  /// **'Mark for trash review'**
   String get swpAction2;
 
   /// No description provided for @swpAction3.
@@ -194,7 +194,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @candidateHelp.
   ///
   /// In en, this message translates to:
-  /// **'The photo stays in your library until you review and confirm.'**
+  /// **'The photo stays in your library until you review and confirm moving it to trash.'**
   String get candidateHelp;
 
   /// No description provided for @favoriteExplanation.
@@ -340,6 +340,228 @@ abstract class GalleryLocalizations {
   /// In en, this message translates to:
   /// **'{date}'**
   String photoCaptureDate(DateTime date);
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your photos'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos stay on your device. Review candidates before the system asks for confirmation.'**
+  String get welcomeBody;
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery cleanup'**
+  String get homeTitle;
+
+  /// No description provided for @homeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'New session'**
+  String get homeStart;
+
+  /// No description provided for @homeHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get homeHistory;
+
+  /// No description provided for @homeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get homeSettings;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos to review'**
+  String get filterTitle;
+
+  /// No description provided for @sessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review photo'**
+  String get sessionTitle;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review candidates'**
+  String get reviewTitle;
+
+  /// No description provided for @resultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session result'**
+  String get resultTitle;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @sessionResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue session'**
+  String get sessionResume;
+
+  /// No description provided for @goHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to home'**
+  String get goHome;
+
+  /// No description provided for @sessionUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session unavailable'**
+  String get sessionUnavailableTitle;
+
+  /// No description provided for @sessionUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This session could not be opened. Return to home and try again.'**
+  String get sessionUnavailableBody;
+
+  /// No description provided for @routeNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page unavailable'**
+  String get routeNotFoundTitle;
+
+  /// No description provided for @routeNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This page could not be opened.'**
+  String get routeNotFoundBody;
+
+  /// No description provided for @featurePendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Development preview'**
+  String get featurePendingTitle;
+
+  /// No description provided for @featurePendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen is not ready to use yet. No changes are made to your library.'**
+  String get featurePendingBody;
+
+  /// No description provided for @startupLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your app'**
+  String get startupLoading;
+
+  /// No description provided for @startupError.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not load its saved state. Try again.'**
+  String get startupError;
+
+  /// No description provided for @permissionChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking photo access'**
+  String get permissionChecking;
+
+  /// No description provided for @permissionUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access is not available on this platform yet.'**
+  String get permissionUnsupported;
+
+  /// No description provided for @permissionRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access is restricted by the system.'**
+  String get permissionRestricted;
+
+  /// No description provided for @permissionFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your accessible gallery photos can be reviewed.'**
+  String get permissionFull;
+
+  /// No description provided for @permissionSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage selected photos'**
+  String get permissionSelection;
+
+  /// No description provided for @permissionRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Check photo access'**
+  String get permissionRefresh;
+
+  /// No description provided for @permissionActionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access could not be updated. Try again.'**
+  String get permissionActionError;
+
+  /// No description provided for @navigationPauseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The session could not be paused. You are still on this screen; try again.'**
+  String get navigationPauseFailed;
+
+  /// No description provided for @navigationResumeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The session could not be resumed. Try again.'**
+  String get navigationResumeFailed;
+
+  /// No description provided for @sessionReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a read-only result view. No system action is started.'**
+  String get sessionReadOnly;
+
+  /// No description provided for @recoveryReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'An operation is pending or could not be verified. Starting another cleanup is unavailable.'**
+  String get recoveryReadOnly;
+
+  /// No description provided for @previewConfirmationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the confirmation step'**
+  String get previewConfirmationAction;
+
+  /// No description provided for @reviewContinueConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to confirmation'**
+  String get reviewContinueConfirmation;
+
+  /// No description provided for @trashPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'This app never permanently deletes your photos. Confirmed selections are moved to the system trash.'**
+  String get trashPolicy;
+
+  /// No description provided for @trashRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device\'s gallery controls trash retention and restoration.'**
+  String get trashRetention;
 }
 
 class _GalleryLocalizationsDelegate

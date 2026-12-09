@@ -232,3 +232,12 @@ Tut kararı, aday işareti, uygulama onayı, sistem işlemi ve doğrulanmış so
 | Anahtar | TR | EN |
 |---|---|---|
 | favorite.explanation | Bu örnek fotoğraf galeride kalp/yıldız ile favori işaretlenmiş. Yanlışlıkla silme listesine girmesini önlemek için aday seçimi kapalı. Tut veya sağa kaydır ile devam et. | This sample is marked as a favorite with a heart/star in the gallery. Candidate selection is disabled to protect it from accidental removal. Choose Keep or swipe right to continue. |
+
+## Çöp kutusu terimleri · 9 Aralık 2026
+
+| Anahtar | TR | EN |
+|---|---|---|
+| trash.policy | Bu uygulama fotoğrafları kalıcı olarak silmez. Onayladıklarını sistemin çöp kutusuna taşır. | This app never permanently deletes your photos. Confirmed selections are moved to the system trash. |
+| trash.retention | Çöp kutusundaki saklama ve geri yükleme kurallarını cihazın galerisi belirler. | Your device's gallery controls trash retention and restoration. |
+
+Üretim aday eylemi swp.action2 için Çöp kutusuna aday yap / Mark for trash review kullanılır. Eski prototipteki genel silme sözcükleri kalıcı silme yetkisi değildir. candidateHelp fotoğrafın gerçek taşıma onayına kadar galeride kaldığını belirtir. [Bağlayıcı sözleşme](trash-policy.md).

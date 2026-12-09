@@ -1,75 +1,112 @@
 {
-    "@@locale":  "en",
-    "appTitle":  "Gallery Cleaner",
-    "commonContinue":  "Continue",
-    "commonCancel":  "Cancel",
-    "commonBack":  "Back",
-    "commonRetry":  "Try again",
-    "commonLoading":  "Loading",
-    "commonWorking":  "Working…",
-    "themeSystem":  "System",
-    "themeLight":  "Light",
-    "themeDark":  "Dark",
-    "settingsLanguage":  "App language",
-    "settingsTheme":  "Appearance",
-    "swpAction1":  "Keep",
-    "swpAction2":  "Mark for removal review",
-    "swpAction3":  "Undo",
-    "candidateHelp":  "The photo stays in your library until you review and confirm.",
-    "favoriteExplanation":  "This photo is marked as a favorite with a heart or star in your gallery. Candidate selection is disabled to protect it from accidental removal. Choose Keep or swipe right to continue.",
-    "photoPreviewUnavailable":  "Preview unavailable",
-    "photoPreviewLoading":  "Loading photo preview",
-    "photoPreviewLabel":  "Photo preview",
-    "galleryLoading":  "Loading photos",
-    "galleryEmpty":  "No photos to review",
-    "galleryError":  "Photos could not be loaded. Try again.",
-    "permissionTitle":  "Photo access",
-    "permissionBody":  "Allow access to choose an album and review photos. Your photos stay on your device.",
-    "permissionAction":  "Request photo access",
-    "permissionLimited":  "Only the photos you selected are available.",
-    "permissionDenied":  "Photo access is off. You can grant access when you are ready.",
-    "permissionSettings":  "Open app settings",
-    "permissionRevoked":  "Photo access changed. Allow access to continue.",
-    "previewTitle":  "Design system preview",
-    "previewBody":  "Sample components. This screen does not read or change your photo library.",
-    "previewLargeText":  "Large text",
-    "previewDisabledReason":  "Review the selected photos before continuing.",
-    "previewConfirmTitle":  "Review your choices",
-    "previewConfirmBody":  "This component preview does not request deletion.",
-    "sessionProgress":  "Photo {index} of {total}",
-    "reviewCount":  "{count, plural, =0{No candidates} one{1 candidate} other{{count} candidates}}",
-    "photoSizeEstimate":  "Estimated size: {formattedSize}",
-    "photoCaptureDate":  "{date}",
-    "@sessionProgress":  {
-                             "placeholders":  {
-                                                  "index":  {
-                                                                "type":  "int"
-                                                            },
-                                                  "total":  {
-                                                                "type":  "int"
-                                                            }
-                                              }
-                         },
-    "@reviewCount":  {
-                         "placeholders":  {
-                                              "count":  {
-                                                            "type":  "int"
-                                                        }
-                                          }
-                     },
-    "@photoSizeEstimate":  {
-                               "placeholders":  {
-                                                    "formattedSize":  {
-                                                                          "type":  "String"
-                                                                      }
-                                                }
-                           },
-    "@photoCaptureDate":  {
-                              "placeholders":  {
-                                                   "date":  {
-                                                                "type":  "DateTime",
-                                                                "format":  "yMMMd"
-                                                            }
-                                               }
-                          }
+  "@@locale": "en",
+  "appTitle": "Gallery Cleaner",
+  "commonContinue": "Continue",
+  "commonCancel": "Cancel",
+  "commonBack": "Back",
+  "commonRetry": "Try again",
+  "commonLoading": "Loading",
+  "commonWorking": "Working…",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsLanguage": "App language",
+  "settingsTheme": "Appearance",
+  "swpAction1": "Keep",
+  "swpAction2": "Mark for trash review",
+  "swpAction3": "Undo",
+  "candidateHelp": "The photo stays in your library until you review and confirm moving it to trash.",
+  "favoriteExplanation": "This photo is marked as a favorite with a heart or star in your gallery. Candidate selection is disabled to protect it from accidental removal. Choose Keep or swipe right to continue.",
+  "photoPreviewUnavailable": "Preview unavailable",
+  "photoPreviewLoading": "Loading photo preview",
+  "photoPreviewLabel": "Photo preview",
+  "galleryLoading": "Loading photos",
+  "galleryEmpty": "No photos to review",
+  "galleryError": "Photos could not be loaded. Try again.",
+  "permissionTitle": "Photo access",
+  "permissionBody": "Allow access to choose an album and review photos. Your photos stay on your device.",
+  "permissionAction": "Request photo access",
+  "permissionLimited": "Only the photos you selected are available.",
+  "permissionDenied": "Photo access is off. You can grant access when you are ready.",
+  "permissionSettings": "Open app settings",
+  "permissionRevoked": "Photo access changed. Allow access to continue.",
+  "previewTitle": "Design system preview",
+  "previewBody": "Sample components. This screen does not read or change your photo library.",
+  "previewLargeText": "Large text",
+  "previewDisabledReason": "Review the selected photos before continuing.",
+  "previewConfirmTitle": "Review your choices",
+  "previewConfirmBody": "This component preview does not request deletion.",
+  "sessionProgress": "Photo {index} of {total}",
+  "reviewCount": "{count, plural, =0{No candidates} one{1 candidate} other{{count} candidates}}",
+  "photoSizeEstimate": "Estimated size: {formattedSize}",
+  "photoCaptureDate": "{date}",
+  "@sessionProgress": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@photoSizeEstimate": {
+    "placeholders": {
+      "formattedSize": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoCaptureDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "welcomeTitle": "Review your photos",
+  "welcomeBody": "Your photos stay on your device. Review candidates before the system asks for confirmation.",
+  "homeTitle": "Gallery cleanup",
+  "homeStart": "New session",
+  "homeHistory": "History",
+  "homeSettings": "Settings",
+  "filterTitle": "Photos to review",
+  "sessionTitle": "Review photo",
+  "reviewTitle": "Review candidates",
+  "resultTitle": "Session result",
+  "historyTitle": "History",
+  "settingsTitle": "Settings",
+  "sessionResume": "Continue session",
+  "goHome": "Return to home",
+  "sessionUnavailableTitle": "Session unavailable",
+  "sessionUnavailableBody": "This session could not be opened. Return to home and try again.",
+  "routeNotFoundTitle": "Page unavailable",
+  "routeNotFoundBody": "This page could not be opened.",
+  "featurePendingTitle": "Development preview",
+  "featurePendingBody": "This screen is not ready to use yet. No changes are made to your library.",
+  "startupLoading": "Opening your app",
+  "startupError": "The app could not load its saved state. Try again.",
+  "permissionChecking": "Checking photo access",
+  "permissionUnsupported": "Photo access is not available on this platform yet.",
+  "permissionRestricted": "Photo access is restricted by the system.",
+  "permissionFull": "Your accessible gallery photos can be reviewed.",
+  "permissionSelection": "Manage selected photos",
+  "permissionRefresh": "Check photo access",
+  "permissionActionError": "Photo access could not be updated. Try again.",
+  "navigationPauseFailed": "The session could not be paused. You are still on this screen; try again.",
+  "navigationResumeFailed": "The session could not be resumed. Try again.",
+  "sessionReadOnly": "This is a read-only result view. No system action is started.",
+  "recoveryReadOnly": "An operation is pending or could not be verified. Starting another cleanup is unavailable.",
+  "previewConfirmationAction": "Preview the confirmation step",
+  "reviewContinueConfirmation": "Continue to confirmation",
+  "trashPolicy": "This app never permanently deletes your photos. Confirmed selections are moved to the system trash.",
+  "trashRetention": "Your device's gallery controls trash retention and restoration."
 }

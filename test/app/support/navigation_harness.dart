@@ -1,0 +1,170 @@
+import 'dart:collection';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gallery_cleaner/app/gallery_cleaner_app.dart';
+import 'package:gallery_cleaner/app/navigation/launch_controller.dart';
+import 'package:gallery_cleaner/app/navigation/launch_state_source.dart';
+import 'package:gallery_cleaner/app/navigation/navigation_actions.dart';
+import 'package:gallery_cleaner/app/router.dart';
+import 'package:gallery_cleaner/core/result.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/cleaning_repository.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/cleaning_session.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/swipe_decision.dart';
+import 'package:gallery_cleaner/features/gallery/domain/gallery_filter.dart';
+import 'package:gallery_cleaner/features/gallery/domain/media_id.dart';
+import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
+import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/gallery/support/fake_gallery_permission_gateway.dart';
+
+CleaningSession session(String id, CleaningSessionStatus status) =>
+    CleaningSession(
+      id: id,
+      filter: GalleryFilter(),
+      status: status,
+      revision: 1,
+      createdAt: DateTime.utc(2026, 12, 8),
+      updatedAt: DateTime.utc(2026, 12, 8),
+    );
+
+class FakeLaunchSource implements LaunchStateSource {
+  LaunchSnapshot snapshot = const LaunchSnapshot(welcomeCompleted: true);
+  Future<Result<LaunchSnapshot>>? pending;
+  bool fail = false;
+  bool failSave = false;
+  int saves = 0;
+  @override
+  Future<Result<LaunchSnapshot>> load() =>
+      pending ??
+      Future.value(
+        fail ? const Failed(Failure.galleryUnavailable) : Success(snapshot),
+      );
+  @override
+  Future<Result<void>> completeWelcome() async {
+    saves++;
+    if (failSave) return const Failed(Failure.galleryUnavailable);
+    snapshot = LaunchSnapshot(
+      welcomeCompleted: true,
+      resumableSessionId: snapshot.resumableSessionId,
+      unresolvedSessionId: snapshot.unresolvedSessionId,
+    );
+    return const Success(null);
+  }
+}
+
+class FakeNavigationRepository implements CleaningRepository {
+  final sessions = <String, CleaningSession>{};
+  final loads = Queue<Future<Result<CleaningSession?>>>();
+  Future<Result<CleaningSession>>? pendingPause;
+  Future<Result<CleaningSession>>? pendingResume;
+  bool pauseFails = false;
+  bool throwLoad = false;
+  int loadCalls = 0;
+  int pauseCalls = 0;
+  int resumeCalls = 0;
+  int forbiddenCalls = 0;
+  @override
+  Future<Result<CleaningSession?>> load(String id) async {
+    loadCalls++;
+    if (throwLoad) throw StateError('private-database-detail');
+    return loads.isNotEmpty ? loads.removeFirst() : Success(sessions[id]);
+  }
+
+  @override
+  Future<Result<CleaningSession>> pause(String id) async {
+    pauseCalls++;
+    if (pendingPause != null) return pendingPause!;
+    if (pauseFails) return const Failed(Failure.galleryUnavailable);
+    final value = session(id, CleaningSessionStatus.paused);
+    sessions[id] = value;
+    return Success(value);
+  }
+
+  @override
+  Future<Result<CleaningSession>> resume(String id) async {
+    resumeCalls++;
+    if (pendingResume != null) return pendingResume!;
+    final value = session(id, CleaningSessionStatus.active);
+    sessions[id] = value;
+    return Success(value);
+  }
+
+  Never forbidden() {
+    forbiddenCalls++;
+    throw StateError('Forbidden business mutation');
+  }
+
+  @override
+  Future<Result<CleaningSession>> start(GalleryFilter filter) async =>
+      forbidden();
+  @override
+  Future<Result<CleaningSession>> recordDecision({
+    required String sessionId,
+    required MediaId mediaId,
+    required String eventId,
+    required int revision,
+    required SwipeDecision decision,
+  }) async => forbidden();
+  @override
+  Future<Result<CleaningSession>> undo({
+    required String sessionId,
+    required String eventId,
+    required int revision,
+  }) async => forbidden();
+}
+
+class BlockingSession extends Notifier<CleaningSession?> {
+  @override
+  CleaningSession? build() => null;
+  void set(CleaningSession? session) => state = session;
+}
+
+final fakeBlockingProvider =
+    NotifierProvider<BlockingSession, CleaningSession?>(BlockingSession.new);
+
+class NavigationHarness {
+  final launch = FakeLaunchSource();
+  final permissions = FakeGalleryPermissionGateway()
+    ..access = accessFor(PermissionState.authorized);
+  final repository = FakeNavigationRepository();
+  late ProviderContainer container;
+  GoRouter get router => container.read(appRouterProvider);
+  String get path => router.state.uri.path;
+  Future<void> open(
+    WidgetTester tester, {
+    String initial = '/home',
+    String locale = 'en',
+    bool settle = true,
+  }) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    container = ProviderContainer(
+      overrides: [
+        launchStateSourceProvider.overrideWithValue(launch),
+        galleryPermissionGatewayProvider.overrideWithValue(permissions),
+        navigationCleaningRepositoryProvider.overrideWithValue(repository),
+        navigationBlockingSessionProvider.overrideWith(
+          (ref) => ref.watch(fakeBlockingProvider),
+        ),
+        initialAppLocationProvider.overrideWithValue(initial),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(() => expect(repository.forbiddenCalls, 0));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: GalleryCleanerApp(locale: Locale(locale)),
+      ),
+    );
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
+  }
+}

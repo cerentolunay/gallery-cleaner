@@ -48,14 +48,14 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String get swpAction1 => 'Tut';
 
   @override
-  String get swpAction2 => 'Silme adayı yap';
+  String get swpAction2 => 'Çöp kutusuna aday yap';
 
   @override
   String get swpAction3 => 'Geri al';
 
   @override
   String get candidateHelp =>
-      'Fotoğraf, adayları inceleyip onaylayana kadar galerinde kalır.';
+      'Fotoğraf, adayları inceleyip çöp kutusuna taşımayı onaylayana kadar galerinde kalır.';
 
   @override
   String get favoriteExplanation =>
@@ -153,4 +153,129 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
     return '$dateString';
   }
+
+  @override
+  String get welcomeTitle => 'Fotoğraflarını gözden geçir';
+
+  @override
+  String get welcomeBody =>
+      'Fotoğrafların cihazında kalır. Adayları sistem onayından önce inceleyebilirsin.';
+
+  @override
+  String get homeTitle => 'Galeri temizliği';
+
+  @override
+  String get homeStart => 'Yeni oturum';
+
+  @override
+  String get homeHistory => 'Geçmiş';
+
+  @override
+  String get homeSettings => 'Ayarlar';
+
+  @override
+  String get filterTitle => 'İncelenecek fotoğraflar';
+
+  @override
+  String get sessionTitle => 'Fotoğrafı incele';
+
+  @override
+  String get reviewTitle => 'Adayları incele';
+
+  @override
+  String get resultTitle => 'Oturum sonucu';
+
+  @override
+  String get historyTitle => 'Geçmiş';
+
+  @override
+  String get settingsTitle => 'Ayarlar';
+
+  @override
+  String get sessionResume => 'Oturuma devam et';
+
+  @override
+  String get goHome => 'Ana sayfaya dön';
+
+  @override
+  String get sessionUnavailableTitle => 'Oturum kullanılamıyor';
+
+  @override
+  String get sessionUnavailableBody =>
+      'Bu oturum açılamadı. Ana sayfaya dönüp tekrar deneyebilirsin.';
+
+  @override
+  String get routeNotFoundTitle => 'Sayfa kullanılamıyor';
+
+  @override
+  String get routeNotFoundBody => 'Bu sayfa açılamadı.';
+
+  @override
+  String get featurePendingTitle => 'Geliştirme önizlemesi';
+
+  @override
+  String get featurePendingBody =>
+      'Bu ekranın işlevleri henüz tamamlanmadı. Galerinde değişiklik yapılmaz.';
+
+  @override
+  String get startupLoading => 'Uygulama açılıyor';
+
+  @override
+  String get startupError =>
+      'Uygulamanın kayıtlı durumu yüklenemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get permissionChecking => 'Fotoğraf erişimi kontrol ediliyor';
+
+  @override
+  String get permissionUnsupported =>
+      'Bu platformda fotoğraf erişimi henüz kullanılamıyor.';
+
+  @override
+  String get permissionRestricted =>
+      'Fotoğraf erişimi sistem tarafından kısıtlanmış.';
+
+  @override
+  String get permissionFull =>
+      'Erişim izni verilen galeri fotoğraflarını inceleyebilirsin.';
+
+  @override
+  String get permissionSelection => 'Seçilen fotoğrafları yönet';
+
+  @override
+  String get permissionRefresh => 'Fotoğraf erişimini kontrol et';
+
+  @override
+  String get permissionActionError =>
+      'Fotoğraf erişimi güncellenemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get navigationPauseFailed =>
+      'Oturum duraklatılamadı. Bu ekranda kaldın; tekrar deneyebilirsin.';
+
+  @override
+  String get navigationResumeFailed =>
+      'Oturuma devam edilemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get sessionReadOnly =>
+      'Bu sonuç ekranı salt okunur. Sistem işlemi başlatılmaz.';
+
+  @override
+  String get recoveryReadOnly =>
+      'Bir işlem bekliyor veya doğrulanamadı. Yeni bir temizleme başlatılamaz.';
+
+  @override
+  String get previewConfirmationAction => 'Onay adımını önizle';
+
+  @override
+  String get reviewContinueConfirmation => 'Onaya geç';
+
+  @override
+  String get trashPolicy =>
+      'Bu uygulama fotoğrafları kalıcı olarak silmez. Onayladıklarını sistemin çöp kutusuna taşır.';
+
+  @override
+  String get trashRetention =>
+      'Çöp kutusundaki saklama ve geri yükleme kurallarını cihazın galerisi belirler.';
 }

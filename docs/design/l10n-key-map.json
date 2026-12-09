@@ -1,5 +1,5 @@
 {
-  "specVersion": "0.7",
+  "specVersion": "0.8",
   "tokenVersion": "0.2",
   "source": "docs/design/copy.md",
   "messages": {
@@ -162,11 +162,160 @@
     "photoCaptureDate": {
       "copyKey": "photo.capturedAt",
       "origin": "copy.md"
+    },
+    "welcomeTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "welcomeBody": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "homeTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "homeStart": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "homeHistory": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "homeSettings": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "filterTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "sessionTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "reviewTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "resultTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "historyTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "settingsTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "sessionResume": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "goHome": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "sessionUnavailableTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "sessionUnavailableBody": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "routeNotFoundTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "routeNotFoundBody": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "featurePendingTitle": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "featurePendingBody": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "startupLoading": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "startupError": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "permissionChecking": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "permissionUnsupported": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "permissionRestricted": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "permissionFull": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "permissionSelection": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "permissionRefresh": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "permissionActionError": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "navigationPauseFailed": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "navigationResumeFailed": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "sessionReadOnly": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "recoveryReadOnly": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "previewConfirmationAction": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "reviewContinueConfirmation": {
+      "copyKey": null,
+      "origin": "UI-02 navigation and explicit unavailable-feature wording"
+    },
+    "trashPolicy": {
+      "copyKey": "trash.policy",
+      "origin": "9 December 2026 user trash-only clarification"
+    },
+    "trashRetention": {
+      "copyKey": "trash.retention",
+      "origin": "9 December 2026 user trash-only clarification"
     }
   },
   "adaptations": {
     "favoriteExplanation": "Remove sample/örnek wording when describing an actual photo.",
     "permissionBody": "Combines the existing access purpose with the device-only privacy explanation.",
-    "photoSizeEstimate": "Metadata size estimate wording; does not claim reclaimed storage."
+    "photoSizeEstimate": "Metadata size estimate wording; does not claim reclaimed storage.",
+    "swpAction2": "User clarified that the operation moves photos to system trash only; no permanent deletion."
   }
 }

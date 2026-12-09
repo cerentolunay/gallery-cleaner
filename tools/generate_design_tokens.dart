@@ -26,7 +26,9 @@ Future<void> main(List<String> arguments) async {
     if (format.exitCode != 0) throw StateError('Token formatting failed');
     final expected = await generated.readAsString();
     if (arguments.contains('--check')) {
-      if (!await output.exists() || await output.readAsString() != expected) {
+      if (!await output.exists() ||
+          (await output.readAsString()).replaceAll('\r\n', '\n') !=
+              expected.replaceAll('\r\n', '\n')) {
         stderr.writeln('Generated design tokens are stale. Run the generator.');
         exitCode = 1;
       }

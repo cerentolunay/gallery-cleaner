@@ -68,3 +68,9 @@ Aynı kişinin tasarım sahibi ve teknik reviewer olması kullanıcının açık
 Açık kontrollerin teslimi: Yeni görseller/favori metni tablet kontrolü ve native izin/galeri kabulü ilgili ENG-08/09 ile; Flutter küçük ekran/büyük yazı, semantik, reduced-motion bileşen testleri UI-01 ile; native geri geçişleri UI-02 ile; tüm gerçek ekran/cihaz/TalkBack/VoiceOver ve katılımcılı kabul UI-04 ile izlenir. Bunlar bu tasarım onayında PASS değildir. iOS native kabulü #8/#21 altında ayrıca kalır. İncelemede ürün/ADR değişikliği yapılmadı.
 
 Bu onay kaydı ana dala merge edildiğinde UI-01 üretim implementasyon kapısı açılır. Bundan sonraki tasarım değişiklikleri ayrı sürüm ve PR ile kaydedilir.
+
+## Kullanıcının çöp kutusu netleştirmesi · 9 Aralık 2026
+
+Kullanıcı uygulamanın fotoğrafları kalıcı silmemesini, seçilenleri kendi galerisinin çöp kutusuna taşımasını açıkça istedi. Spec 0.8 ve trash-policy.md bu kararı bağlayıcı işlem/terim sözleşmesi olarak kaydeder; 0.7 görsel token ve yerleşimler korunur. Bu kayıt yeni bir GitHub review veya native cihaz kabulü iddiası değildir.
+
+Aday kararı hâlâ taşıma başlatmaz. Kullanıcı incelemesi, açık uygulama onayı ve platform yetkilendirmesi gerekir. Çöp kutusu desteği doğrulanamazsa taşıma kapalı kalır; kalıcı silme veya çöp kutusunu boşaltma seçeneği sunulmaz. Saklama/geri yükleme platforma bağlıdır; koşulsuz geri yükleme garantisi verilmez.

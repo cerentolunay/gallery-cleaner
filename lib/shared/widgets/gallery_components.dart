@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -295,7 +295,7 @@ class GalleryConfirmation extends StatelessWidget {
   final String title;
   final String message;
   final String confirmLabel;
-  final VoidCallback onConfirm;
+  final VoidCallback? onConfirm;
   final VoidCallback onCancel;
   @override
   Widget build(BuildContext context) => AlertDialog(
