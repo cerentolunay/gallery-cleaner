@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/cleaning/domain/cleaning_session.dart';
 import '../../features/gallery/domain/permission_state.dart';
+import '../../features/gallery/presentation/filter_screen.dart';
 import '../../features/gallery/gallery_permission_providers.dart';
 import '../../l10n/gallery_localizations.dart';
 import '../../shared/widgets/gallery_components.dart';
@@ -79,6 +80,7 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.screen == AppScreen.filter) return FilterScreen(onBack: _back);
     final l10n = GalleryLocalizations.of(context);
     final access = ref.watch(galleryPermissionProvider);
     final launch = ref.watch(launchControllerProvider);

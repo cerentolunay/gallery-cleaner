@@ -278,4 +278,83 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   @override
   String get trashRetention =>
       'Çöp kutusundaki saklama ve geri yükleme kurallarını cihazın galerisi belirler.';
+
+  @override
+  String get filterAlbum => 'Albüm';
+
+  @override
+  String get filterAllPhotos => 'Erişilebilir tüm fotoğraflar';
+
+  @override
+  String get filterDate => 'Tarih';
+
+  @override
+  String get filterAllDates => 'Tüm tarihler';
+
+  @override
+  String get filterMonth => 'Ay';
+
+  @override
+  String get filterYear => 'Yıl';
+
+  @override
+  String get filterDateRange => 'Tarih aralığı';
+
+  @override
+  String get filterChooseRange => 'Tarih seç';
+
+  @override
+  String get filterShowPhotos => 'Fotoğrafları göster';
+
+  @override
+  String get filterDateHelp =>
+      'Tarih filtresi seçildiğinde tarihi bilinmeyen fotoğraflar sonuçlara dahil edilmez.';
+
+  @override
+  String get filterAlbumsLoading => 'Albümler yükleniyor';
+
+  @override
+  String get filterAlbumsError =>
+      'Albümler yüklenemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get filterAlbumUnavailable =>
+      'Bu albüme artık erişilemiyor. Başka bir albüm seç.';
+
+  @override
+  String get filterRangeRequired =>
+      'Fotoğrafları göstermek için başlangıç ve bitiş tarihi seç.';
+
+  @override
+  String get filterUnknownDate => 'Tarih bilinmiyor';
+
+  @override
+  String get filterSessionPending =>
+      'Fotoğraf inceleme sonraki bir güncellemede kullanılabilecek.';
+
+  @override
+  String get filterPreviewLimit =>
+      'Bu önizleme eşleşen ilk 50 fotoğrafı gösterir.';
+
+  @override
+  String filterMatchingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotoğraf eşleşti',
+      one: '1 fotoğraf eşleşti',
+      zero: 'Eşleşen fotoğraf yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filterRangeValue(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String filterPhotoLabel(int number) {
+    return 'Fotoğraf $number';
+  }
 }

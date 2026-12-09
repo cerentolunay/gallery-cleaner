@@ -108,5 +108,49 @@
   "previewConfirmationAction": "Preview the confirmation step",
   "reviewContinueConfirmation": "Continue to confirmation",
   "trashPolicy": "This app never permanently deletes your photos. Confirmed selections are moved to the system trash.",
-  "trashRetention": "Your device's gallery controls trash retention and restoration."
+  "trashRetention": "Your device's gallery controls trash retention and restoration.",
+  "filterAlbum": "Album",
+  "filterAllPhotos": "All accessible photos",
+  "filterDate": "Date",
+  "filterAllDates": "All dates",
+  "filterMonth": "Month",
+  "filterYear": "Year",
+  "filterDateRange": "Date range",
+  "filterChooseRange": "Choose dates",
+  "filterShowPhotos": "Show photos",
+  "filterDateHelp": "When a date filter is selected, photos with an unknown date are excluded.",
+  "filterAlbumsLoading": "Loading albums",
+  "filterAlbumsError": "Albums could not be loaded. Try again.",
+  "filterAlbumUnavailable": "This album is no longer accessible. Choose another album.",
+  "filterRangeRequired": "Choose a start and end date to show photos.",
+  "filterUnknownDate": "Date unknown",
+  "filterSessionPending": "Photo review will be available in a later update.",
+  "filterPreviewLimit": "This preview shows the first 50 matching photos.",
+  "filterMatchingPhotos": "{count, plural, =0{No matching photos} =1{1 matching photo} other{{count} matching photos}}",
+  "@filterMatchingPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterRangeValue": "{start} – {end}",
+  "@filterRangeValue": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "filterPhotoLabel": "Photo {number}",
+  "@filterPhotoLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -310,6 +310,86 @@
     "trashRetention": {
       "copyKey": "trash.retention",
       "origin": "9 December 2026 user trash-only clarification"
+    },
+    "filterAlbum": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterAllPhotos": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterDate": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterAllDates": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterMonth": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterYear": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterDateRange": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterChooseRange": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterShowPhotos": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterDateHelp": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterAlbumsLoading": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterAlbumsError": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterAlbumUnavailable": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterRangeRequired": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterUnknownDate": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterSessionPending": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterPreviewLimit": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterMatchingPhotos": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterRangeValue": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "filterPhotoLabel": {
+      "copyKey": null,
+      "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
     }
   },
   "adaptations": {

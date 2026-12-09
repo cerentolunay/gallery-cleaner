@@ -562,6 +562,126 @@ abstract class GalleryLocalizations {
   /// In en, this message translates to:
   /// **'Your device\'s gallery controls trash retention and restoration.'**
   String get trashRetention;
+
+  /// No description provided for @filterAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get filterAlbum;
+
+  /// No description provided for @filterAllPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'All accessible photos'**
+  String get filterAllPhotos;
+
+  /// No description provided for @filterDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get filterDate;
+
+  /// No description provided for @filterAllDates.
+  ///
+  /// In en, this message translates to:
+  /// **'All dates'**
+  String get filterAllDates;
+
+  /// No description provided for @filterMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get filterMonth;
+
+  /// No description provided for @filterYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get filterYear;
+
+  /// No description provided for @filterDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get filterDateRange;
+
+  /// No description provided for @filterChooseRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose dates'**
+  String get filterChooseRange;
+
+  /// No description provided for @filterShowPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Show photos'**
+  String get filterShowPhotos;
+
+  /// No description provided for @filterDateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When a date filter is selected, photos with an unknown date are excluded.'**
+  String get filterDateHelp;
+
+  /// No description provided for @filterAlbumsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading albums'**
+  String get filterAlbumsLoading;
+
+  /// No description provided for @filterAlbumsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums could not be loaded. Try again.'**
+  String get filterAlbumsError;
+
+  /// No description provided for @filterAlbumUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This album is no longer accessible. Choose another album.'**
+  String get filterAlbumUnavailable;
+
+  /// No description provided for @filterRangeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a start and end date to show photos.'**
+  String get filterRangeRequired;
+
+  /// No description provided for @filterUnknownDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date unknown'**
+  String get filterUnknownDate;
+
+  /// No description provided for @filterSessionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo review will be available in a later update.'**
+  String get filterSessionPending;
+
+  /// No description provided for @filterPreviewLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This preview shows the first 50 matching photos.'**
+  String get filterPreviewLimit;
+
+  /// No description provided for @filterMatchingPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No matching photos} =1{1 matching photo} other{{count} matching photos}}'**
+  String filterMatchingPhotos(int count);
+
+  /// No description provided for @filterRangeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String filterRangeValue(String start, String end);
+
+  /// No description provided for @filterPhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number}'**
+  String filterPhotoLabel(int number);
 }
 
 class _GalleryLocalizationsDelegate

@@ -13,6 +13,8 @@ import 'package:gallery_cleaner/features/cleaning/domain/cleaning_repository.dar
 import 'package:gallery_cleaner/features/cleaning/domain/cleaning_session.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/swipe_decision.dart';
 import 'package:gallery_cleaner/features/gallery/domain/gallery_filter.dart';
+import 'package:gallery_cleaner/features/gallery/data/fake_gallery_repository.dart';
+import 'package:gallery_cleaner/features/gallery/gallery_repository_providers.dart';
 import 'package:gallery_cleaner/features/gallery/domain/media_id.dart';
 import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
@@ -146,6 +148,7 @@ class NavigationHarness {
       overrides: [
         launchStateSourceProvider.overrideWithValue(launch),
         galleryPermissionGatewayProvider.overrideWithValue(permissions),
+        galleryRepositoryProvider.overrideWithValue(FakeGalleryRepository()),
         navigationCleaningRepositoryProvider.overrideWithValue(repository),
         navigationBlockingSessionProvider.overrideWith(
           (ref) => ref.watch(fakeBlockingProvider),
