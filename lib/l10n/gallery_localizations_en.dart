@@ -278,4 +278,82 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   @override
   String get trashRetention =>
       'Your device\'s gallery controls trash retention and restoration.';
+
+  @override
+  String get filterAlbum => 'Album';
+
+  @override
+  String get filterAllPhotos => 'All accessible photos';
+
+  @override
+  String get filterDate => 'Date';
+
+  @override
+  String get filterAllDates => 'All dates';
+
+  @override
+  String get filterMonth => 'Month';
+
+  @override
+  String get filterYear => 'Year';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get filterChooseRange => 'Choose dates';
+
+  @override
+  String get filterShowPhotos => 'Show photos';
+
+  @override
+  String get filterDateHelp =>
+      'When a date filter is selected, photos with an unknown date are excluded.';
+
+  @override
+  String get filterAlbumsLoading => 'Loading albums';
+
+  @override
+  String get filterAlbumsError => 'Albums could not be loaded. Try again.';
+
+  @override
+  String get filterAlbumUnavailable =>
+      'This album is no longer accessible. Choose another album.';
+
+  @override
+  String get filterRangeRequired =>
+      'Choose a start and end date to show photos.';
+
+  @override
+  String get filterUnknownDate => 'Date unknown';
+
+  @override
+  String get filterSessionPending =>
+      'Photo review will be available in a later update.';
+
+  @override
+  String get filterPreviewLimit =>
+      'This preview shows the first 50 matching photos.';
+
+  @override
+  String filterMatchingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matching photos',
+      one: '1 matching photo',
+      zero: 'No matching photos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filterRangeValue(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String filterPhotoLabel(int number) {
+    return 'Photo $number';
+  }
 }

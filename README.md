@@ -57,11 +57,16 @@ Onaylı spec 0.7, ortak tema ve TR/EN l10n altyapısı için [UI-01 uygulama not
 
 ## UI-02 açılış, izin ve navigasyon
 
-Normal `lib/main.dart` girişi artık GoRouter açılış/izin kabuğunu kullanır. [UI-02 route ve entegrasyon sözleşmesi](docs/design/ui-02.md). Home ve özellik ekranlarının bir bölümü açık geliştirme yer tutucusudur; gerçek galeri listeleme, oturum/işlem verisi ve kalıcı onboarding henüz ilgili ENG/UI görevlerinde tamamlanacaktır. UI-02 dalı, henüz merge edilmemiş UI-01 PR #55 üzerine kuruludur.
+Normal `lib/main.dart` girişi artık GoRouter açılış/izin kabuğunu kullanır. [UI-02 route ve entegrasyon sözleşmesi](docs/design/ui-02.md). Home ve özellik ekranlarının bir bölümü açık geliştirme yer tutucusudur; Oturum/işlem verisi ve kalıcı onboarding ilgili ENG/UI görevlerinde tamamlanacaktır; ENG-10 filtre ekranı gerçek albüm/tarih önizlemesini sağlar. UI-01 ve UI-02, Android regresyon PR #57 ile main içine birleştirildi.
 
 
 Fotoğraf işlemi yalnız sistem çöp kutusuna taşımadır; uygulama kalıcı silme veya çöp kutusunu boşaltma yapmaz. [Çöp kutusu sözleşmesi](docs/design/trash-policy.md).
 
 ## ENG-09 galeri repository ve metadata
 
-Gerçek fotoğraf metadata'sını domain portuna bağlayan Android adaptörü ve ayrı fixture doğrulama ekranı için [sözleşme, sınırlamalar ve test adımları](docs/spikes/gallery-repository.md). `flutter run --debug --target lib/main_gallery_repository_probe.dart -d DEVICE_ID`. Android tablette test edilecek; iOS desteği doğrulanmadı.
+Gerçek fotoğraf metadata'sını domain portuna bağlayan Android adaptörü ve ayrı fixture doğrulama ekranı için [sözleşme, sınırlamalar ve test adımları](docs/spikes/gallery-repository.md). `flutter run --debug --target lib/main_gallery_repository_probe.dart -d DEVICE_ID`. 9 Aralık Android cihaz kabulü [regresyon belgesinde](docs/android-device-regression.md); gerçek limited seçim ve iOS desteği doğrulanmadı.
+
+
+## ENG-10 albüm ve tarih filtresi
+
+Home → Yeni oturum → filtre ekranından erişilebilir albüm, ay/yıl veya tarih aralığı seçilebilir. Fotoğrafları göster, seçime uyan ilk sayfanın salt okunur önizlemesini açar. Oturum başlatma ve devam sayfaları ayrı ENG görevlerindedir. [Sözleşme, testler ve tablet adımları](docs/design/eng-10-filters.md).

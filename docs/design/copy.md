@@ -241,3 +241,32 @@ Tut kararı, aday işareti, uygulama onayı, sistem işlemi ve doğrulanmış so
 | trash.retention | Çöp kutusundaki saklama ve geri yükleme kurallarını cihazın galerisi belirler. | Your device's gallery controls trash retention and restoration. |
 
 Üretim aday eylemi swp.action2 için Çöp kutusuna aday yap / Mark for trash review kullanılır. Eski prototipteki genel silme sözcükleri kalıcı silme yetkisi değildir. candidateHelp fotoğrafın gerçek taşıma onayına kadar galeride kaldığını belirtir. [Bağlayıcı sözleşme](trash-policy.md).
+
+
+## ENG-10 · FIL albüm ve tarih filtreleri
+
+Spec 0.8 / token 0.2 tabanı korunur. Takvim tarihleri yerel biçimde gösterilir; native sorgu UTC sınırlarını kullanır. Uygula sonucu bu teslimde salt okunur önizlemedir; oturum başlatma ENG-14 ile bağlanır.
+
+| ARB anahtarı | TR | EN |
+|---|---|---|
+| filterTitle | İncelenecek fotoğraflar | Photos to review |
+| filterAlbum | Albüm | Album |
+| filterAllPhotos | Erişilebilir tüm fotoğraflar | All accessible photos |
+| filterDate | Tarih | Date |
+| filterAllDates | Tüm tarihler | All dates |
+| filterMonth | Ay | Month |
+| filterYear | Yıl | Year |
+| filterDateRange | Tarih aralığı | Date range |
+| filterChooseRange | Tarih seç | Choose dates |
+| filterShowPhotos | Fotoğrafları göster | Show photos |
+| filterDateHelp | Tarih filtresi seçildiğinde tarihi bilinmeyen fotoğraflar sonuçlara dahil edilmez. | When a date filter is selected, photos with an unknown date are excluded. |
+| filterAlbumsLoading | Albümler yükleniyor | Loading albums |
+| filterAlbumsError | Albümler yüklenemedi. Tekrar deneyebilirsin. | Albums could not be loaded. Try again. |
+| filterAlbumUnavailable | Bu albüme artık erişilemiyor. Başka bir albüm seç. | This album is no longer accessible. Choose another album. |
+| filterRangeRequired | Fotoğrafları göstermek için başlangıç ve bitiş tarihi seç. | Choose a start and end date to show photos. |
+| filterUnknownDate | Tarih bilinmiyor | Date unknown |
+| filterSessionPending | Fotoğraf inceleme sonraki bir güncellemede kullanılabilecek. | Photo review will be available in a later update. |
+| filterPreviewLimit | Bu önizleme eşleşen ilk 50 fotoğrafı gösterir. | This preview shows the first 50 matching photos. |
+| filterMatchingPhotos | {count, plural, =0{Eşleşen fotoğraf yok} =1{1 fotoğraf eşleşti} other{{count} fotoğraf eşleşti}} | {count, plural, =0{No matching photos} =1{1 matching photo} other{{count} matching photos}} |
+| filterRangeValue | {start} – {end} | {start} – {end} |
+| filterPhotoLabel | Fotoğraf {number} | Photo {number} |
