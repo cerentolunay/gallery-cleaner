@@ -61,3 +61,7 @@ Normal `lib/main.dart` girişi artık GoRouter açılış/izin kabuğunu kullan�
 
 
 Fotoğraf işlemi yalnız sistem çöp kutusuna taşımadır; uygulama kalıcı silme veya çöp kutusunu boşaltma yapmaz. [Çöp kutusu sözleşmesi](docs/design/trash-policy.md).
+
+## ENG-09 galeri repository ve metadata
+
+Gerçek fotoğraf metadata'sını domain portuna bağlayan Android adaptörü ve ayrı fixture doğrulama ekranı için [sözleşme, sınırlamalar ve test adımları](docs/spikes/gallery-repository.md). `flutter run --debug --target lib/main_gallery_repository_probe.dart -d DEVICE_ID`. Android tablette test edilecek; iOS desteği doğrulanmadı.

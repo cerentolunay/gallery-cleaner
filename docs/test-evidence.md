@@ -347,6 +347,20 @@ Bu Android altyapısı teslimidir. Ürün UI #46/#47/#48 bekler; iOS izin geliş
 
 - PASS: Flutter testleri ve Android debug APK derlemesi tamamlandı. Derleme 326 saniye sürdü. photo_manager KGP ve SDK XML sürüm uyarıları verdi. Android tablette test edilecek.
 
+## ENG-09 — Galeri repository ve metadata · 8 Aralık 2026
+
+- Taban: main `0b8f6de614b2204b4d8d0f8f2734016a2e6afd2a`; dal `feature/eng-09`; uygulama bu kayıtta henüz commit edilmedi. Yalnız sentetik otomatik test verisi kullanıldı; gerçek kişisel medya okunmadı.
+- PASS: `flutter pub get --enforce-lockfile`. Mevcut lockfile korundu; yeni bağımlılık eklenmedi.
+- PASS: `flutter test --no-pub --reporter expanded`: **124/124 test**, 40 yeni ENG-09 testi. Beş fotoğraf mapping'i, boş galeri, eksik metadata, desteklenmeyen favori, fotoğraf olmayan/trash kaydı, tarih aralığı, cursor, kısa native sayfa, izin ret/revocation, eski yanıt, background/foreground, limited aynı enum/yeni revision, thumbnail iptali, abonelik kapanışı ve ekran durumları kapsandı.
+- İlk koşular: derlemede eksik `supportsFavorites` argümanı ve constructor/callback düzenlemeleri düzeltildi. Sonraki testte API 28 favori bilgisi yanlışlıkla false dönüyordu; null eşleştirmesi düzeltildi. Flutter test platformunun Android varsayılanına ilişkin hatalı test varsayımı kaldırıldı; Windows guard için açık platform override testi eklendi. Widget testinin seçtiği fake kayıtlarda eksik byte verisi yoktu; null metadata fixture'ı açıkça oluşturuldu. Önceki FAIL sonuçları son 124/124 PASS koşusundan ayrıdır.
+- NOT RUN: fiziksel Android tablette beş üretilmiş fotoğrafın gerçek plugin üzerinden gösterilmesi; native SQL sıralaması, favori güncellemesi, limited seçim değişimi, thumbnail decode ve cihazda izin iptali. Kullanıcının son cihaz bilgisi: tablet yanında değil. Cihaz bağlıymış gibi veya otomatik testler cihaz testiymiş gibi raporlanmadı.
+- BLOCKED: iOS adaptörü/build/cihaz; bu Windows ortamında Mac/Xcode ve bağlı iOS test ortamına erişim yok, ENG-07/08 PM ertelemesi sürüyor. #46 kaydındaki iPhone mevcudiyeti tek başına build/test erişimi sayılmaz.
+- Üretim UI ve UX-09 teknik onayı ayrı kapılardır. ENG-09 issue kapatılmadı; PR taslağı ve manuel kabul adımları `docs/spikes/gallery-repository.md` içinde. İlk yerel teslimde GitHub'a commit/push/PR/merge yapılmadı; kullanıcı sonraki mesajında commit/push için açık yetki verdi.
+
+- PASS: `dart format --output=none --set-exit-if-changed lib test`: 58 dosya, 0 değişiklik. `flutter analyze --no-pub`: No issues found. Son test koşusu 124/124 PASS; SDK ve albüm sorgusu sırasında grant kaybında sonraki native okumanın başlamaması için iki ek regresyon testi eklendi. İlk SDK regresyon koşusu FAIL idi; ara erişim kontrolü tamamlanıp son koşuda PASS oldu.
+- PASS: `flutter build apk --debug --no-pub --target lib/main_gallery_repository_probe.dart`: ilk derleme 67,3 saniye, son kaynaklarla tekrar derleme 19,9 saniye. APK: `build/app/outputs/flutter-apk/app-debug.apk`. Java native-access ve photo_manager KGP gelecek uyumluluk uyarıları var; derleme exit 0. Bu APK fiziksel cihaza kurulmadı.
+- PASS: tracked ve yeni dosyalarda `git diff --check` / `git diff --no-index --check`; whitespace hatası yok. Dosya sonu LF/CRLF uyarıları Git'in Windows dönüşüm ayarıdır. İncelemede DB/schema/native silme/lockfile ve normal uygulama girişinde değişiklik olmadığı doğrulandı.
+
 ## UX-09 ürün kararı ve gerçek onay · 8 Aralık 2026
 
 - Kullanıcı sade/kolay arayüzü, izin sonrası cihaz galerisinden fotoğraf okumayı ve UX-09 → UI-01 → UI-02 → UI-03 → ilgili ENG → UI-04 sırasını onayladı.
