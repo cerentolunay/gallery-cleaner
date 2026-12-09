@@ -58,3 +58,7 @@ Android image-only photo_manager adaptörünü mevcut `GalleryRepository` portun
 **Doğrulama:** Gerçek komut/sonuçlar [test kanıtında](../test-evidence.md) ENG-09 başlığındadır. Fiziksel Android tablette ve iOS'ta test edilmedi. SQL sıralaması ve native metadata davranışı tablet üzerinde ayrıca doğrulanacak.
 
 **Risk ve geri alma:** Büyük galeri cursor araması metadata'yı yeniden tarar; ENG-11 optimizasyonu beklenir. Normal uygulama girişinden bu adaptöre geçiş ayrı UI işi olarak kalır. Yeni test girişini çalıştırmamak ek yüzeyi devre dışı bırakır; DB/schema veya native silme değişikliği yoktur. İlk yerel teslimden sonra kullanıcı commit/push için açık yetki verdi. Fiziksel Android kabulü ve review beklenirken PR incelemeye açılır; bu kayıt merge veya cihaz kabulü sayılmaz.
+
+### 9 Aralık 2026 cihaz sonucu güncellemesi
+
+[Birleşik Android regresyonu](../android-device-regression.md) ve [test kanıtı](../test-evidence.md) bu belgedeki önceki NOT RUN kaydını günceller. Android tablette tam erişim, beş farklı fixture/thumbnail ve Unicode metadata, native favori bildirimi, izin ret gate'i ve journal'lı sistem çöp kutusu iptal/onay doğrulandı. Gerçek limited seçim penceresi doğrulanamadı; iOS/TalkBack/VoiceOver kabulü yapılmadı. Geçmiş tarihli NOT RUN/BLOCKED kayıtları sonraki cihaz testinin yapılmadığı anlamına gelmez.

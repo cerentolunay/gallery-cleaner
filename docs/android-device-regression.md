@@ -47,8 +47,12 @@ dart run tools/create_device_fixtures.dart build/new-trash-fixture --trash
 
 ## Ayrı takip edilen doğrulamalar
 
-Native izin penceresi/limited seçim değişimi, favori değişikliği bildirimi, sistem çöp kutusu iptal/onay ve son normal APK kurulumu aşağıdaki test kanıtına gerçek sonuçlarıyla eklenecek. Bunlar tamamlanmış sayılmaz.
+PASS: kullanıcı native izin penceresini onayladı; sistem full erişim bildirdi. Yalnız bir üretilmiş ENG-05 fixture favori yapıldığında açık ekranda Favorite: yes gözlendi; bayrak 0 olarak geri yüklendi. ENG-06 tek fixture için uygulama içi vazgeçme ready, sistem iptali cancelled/verified=true, kullanıcı onaylı taşıma success/verified=true oldu. Read-only reconcile ve uygulamayı kapatıp yeniden açma sonrası success korundu. Fixture çöp kutusunda bırakıldı; kişisel çöp kutusu arayüzü açılmadı.
+
+NOT RUN: gerçek limited seçim ve yeniden seçim. ADB ile READ_MEDIA_IMAGES kapatılıp VISUAL_USER_SELECTED açık tutulduğunda probe limited gösterdi; Manage selected photos sonrasında seçim penceresi açılmadan authorized döndü. Kullanıcı sistem ayarlarında da sınırlı seçim seçeneğini doğrulayamadı. Bu hazırlık limited picker başarısı veya gerçek sınırlı okuma kanıtı sayılmaz; ENG-08/#9 açık kalır. EXPECT_LIMITED=true cihaz test seçeneği bu cihaz koşusunda çalıştırılmadı.
 
 TalkBack, VoiceOver, katılımcılı UX ve iOS native/build NOT RUN/BLOCKED. Windows'ta Mac/Xcode/bağlı iOS ortamı yok. Home ve sonraki ürün ekranları UI-02 kapsamında açık yer tutuculardır; bu testler tam ürünün tamamlandığı anlamına gelmez. UI-03/UI-04 ve gelecekteki ENG işleri açık kalır.
 
 Java native-access, photo_manager KGP, SDK XML 3/4 ve Gradle deprecation uyarıları mevcut; doğrulanan komutlar exit 0. Üretim/release veya iOS uyumluluğu garantisi verilmez.
+
+PASS: normal main.dart debug APK tablete install -r kuruldu; Türkçe welcome → Home → Ayarlar → Android geri → Home doğrulandı. Test ayarı stay_on_while_plugged_in başlangıçtaki 0 değerine döndürüldü. Journal ve fixture'lar korundu.
