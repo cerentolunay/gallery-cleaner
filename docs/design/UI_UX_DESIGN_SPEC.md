@@ -3,7 +3,7 @@
 | Alan | Değer |
 |---|---|
 | Durum | Approved · tasarım sahibi/teknik reviewer onayı; cihaz kabulü ayrı |
-| Sürüm ve tarih | 0.7 · 8 Aralık 2026 |
+| Sürüm ve tarih | 0.8 · 9 Aralık 2026 · çöp kutusu sözleşmesi netleştirmesi |
 | Kaynak sürüm | `0b8f6de` · ENG-08 ve UX paketinin main entegrasyonu; ENG-09 PR #53 ayrı incelemede |
 | PM | @cerentolunay |
 | Tasarım sahibi | Özgür (@ozgurdagli) · kullanıcının beyanı |
@@ -186,3 +186,8 @@ Aday kararı **Silme adayı yap** metniyle ve fotoğrafın galeride kaldığın�
 ## 14. İnceleme ve onay
 
 Approved 0.7. Tasarım sahibi ve teknik reviewer Özgür (@ozgurdagli), 8 Aralık 2026 tarihinde sohbet üzerinden kendisini reviewer olarak atayıp onay verdi. Tasarım onayı bu kayıt ana dala birleştiğinde UI-01 kapısını açar; yapılmamış cihaz/erişilebilirlik testlerini PASS saymaz. [İnceleme paketi](review.md).
+
+
+## 0.8 netleştirmesi · 9 Aralık 2026
+
+Kullanıcı, fotoğrafların kalıcı silinmesini değil kendi galerisinin sistem çöp kutusuna taşınmasını istediğini açıkça belirtti. [Çöp kutusu sözleşmesi](trash-policy.md) bu davranışı bağlayıcı olarak tanımlar. 0.7 görsel token/yerleşim kararları korunur; 0.8 uygulama işlem sınırı ve TR/EN terimlerini netleştirir. Tasarım onayı native platform/cihaz kabulü yerine geçmez.

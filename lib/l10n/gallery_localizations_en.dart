@@ -1,0 +1,281 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'gallery_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class GalleryLocalizationsEn extends GalleryLocalizations {
+  GalleryLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Gallery Cleaner';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get commonLoading => 'Loading';
+
+  @override
+  String get commonWorking => 'Working…';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get settingsLanguage => 'App language';
+
+  @override
+  String get settingsTheme => 'Appearance';
+
+  @override
+  String get swpAction1 => 'Keep';
+
+  @override
+  String get swpAction2 => 'Mark for trash review';
+
+  @override
+  String get swpAction3 => 'Undo';
+
+  @override
+  String get candidateHelp =>
+      'The photo stays in your library until you review and confirm moving it to trash.';
+
+  @override
+  String get favoriteExplanation =>
+      'This photo is marked as a favorite with a heart or star in your gallery. Candidate selection is disabled to protect it from accidental removal. Choose Keep or swipe right to continue.';
+
+  @override
+  String get photoPreviewUnavailable => 'Preview unavailable';
+
+  @override
+  String get photoPreviewLoading => 'Loading photo preview';
+
+  @override
+  String get photoPreviewLabel => 'Photo preview';
+
+  @override
+  String get galleryLoading => 'Loading photos';
+
+  @override
+  String get galleryEmpty => 'No photos to review';
+
+  @override
+  String get galleryError => 'Photos could not be loaded. Try again.';
+
+  @override
+  String get permissionTitle => 'Photo access';
+
+  @override
+  String get permissionBody =>
+      'Allow access to choose an album and review photos. Your photos stay on your device.';
+
+  @override
+  String get permissionAction => 'Request photo access';
+
+  @override
+  String get permissionLimited => 'Only the photos you selected are available.';
+
+  @override
+  String get permissionDenied =>
+      'Photo access is off. You can grant access when you are ready.';
+
+  @override
+  String get permissionSettings => 'Open app settings';
+
+  @override
+  String get permissionRevoked =>
+      'Photo access changed. Allow access to continue.';
+
+  @override
+  String get previewTitle => 'Design system preview';
+
+  @override
+  String get previewBody =>
+      'Sample components. This screen does not read or change your photo library.';
+
+  @override
+  String get previewLargeText => 'Large text';
+
+  @override
+  String get previewDisabledReason =>
+      'Review the selected photos before continuing.';
+
+  @override
+  String get previewConfirmTitle => 'Review your choices';
+
+  @override
+  String get previewConfirmBody =>
+      'This component preview does not request deletion.';
+
+  @override
+  String sessionProgress(int index, int total) {
+    return 'Photo $index of $total';
+  }
+
+  @override
+  String reviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count candidates',
+      one: '1 candidate',
+      zero: 'No candidates',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String photoSizeEstimate(String formattedSize) {
+    return 'Estimated size: $formattedSize';
+  }
+
+  @override
+  String photoCaptureDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String get welcomeTitle => 'Review your photos';
+
+  @override
+  String get welcomeBody =>
+      'Your photos stay on your device. Review candidates before the system asks for confirmation.';
+
+  @override
+  String get homeTitle => 'Gallery cleanup';
+
+  @override
+  String get homeStart => 'New session';
+
+  @override
+  String get homeHistory => 'History';
+
+  @override
+  String get homeSettings => 'Settings';
+
+  @override
+  String get filterTitle => 'Photos to review';
+
+  @override
+  String get sessionTitle => 'Review photo';
+
+  @override
+  String get reviewTitle => 'Review candidates';
+
+  @override
+  String get resultTitle => 'Session result';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get sessionResume => 'Continue session';
+
+  @override
+  String get goHome => 'Return to home';
+
+  @override
+  String get sessionUnavailableTitle => 'Session unavailable';
+
+  @override
+  String get sessionUnavailableBody =>
+      'This session could not be opened. Return to home and try again.';
+
+  @override
+  String get routeNotFoundTitle => 'Page unavailable';
+
+  @override
+  String get routeNotFoundBody => 'This page could not be opened.';
+
+  @override
+  String get featurePendingTitle => 'Development preview';
+
+  @override
+  String get featurePendingBody =>
+      'This screen is not ready to use yet. No changes are made to your library.';
+
+  @override
+  String get startupLoading => 'Opening your app';
+
+  @override
+  String get startupError =>
+      'The app could not load its saved state. Try again.';
+
+  @override
+  String get permissionChecking => 'Checking photo access';
+
+  @override
+  String get permissionUnsupported =>
+      'Photo access is not available on this platform yet.';
+
+  @override
+  String get permissionRestricted =>
+      'Photo access is restricted by the system.';
+
+  @override
+  String get permissionFull =>
+      'Your accessible gallery photos can be reviewed.';
+
+  @override
+  String get permissionSelection => 'Manage selected photos';
+
+  @override
+  String get permissionRefresh => 'Check photo access';
+
+  @override
+  String get permissionActionError =>
+      'Photo access could not be updated. Try again.';
+
+  @override
+  String get navigationPauseFailed =>
+      'The session could not be paused. You are still on this screen; try again.';
+
+  @override
+  String get navigationResumeFailed =>
+      'The session could not be resumed. Try again.';
+
+  @override
+  String get sessionReadOnly =>
+      'This is a read-only result view. No system action is started.';
+
+  @override
+  String get recoveryReadOnly =>
+      'An operation is pending or could not be verified. Starting another cleanup is unavailable.';
+
+  @override
+  String get previewConfirmationAction => 'Preview the confirmation step';
+
+  @override
+  String get reviewContinueConfirmation => 'Continue to confirmation';
+
+  @override
+  String get trashPolicy =>
+      'This app never permanently deletes your photos. Confirmed selections are moved to the system trash.';
+
+  @override
+  String get trashRetention =>
+      'Your device\'s gallery controls trash retention and restoration.';
+}

@@ -1,9 +1,9 @@
 # Gallery Cleaner
 
-Ticari mobil galeri temizleme uygulaması. MVP 1: manuel swipe, geri alma, filtreleme, oturum devamı ve kullanıcı onaylı güvenli silme. MVP 2: cihaz üzerinde AI; bu repository başlangıç kapsamına dahil değil.
+Ticari mobil galeri temizleme uygulaması. MVP 1: manuel swipe, geri alma, filtreleme, oturum devamı ve kullanıcı onaylı sistem çöp kutusuna taşıma. MVP 2: cihaz üzerinde AI; bu repository başlangıç kapsamına dahil değil.
 
 ## Başlangıç
-Flutter başlangıç uygulaması Android ve iOS için sade bir Gallery Cleaner ekranı açar. MVP 1 akışları geliştirme planındaki ilgili görevlerle eklenecek.
+Flutter uygulama kabuğu açılış, galeri izni ve ekran geçişlerini yönetir. Home ve özellik ekranlarının bir bölümü geliştirme yer tutucusudur; gerçek galeri/oturum bağlantıları ve platform kabulü ilgili UI/ENG görevlerinde tamamlanır.
 
 Projeyi Flutter 3.44.0 ve Dart 3.12.0 ile doğrulayın. Depo kökünde şu komutları çalıştırın.
 
@@ -50,3 +50,18 @@ iOS izin geliştirmesi ve gerçek cihaz doğrulaması PM kararıyla ertelendi: s
 ## Tasarım
 
 [Spec](docs/design/UI_UX_DESIGN_SPEC.md) · [Prototip](docs/design/prototype/index.html) · [Teslim](docs/design/handoff.md) · [İnceleme](docs/design/review.md)
+
+## UI-01 ortak Flutter bileşenleri
+
+Onaylı spec 0.7, ortak tema ve TR/EN l10n altyapısı için [UI-01 uygulama notları](docs/design/ui-01.md). Bileşenleri ayrı test ekranında görmek için `flutter run --debug --target lib/main_design_system.dart -d DEVICE_ID`. Bu önizleme cihaz galerisini okumaz; gerçek ekran/veri bağlantıları sonraki UI/ENG görevlerindedir.
+
+## UI-02 açılış, izin ve navigasyon
+
+Normal `lib/main.dart` girişi artık GoRouter açılış/izin kabuğunu kullanır. [UI-02 route ve entegrasyon sözleşmesi](docs/design/ui-02.md). Home ve özellik ekranlarının bir bölümü açık geliştirme yer tutucusudur; gerçek galeri listeleme, oturum/işlem verisi ve kalıcı onboarding henüz ilgili ENG/UI görevlerinde tamamlanacaktır. UI-02 dalı, henüz merge edilmemiş UI-01 PR #55 üzerine kuruludur.
+
+
+Fotoğraf işlemi yalnız sistem çöp kutusuna taşımadır; uygulama kalıcı silme veya çöp kutusunu boşaltma yapmaz. [Çöp kutusu sözleşmesi](docs/design/trash-policy.md).
+
+## ENG-09 galeri repository ve metadata
+
+Gerçek fotoğraf metadata'sını domain portuna bağlayan Android adaptörü ve ayrı fixture doğrulama ekranı için [sözleşme, sınırlamalar ve test adımları](docs/spikes/gallery-repository.md). `flutter run --debug --target lib/main_gallery_repository_probe.dart -d DEVICE_ID`. Android tablette test edilecek; iOS desteği doğrulanmadı.

@@ -71,3 +71,7 @@ Dart kanal testleri hatalı/sürümsüz yanıt, doğrulanmamış sonuç, native 
 - [IS_TRASHED](https://developer.android.com/reference/android/provider/MediaStore.MediaColumns#IS_TRASHED)
 - [QUERY_ARG_MATCH_TRASHED](https://developer.android.com/reference/android/provider/MediaStore#QUERY_ARG_MATCH_TRASHED)
 - [FlutterActivity onActivityResult](https://api.flutter.dev/javadoc/io/flutter/embedding/android/FlutterActivity.html)
+
+### 9 Aralık 2026 cihaz sonucu güncellemesi
+
+[Birleşik Android regresyonu](../android-device-regression.md) ve [test kanıtı](../test-evidence.md) bu belgedeki önceki NOT RUN kaydını günceller. Android tablette tam erişim, beş farklı fixture/thumbnail ve Unicode metadata, native favori bildirimi, izin ret gate'i ve journal'lı sistem çöp kutusu iptal/onay doğrulandı. Gerçek limited seçim penceresi doğrulanamadı; iOS/TalkBack/VoiceOver kabulü yapılmadı. Geçmiş tarihli NOT RUN/BLOCKED kayıtları sonraki cihaz testinin yapılmadığı anlamına gelmez.

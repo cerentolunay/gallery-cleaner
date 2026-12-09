@@ -6,6 +6,8 @@ enum TrashCapability { supported, unsupported }
 abstract interface class TrashGateway {
   Future<TrashCapability> capabilities();
 
+  /// Move to the system trash only; never permanently delete or empty trash.
+  /// Unsupported/unverified trash behavior must keep the operation disabled.
   /// Call after explicit in-app confirmation. The platform must still
   /// authorize the request. Report unverified items as unknown.
   Future<TrashResult> requestTrash({

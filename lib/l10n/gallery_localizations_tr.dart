@@ -1,0 +1,281 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'gallery_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class GalleryLocalizationsTr extends GalleryLocalizations {
+  GalleryLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get appTitle => 'Gallery Cleaner';
+
+  @override
+  String get commonContinue => 'Devam';
+
+  @override
+  String get commonCancel => 'Vazgeç';
+
+  @override
+  String get commonBack => 'Geri';
+
+  @override
+  String get commonRetry => 'Tekrar dene';
+
+  @override
+  String get commonLoading => 'Yükleniyor';
+
+  @override
+  String get commonWorking => 'İşleniyor…';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
+  String get settingsLanguage => 'Uygulama dili';
+
+  @override
+  String get settingsTheme => 'Görünüm';
+
+  @override
+  String get swpAction1 => 'Tut';
+
+  @override
+  String get swpAction2 => 'Çöp kutusuna aday yap';
+
+  @override
+  String get swpAction3 => 'Geri al';
+
+  @override
+  String get candidateHelp =>
+      'Fotoğraf, adayları inceleyip çöp kutusuna taşımayı onaylayana kadar galerinde kalır.';
+
+  @override
+  String get favoriteExplanation =>
+      'Bu fotoğraf galeride kalp/yıldız ile favori işaretlenmiş. Yanlışlıkla silme listesine girmesini önlemek için aday seçimi kapalı. Tut veya sağa kaydır ile devam et.';
+
+  @override
+  String get photoPreviewUnavailable => 'Önizleme kullanılamıyor';
+
+  @override
+  String get photoPreviewLoading => 'Fotoğraf önizlemesi yükleniyor';
+
+  @override
+  String get photoPreviewLabel => 'Fotoğraf önizlemesi';
+
+  @override
+  String get galleryLoading => 'Fotoğraflar yükleniyor';
+
+  @override
+  String get galleryEmpty => 'İncelenecek fotoğraf yok';
+
+  @override
+  String get galleryError => 'Fotoğraflar yüklenemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get permissionTitle => 'Fotoğraf erişimi';
+
+  @override
+  String get permissionBody =>
+      'Albüm seçip fotoğrafları incelemek için erişim gerekiyor. Fotoğrafların cihazında kalır.';
+
+  @override
+  String get permissionAction => 'Fotoğraf erişimi iste';
+
+  @override
+  String get permissionLimited =>
+      'Yalnızca seçtiğin fotoğraflara erişilebilir.';
+
+  @override
+  String get permissionDenied =>
+      'Fotoğraf erişimi kapalı. Hazır olduğunda izin verebilirsin.';
+
+  @override
+  String get permissionSettings => 'Uygulama ayarlarını aç';
+
+  @override
+  String get permissionRevoked =>
+      'Fotoğraf erişimi değişti. Devam etmek için erişime izin ver.';
+
+  @override
+  String get previewTitle => 'Tasarım sistemi önizlemesi';
+
+  @override
+  String get previewBody =>
+      'Örnek bileşenler. Bu ekran galeri fotoğraflarını okumaz veya değiştirmez.';
+
+  @override
+  String get previewLargeText => 'Büyük yazı';
+
+  @override
+  String get previewDisabledReason =>
+      'Devam etmeden önce seçilen fotoğrafları incele.';
+
+  @override
+  String get previewConfirmTitle => 'Seçimlerini incele';
+
+  @override
+  String get previewConfirmBody =>
+      'Bu bileşen önizlemesi silme isteği göndermez.';
+
+  @override
+  String sessionProgress(int index, int total) {
+    return '$total fotoğraftan $index. fotoğraf';
+  }
+
+  @override
+  String reviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aday',
+      zero: 'Aday yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String photoSizeEstimate(String formattedSize) {
+    return 'Tahmini boyut: $formattedSize';
+  }
+
+  @override
+  String photoCaptureDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String get welcomeTitle => 'Fotoğraflarını gözden geçir';
+
+  @override
+  String get welcomeBody =>
+      'Fotoğrafların cihazında kalır. Adayları sistem onayından önce inceleyebilirsin.';
+
+  @override
+  String get homeTitle => 'Galeri temizliği';
+
+  @override
+  String get homeStart => 'Yeni oturum';
+
+  @override
+  String get homeHistory => 'Geçmiş';
+
+  @override
+  String get homeSettings => 'Ayarlar';
+
+  @override
+  String get filterTitle => 'İncelenecek fotoğraflar';
+
+  @override
+  String get sessionTitle => 'Fotoğrafı incele';
+
+  @override
+  String get reviewTitle => 'Adayları incele';
+
+  @override
+  String get resultTitle => 'Oturum sonucu';
+
+  @override
+  String get historyTitle => 'Geçmiş';
+
+  @override
+  String get settingsTitle => 'Ayarlar';
+
+  @override
+  String get sessionResume => 'Oturuma devam et';
+
+  @override
+  String get goHome => 'Ana sayfaya dön';
+
+  @override
+  String get sessionUnavailableTitle => 'Oturum kullanılamıyor';
+
+  @override
+  String get sessionUnavailableBody =>
+      'Bu oturum açılamadı. Ana sayfaya dönüp tekrar deneyebilirsin.';
+
+  @override
+  String get routeNotFoundTitle => 'Sayfa kullanılamıyor';
+
+  @override
+  String get routeNotFoundBody => 'Bu sayfa açılamadı.';
+
+  @override
+  String get featurePendingTitle => 'Geliştirme önizlemesi';
+
+  @override
+  String get featurePendingBody =>
+      'Bu ekranın işlevleri henüz tamamlanmadı. Galerinde değişiklik yapılmaz.';
+
+  @override
+  String get startupLoading => 'Uygulama açılıyor';
+
+  @override
+  String get startupError =>
+      'Uygulamanın kayıtlı durumu yüklenemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get permissionChecking => 'Fotoğraf erişimi kontrol ediliyor';
+
+  @override
+  String get permissionUnsupported =>
+      'Bu platformda fotoğraf erişimi henüz kullanılamıyor.';
+
+  @override
+  String get permissionRestricted =>
+      'Fotoğraf erişimi sistem tarafından kısıtlanmış.';
+
+  @override
+  String get permissionFull =>
+      'Erişim izni verilen galeri fotoğraflarını inceleyebilirsin.';
+
+  @override
+  String get permissionSelection => 'Seçilen fotoğrafları yönet';
+
+  @override
+  String get permissionRefresh => 'Fotoğraf erişimini kontrol et';
+
+  @override
+  String get permissionActionError =>
+      'Fotoğraf erişimi güncellenemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get navigationPauseFailed =>
+      'Oturum duraklatılamadı. Bu ekranda kaldın; tekrar deneyebilirsin.';
+
+  @override
+  String get navigationResumeFailed =>
+      'Oturuma devam edilemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get sessionReadOnly =>
+      'Bu sonuç ekranı salt okunur. Sistem işlemi başlatılmaz.';
+
+  @override
+  String get recoveryReadOnly =>
+      'Bir işlem bekliyor veya doğrulanamadı. Yeni bir temizleme başlatılamaz.';
+
+  @override
+  String get previewConfirmationAction => 'Onay adımını önizle';
+
+  @override
+  String get reviewContinueConfirmation => 'Onaya geç';
+
+  @override
+  String get trashPolicy =>
+      'Bu uygulama fotoğrafları kalıcı olarak silmez. Onayladıklarını sistemin çöp kutusuna taşır.';
+
+  @override
+  String get trashRetention =>
+      'Çöp kutusundaki saklama ve geri yükleme kurallarını cihazın galerisi belirler.';
+}
