@@ -154,8 +154,8 @@ class _PhotoTile extends ConsumerWidget {
             ),
       title: Text('Photo ${index + 1}'),
       subtitle: Text(
-        '${media.width ?? "?"} Ãƒâ€” ${media.height ?? "?"} Ã‚Â· '
-        'Size: ${media.bytes ?? "unknown"} Ã‚Â· '
+        '${media.width ?? "?"} \u00d7 ${media.height ?? "?"} \u00b7 '
+        'Size: ${media.bytes ?? "unknown"} \u00b7 '
         'Favorite: ${media.isFavorite == null
             ? "unknown"
             : media.isFavorite!

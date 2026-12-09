@@ -129,4 +129,29 @@ void main() {
     response.complete(Success(AssetPage(items: const [])));
     await tester.pumpAndSettle();
   });
+  testWidgets('metadata separators render as Unicode rather than mojibake', (
+    tester,
+  ) async {
+    final example =
+        (await repository.fake.pageAssets(filter: filter, limit: 1)
+                as Success<AssetPage>)
+            .value
+            .items
+            .first;
+    repository.pages.add(
+      Future.value(
+        Success(
+          AssetPage(items: [MediaRef(id: example.id, width: 256, height: 256)]),
+        ),
+      ),
+    );
+    await show(tester);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(
+        '256 \u00d7 256 \u00b7 Size: unknown \u00b7 Favorite: unknown',
+      ),
+      findsOneWidget,
+    );
+  });
 }
