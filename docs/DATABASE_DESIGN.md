@@ -2,6 +2,8 @@
 
 Aşağıdaki tekil tablo adları kanonik öneridir; eski rapordaki çoğul isimler yerine bunları kullanın. UTC zaman, nullable bilinmeyen değerler, FK enforcement, migration testleri zorunludur. Fotoğraf BLOB veya orijinal dosya kopyası yok.
 
+ENG-12 bağlantı bootstrap'ı [ayrı sözleşmede](database-bootstrap.md) tanımlıdır. `eng12_bootstrap.sqlite` ürün şeması değildir; ENG-13'ün ilk ürün sürüm1 tabloları farklı sabit ürün DB adıyla oluşturulur. Boş bootstrap dosyasına sürüm değiştirmeden tablo eklenmez ve migration hatası dosya silerek gizlenmez.
+
 
 ### Veritabanı şeması
 

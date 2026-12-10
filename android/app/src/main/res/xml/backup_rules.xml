@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Exclude the whole private DB directory, including SQLite sidecars. -->
+    <exclude domain="file" path="gallery_cleaner_database" />
+</full-backup-content>
