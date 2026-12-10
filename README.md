@@ -74,3 +74,7 @@ Home → Yeni oturum → filtre ekranından erişilebilir albüm, ay/yıl veya t
 ## ENG-11 sayfalama ve önizleme belleği
 
 Filtre önizlemesi 50'şer metadata kaydıyla devam eder; son 150 kaydı ve sınırlı thumbnail önbelleğini tutar. [Davranış, bütçeler ve cihaz/profil kontrolleri](docs/design/eng-11-paging.md). Bu okuma penceresi kalıcı temizlik oturumu veya tüm galeri boyutu değildir.
+
+## ENG-12 yerel veritabanı altyapısı
+
+Drift bağlantı sahipliği, FK ve özel Android bootstrap dosyası için [sözleşme ve doğrulama](docs/database-bootstrap.md). Ürün tabloları/kalıcı oturum davranışı ENG-13 ve sonraki görevlerde tamamlanır; bu altyapı tek başına oturumların kaydedildiği anlamına gelmez.
