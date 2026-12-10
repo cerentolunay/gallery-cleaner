@@ -252,6 +252,19 @@ void main() {
     expect(h.repository.pauseCalls, 0);
   });
 
+  testWidgets(
+    'leaving durable review preserves review without an invalid pause',
+    (tester) async {
+      h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
+      await h.open(tester, initial: '/session/a/review');
+      h.router.go('/home');
+      await tester.pumpAndSettle();
+      expect(h.path, '/home');
+      expect(h.repository.pauseCalls, 0);
+      expect(h.repository.sessions['a']!.status, CleaningSessionStatus.review);
+    },
+  );
+
   for (final status in [
     CleaningSessionStatus.executing,
     CleaningSessionStatus.completed,

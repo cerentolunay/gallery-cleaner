@@ -2,13 +2,14 @@ import 'app_routes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/result.dart';
-import '../../features/cleaning/domain/cleaning_repository.dart';
+import '../../features/cleaning/domain/session_repository.dart';
+import '../../features/cleaning/session_providers.dart';
 import '../../features/cleaning/domain/cleaning_session.dart';
 import '../../features/gallery/gallery_permission_providers.dart';
 
 /// Composition seams for ENG-14/21/23; no synthetic session in the product.
-final navigationCleaningRepositoryProvider = Provider<CleaningRepository?>(
-  (ref) => null,
+final navigationCleaningRepositoryProvider = Provider<SessionLifecycle?>(
+  (ref) => ref.watch(sessionLifecycleProvider),
 );
 final navigationBlockingSessionProvider = Provider<CleaningSession?>(
   (ref) => null,

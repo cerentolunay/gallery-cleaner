@@ -143,10 +143,7 @@ void main() {
     expect(find.text('5 matching photos'), findsOneWidget);
     expect(repository.filters.single.albumId, 'camera');
     expect(repository.cursors.single, isNull);
-    expect(
-      find.text('Photo review will be available in a later update.'),
-      findsOneWidget,
-    );
+    expect(find.text('Continue'), findsOneWidget);
   });
 
   testWidgets(

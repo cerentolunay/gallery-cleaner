@@ -333,6 +333,17 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
       'Fotoğraf inceleme sonraki bir güncellemede kullanılabilecek.';
 
   @override
+  String get sessionPreparing => 'Galeri hazırlanıyor';
+
+  @override
+  String get sessionPreparingBody =>
+      'Erişilebilir fotoğraflar kontrol ediliyor.';
+
+  @override
+  String get sessionPreparationError =>
+      'Oturum hazırlanamadı. Fotoğrafların değişmedi. Tekrar deneyebilirsin.';
+
+  @override
   String get filterPreviewLimit => 'Eşleşen başka fotoğraflar da var.';
 
   @override

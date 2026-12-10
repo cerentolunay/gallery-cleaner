@@ -10,3 +10,18 @@ Tech Lead kapsamı ve ADR'leri onaylar, PR inceler. Developer implementasyon, de
 6. PR aç; issue, test kanıtı, cihaz/OS, risk ve rollback notu ekle. Tech Lead onayı ve CI sonrası merge.
 
 Main koruması, zorunlu PR ve CI kontrolleri repository sahibi tarafından etkinleştirilir. Kod isimleri İngilizce, dokümanlar Türkçe. SemVer ve release tag kullan. Kritik güvenlik hatasında release durur; revert uygulama kodunu geri alır, silinen kullanıcı fotoğrafını geri getirmez.
+
+ENG-14 gibi açık bir önceki PR'a bağımlı görevde, PM sonraki işe başlamayı
+istediğinde ayrı dal önceki ENG dalı üzerine kurulabilir. PR tabanı aynı bağımlı
+daldır; açıklamada önceki PR ve birleştirme sırası belirtilir. Bu, bağımlılığın
+tamamlandığı veya merge onayı alındığı anlamına gelmez. Önceki PR main'e girdikten
+sonra yeni PR'ın tabanı main'e alınır ve diff/kontroller yeniden değerlendirilir.
+
+Temiz checkout doğrulaması: `flutter pub get`, `dart run build_runner build`,
+`flutter gen-l10n`, `dart format --output=none --set-exit-if-changed lib test integration_test test_driver`,
+`flutter analyze`, `flutter test`, `dart run tools/generate_design_tokens.dart --check`.
+Generated dosya ve lockfile farkı kalmamalı; sonuçlar `docs/test-evidence.md`
+içinde gerçek commit'e bağlanır. Cihaz integration hedefi normal ürün APK'sının
+yerine kurulursa test sonunda normal `lib/main.dart` APK'sı `adb install -r`
+ile geri yüklenir; uninstall/clear fallback kullanılmaz. Native journal'da
+bekleyen veya belirsiz işlem varsa APK değiştirme adımı durdurulur.

@@ -462,13 +462,13 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-14 — Temizleme oturumu
 
-**Planlanan gün:** 14 | **Bağımlılık:** ENG-13 | **Branch:** `feature/eng-14` | **Durum:** TODO
+**Planlanan gün:** 14 | **Bağımlılık:** ENG-13 | **Branch:** `feature/eng-14` | **Durum:** IN PROGRESS
 
 **Amaç:** Filtrelenmiş fotoğraflar için sabit, tekrar açılabilir çalışma listesi oluştur.
 
 **Teknik bağlam:** State machine, snapshot, transaction.
 
-**İlgili dosyalar:** `lib/features/cleaning/application/session_controller.dart`, `lib/features/cleaning/data/drift_cleaning_repository.dart` (mevcut yapıya göre uyarlanabilir).
+**İlgili dosyalar:** `lib/features/cleaning/application/session_controller.dart`, `lib/features/cleaning/data/drift_session_repository.dart` (mevcut yapıya göre uyarlanabilir).
 
 **Uygulama sırası:**
 

@@ -80,7 +80,17 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.screen == AppScreen.filter) return FilterScreen(onBack: _back);
+    if (widget.screen == AppScreen.filter) {
+      return FilterScreen(
+        onBack: _back,
+        onSessionStarted: (session) {
+          if (mounted &&
+              GoRouter.of(context).state.uri.path == AppRoutes.filter) {
+            context.go(AppRoutes.session(session.id));
+          }
+        },
+      );
+    }
     final l10n = GalleryLocalizations.of(context);
     final access = ref.watch(galleryPermissionProvider);
     final launch = ref.watch(launchControllerProvider);

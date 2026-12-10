@@ -21,6 +21,7 @@ flowchart TD
 ## Servis sözleşmeleri
 - GalleryRepository: permission, requestPermission, listAlbums, pageAssets(filter,cursor,limit), thumbnail(ref,size), resolve(ref), observeChanges. MediaRef platform+nativeId+volume; dosya yolu değil. Permission full/limited/denied/restricted/unknown.
 - CleaningRepository: start, load, recordDecision(eventId,sessionId,mediaId,revision,decision), undo, pause, resume. Revision ve current item kontrolü; stale callback reddedilir.
+- ENG-14 capability ayrımı: `SessionRepository` snapshot/load/position/transition, `SessionController` tek uygulama girişi; navigasyon yalnız `SessionLifecycle` load/pause/resume portunu kullanır. Karar/undo henüz geliştirilmediği için sahte implementasyon sunulmaz. `CleaningRepository` aynı lifecycle yeteneğini korur. [Oturum sözleşmesi](cleaning-sessions.md).
 - TrashGateway: capabilities, requestTrash(operationId,refs), reconcile(operationId,refs). Sonuç item bazlı SUCCESS/CANCELLED/FAILED/UNKNOWN; hata kodları permissionDenied, unsupported, missingAsset, busy, platformFailure, unknown. Native payload sürümlü, tip kontrollü; bir çağrı tek completion. Native çağrı UI thread gerektiriyorsa doğru thread'e dispatch edilir.
 
 ## Durum ve concurrency

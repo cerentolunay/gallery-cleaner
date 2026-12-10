@@ -332,6 +332,16 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
       'Photo review will be available in a later update.';
 
   @override
+  String get sessionPreparing => 'Preparing your library';
+
+  @override
+  String get sessionPreparingBody => 'Checking which photos are available.';
+
+  @override
+  String get sessionPreparationError =>
+      'The session could not be prepared. Your photos have not changed. Try again.';
+
+  @override
   String get filterPreviewLimit => 'More matching photos are available.';
 
   @override

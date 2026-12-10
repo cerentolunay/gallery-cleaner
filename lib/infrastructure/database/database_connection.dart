@@ -12,7 +12,14 @@ const bootstrapDatabaseName = 'eng12_bootstrap';
 
 const appDatabaseName = 'gallery_cleaner';
 
+/// Crash leftovers contain only an unfinished metadata draft and are cleared
+/// before another snapshot is prepared. This is never a product database.
+const snapshotStagingDatabaseName = 'session_snapshot_stage';
+
 QueryExecutor openAppDatabaseConnection() => _openDatabase(appDatabaseName);
+
+QueryExecutor openSnapshotStagingConnection() =>
+    _openDatabase(snapshotStagingDatabaseName);
 
 QueryExecutor openBootstrapDatabaseConnection() =>
     _openDatabase(bootstrapDatabaseName);

@@ -214,7 +214,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           if ([
             CleaningSessionStatus.active,
             CleaningSessionStatus.paused,
-            CleaningSessionStatus.review,
           ].contains(session.status)) {
             final destination = latestLocation;
             final paused = await ref
