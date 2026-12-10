@@ -70,3 +70,7 @@ Gerçek fotoğraf metadata'sını domain portuna bağlayan Android adaptörü ve
 ## ENG-10 albüm ve tarih filtresi
 
 Home → Yeni oturum → filtre ekranından erişilebilir albüm, ay/yıl veya tarih aralığı seçilebilir. Fotoğrafları göster, seçime uyan ilk sayfanın salt okunur önizlemesini açar. Oturum başlatma ve devam sayfaları ayrı ENG görevlerindedir. [Sözleşme, testler ve tablet adımları](docs/design/eng-10-filters.md).
+
+## ENG-11 sayfalama ve önizleme belleği
+
+Filtre önizlemesi 50'şer metadata kaydıyla devam eder; son 150 kaydı ve sınırlı thumbnail önbelleğini tutar. [Davranış, bütçeler ve cihaz/profil kontrolleri](docs/design/eng-11-paging.md). Bu okuma penceresi kalıcı temizlik oturumu veya tüm galeri boyutu değildir.

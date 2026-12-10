@@ -354,7 +354,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-11 — Sayfalama ve thumbnail
 
-**Planlanan gün:** 11 | **Bağımlılık:** ENG-10 | **Branch:** `feature/eng-11` | **Durum:** TODO
+**Planlanan gün:** 11 | **Bağımlılık:** ENG-10 | **Branch:** `feature/eng-11` | **Durum:** Kod kabulü tamamlandı — #12; 251/251 test, Android fixture ve sentetik profil PASS. Kalan cihaz/UI kabulü #50, büyük gerçek galeri performansı #29.
 
 **Amaç:** Binlerce fotoğrafı belleğe yüklemeden akıcı görüntüle.
 

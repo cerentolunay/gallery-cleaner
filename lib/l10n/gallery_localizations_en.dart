@@ -332,8 +332,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
       'Photo review will be available in a later update.';
 
   @override
-  String get filterPreviewLimit =>
-      'This preview shows the first 50 matching photos.';
+  String get filterPreviewLimit => 'More matching photos are available.';
 
   @override
   String filterMatchingPhotos(int count) {
@@ -356,4 +355,22 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String filterPhotoLabel(int number) {
     return 'Photo $number';
   }
+
+  @override
+  String get galleryLoadMore => 'Load more photos';
+
+  @override
+  String get galleryPageError =>
+      'More photos could not be loaded. Try again or reload the results.';
+
+  @override
+  String get galleryReload => 'Reload from the beginning';
+
+  @override
+  String galleryWindow(int first, int last) {
+    return 'Showing photos $first–$last. Earlier previews are released to limit memory use.';
+  }
+
+  @override
+  String get galleryPreviewRetry => 'Reload preview';
 }

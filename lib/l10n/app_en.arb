@@ -125,7 +125,7 @@
   "filterRangeRequired": "Choose a start and end date to show photos.",
   "filterUnknownDate": "Date unknown",
   "filterSessionPending": "Photo review will be available in a later update.",
-  "filterPreviewLimit": "This preview shows the first 50 matching photos.",
+  "filterPreviewLimit": "More matching photos are available.",
   "filterMatchingPhotos": "{count, plural, =0{No matching photos} =1{1 matching photo} other{{count} matching photos}}",
   "@filterMatchingPhotos": {
     "placeholders": {
@@ -149,6 +149,21 @@
   "@filterPhotoLabel": {
     "placeholders": {
       "number": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryLoadMore": "Load more photos",
+  "galleryPageError": "More photos could not be loaded. Try again or reload the results.",
+  "galleryReload": "Reload from the beginning",
+  "galleryWindow": "Showing photos {first}–{last}. Earlier previews are released to limit memory use.",
+  "galleryPreviewRetry": "Reload preview",
+  "@galleryWindow": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
         "type": "int"
       }
     }
