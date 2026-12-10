@@ -662,7 +662,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @filterPreviewLimit.
   ///
   /// In en, this message translates to:
-  /// **'This preview shows the first 50 matching photos.'**
+  /// **'More matching photos are available.'**
   String get filterPreviewLimit;
 
   /// No description provided for @filterMatchingPhotos.
@@ -682,6 +682,36 @@ abstract class GalleryLocalizations {
   /// In en, this message translates to:
   /// **'Photo {number}'**
   String filterPhotoLabel(int number);
+
+  /// No description provided for @galleryLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more photos'**
+  String get galleryLoadMore;
+
+  /// No description provided for @galleryPageError.
+  ///
+  /// In en, this message translates to:
+  /// **'More photos could not be loaded. Try again or reload the results.'**
+  String get galleryPageError;
+
+  /// No description provided for @galleryReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload from the beginning'**
+  String get galleryReload;
+
+  /// No description provided for @galleryWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing photos {first}–{last}. Earlier previews are released to limit memory use.'**
+  String galleryWindow(int first, int last);
+
+  /// No description provided for @galleryPreviewRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload preview'**
+  String get galleryPreviewRetry;
 }
 
 class _GalleryLocalizationsDelegate

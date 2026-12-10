@@ -1,0 +1,66 @@
+{
+  "issue": 12,
+  "date": "2026-12-09",
+  "baseCommit": "25f02039bc9315bc25d855cdfd851c1efa539738",
+  "branch": "feature/eng-11",
+  "device": "Samsung SM-A336E",
+  "androidApi": 36,
+  "flutter": "3.44.0",
+  "dart": "3.12.0",
+  "mode": "profile",
+  "source": "Lazy synthetic metadata and 64 KiB byte buffers; no photo decoding or device gallery reads",
+  "measurement": "Host-side VM Service allocation profile with gc:true, followed by getMemoryUsage at each checkpoint",
+  "samples": [
+    {
+      "loaded": 50,
+      "windowItems": 50,
+      "cachedEntries": 3,
+      "cachedBytes": 196608,
+      "heapBytes": 7383472,
+      "externalBytes": 640,
+      "heapCapacity": 9166848,
+      "mediaRefInstances": 50
+    },
+    {
+      "loaded": 5000,
+      "windowItems": 150,
+      "cachedEntries": 48,
+      "cachedBytes": 3145728,
+      "heapBytes": 10339856,
+      "externalBytes": 640,
+      "heapCapacity": 16506880,
+      "mediaRefInstances": 150
+    },
+    {
+      "loaded": 25000,
+      "windowItems": 150,
+      "cachedEntries": 48,
+      "cachedBytes": 3145728,
+      "heapBytes": 10338448,
+      "externalBytes": 640,
+      "heapCapacity": 15982592,
+      "mediaRefInstances": 150
+    },
+    {
+      "loaded": 50000,
+      "windowItems": 150,
+      "cachedEntries": 48,
+      "cachedBytes": 3145728,
+      "heapBytes": 10339952,
+      "externalBytes": 640,
+      "heapCapacity": 15982592,
+      "mediaRefInstances": 150
+    }
+  ],
+  "devtoolsMemoryRecording": {
+    "location": "build/eng11-devtools-host-memory.json (ignored local artifact)",
+    "bytes": 19157,
+    "samples": 3
+  },
+  "limits": {
+    "totalProcessPeakRss": "NOT RUN",
+    "decodedImageAndNativePluginMemory": "NOT RUN",
+    "frameTimingsAndLongSession": "NOT RUN",
+    "real50000PhotoGallery": "NOT RUN"
+  }
+}

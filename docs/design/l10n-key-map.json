@@ -390,6 +390,26 @@
     "filterPhotoLabel": {
       "copyKey": null,
       "origin": "ENG-10 FIL album/date filter wording; docs/design/copy.md"
+    },
+    "galleryLoadMore": {
+      "copyKey": null,
+      "origin": "ENG-11 bounded gallery preview and read-only retry"
+    },
+    "galleryPageError": {
+      "copyKey": null,
+      "origin": "ENG-11 bounded gallery preview and read-only retry"
+    },
+    "galleryReload": {
+      "copyKey": null,
+      "origin": "ENG-11 bounded gallery preview and read-only retry"
+    },
+    "galleryWindow": {
+      "copyKey": null,
+      "origin": "ENG-11 bounded gallery preview and read-only retry"
+    },
+    "galleryPreviewRetry": {
+      "copyKey": null,
+      "origin": "ENG-11 bounded gallery preview and read-only retry"
     }
   },
   "adaptations": {

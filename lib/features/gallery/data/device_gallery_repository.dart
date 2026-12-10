@@ -21,6 +21,7 @@ final class DeviceGalleryRepository implements GalleryRepository {
   final bool Function() isCurrent;
   static const _batchSize = 50;
   Future<int?>? _sdkVersion;
+  final _boundaries = <({GalleryFilter filter, MediaId id}), MediaRef>{};
   Future<int?> _sdk() =>
       _sdkVersion ??= pm.PhotoManager.systemVersion().then(int.tryParse);
 
@@ -80,6 +81,8 @@ final class DeviceGalleryRepository implements GalleryRepository {
       // results even if native IO cannot be cancelled.
       if (!await _hasAccess()) return const Failed(Failure.galleryUnavailable);
       return Success(value);
+    } on _InvalidGalleryCursor {
+      return const Failed(Failure.invalidCursor);
     } catch (_) {
       // Native error text may contain identifiers, paths or personal metadata.
       return const Failed(Failure.galleryUnavailable);
@@ -131,7 +134,11 @@ final class DeviceGalleryRepository implements GalleryRepository {
     if (cursor != null && !_validId(cursor)) {
       return const Failed(Failure.invalidCursor);
     }
-    var cursorFound = cursor == null;
+    if (cursor == null) _boundaries.clear();
+    final boundary = cursor == null
+        ? null
+        : _boundaries[(filter: filter, id: cursor)];
+    var cursorFound = cursor == null || boundary != null;
     final result = await _read(() async {
       final sdk = await _sdk();
       if (!isCurrent()) throw StateError('Access revision expired');
@@ -151,6 +158,28 @@ final class DeviceGalleryRepository implements GalleryRepository {
       if (end != null) {
         clauses.add('$date < ${(end.microsecondsSinceEpoch / 1000000).ceil()}');
       }
+      final orderedDate = 'CASE WHEN $date > 0 THEN $date ELSE NULL END';
+      if (boundary != null) {
+        // Produced cursors use a bounded keyset checkpoint. The native query
+        // starts after the boundary rather than rescanning earlier pages.
+        final asset = await pm.AssetEntity.fromId(boundary.id.nativeId);
+        final current = asset == null
+            ? null
+            : mapAsset(asset, supportsFavorites: sdk >= 30);
+        if (current == null || current.capturedAt != boundary.capturedAt) {
+          throw const _InvalidGalleryCursor();
+        }
+        if (!isCurrent()) throw StateError('Access revision expired');
+        final idAfter = "CAST(_id AS TEXT) > '${boundary.id.nativeId}'";
+        final capturedAt = boundary.capturedAt;
+        clauses.add(
+          capturedAt == null
+              ? '($orderedDate IS NULL AND $idAfter)'
+              : '($orderedDate < ${capturedAt.millisecondsSinceEpoch ~/ 1000} '
+                    'OR $orderedDate IS NULL OR '
+                    '($orderedDate = ${capturedAt.millisecondsSinceEpoch ~/ 1000} AND $idAfter))',
+        );
+      }
       final albums = await pm.PhotoManager.getAssetPathList(
         type: pm.RequestType.image,
         onlyAll: filter.albumId == null,
@@ -158,7 +187,7 @@ final class DeviceGalleryRepository implements GalleryRepository {
         filterOption: pm.CustomFilter.sql(
           where: clauses.join(' AND '),
           orderBy: [
-            pm.OrderByItem.desc('CASE WHEN $date > 0 THEN $date ELSE NULL END'),
+            pm.OrderByItem.desc(orderedDate),
             pm.OrderByItem.asc('CAST(_id AS TEXT)'),
           ],
         ),
@@ -174,8 +203,8 @@ final class DeviceGalleryRepository implements GalleryRepository {
       final items = <MediaRef>[];
       if (!isCurrent()) throw StateError('Access revision expired');
       final count = await album.assetCountAsync;
-      // Bounded metadata batches. Cursor lookup rescans metadata; indexed
-      // keyset pagination/prefetch and cache budgets belong to ENG-11.
+      // Unknown/external cursors retain the validated fallback scan. Normal
+      // sequential paging uses the keyset clause and starts at native page 0.
       for (var page = 0; page * _batchSize < count; page++) {
         if (!isCurrent()) throw StateError('Access revision expired');
         final assets = await album.getAssetListPaged(
@@ -204,6 +233,17 @@ final class DeviceGalleryRepository implements GalleryRepository {
     });
     if (result is Success<AssetPage> && !cursorFound) {
       return const Failed(Failure.invalidCursor);
+    }
+    if (result case Success<AssetPage>(:final value)) {
+      final next = value.nextCursor;
+      if (next != null) {
+        final key = (filter: filter, id: next);
+        _boundaries.remove(key);
+        _boundaries[key] = value.items.last;
+        while (_boundaries.length > 16) {
+          _boundaries.remove(_boundaries.keys.first);
+        }
+      }
     }
     return result;
   }
@@ -245,7 +285,10 @@ final class DeviceGalleryRepository implements GalleryRepository {
     late StreamController<void> controller;
     var listening = false;
     void changed(Object _) {
-      if (listening && isCurrent()) controller.add(null);
+      if (listening && isCurrent()) {
+        _boundaries.clear();
+        controller.add(null);
+      }
     }
 
     controller = StreamController<void>(
@@ -267,4 +310,8 @@ final class DeviceGalleryRepository implements GalleryRepository {
     );
     return controller.stream;
   }
+}
+
+final class _InvalidGalleryCursor implements Exception {
+  const _InvalidGalleryCursor();
 }

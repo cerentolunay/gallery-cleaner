@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -6,8 +7,12 @@ import '../../../app/theme.dart';
 import '../../../l10n/gallery_localizations.dart';
 import '../../../shared/widgets/gallery_components.dart';
 import '../application/gallery_albums_provider.dart';
-import '../application/gallery_controller.dart';
+import '../application/gallery_read_scope.dart';
+import '../application/gallery_thumbnail_provider.dart';
+import '../application/paged_gallery_controller.dart';
+import '../../../core/result.dart';
 import '../domain/gallery_filter.dart';
+import '../domain/media_id.dart';
 import '../domain/media_ref.dart';
 import '../domain/permission_state.dart';
 import '../gallery_permission_providers.dart';
@@ -50,6 +55,11 @@ class _FilterBody extends ConsumerStatefulWidget {
 }
 
 class _FilterBodyState extends ConsumerState<_FilterBody> {
+  final _scroll = ScrollController();
+  final _center = GlobalKey();
+  MediaId? _anchor;
+  Object? _anchorScope;
+  int _readGeneration = 0;
   String? _albumId;
   _DateMode _mode = _DateMode.all;
   int _month = DateTime.now().month;
@@ -60,10 +70,58 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
 
   void _change(VoidCallback edit) => setState(() {
     _pickerGeneration++;
+    _readGeneration++;
+    _anchor = null;
+    _anchorScope = null;
     edit();
     // Stop watching the old family immediately, including its thumbnails.
     _applied = null;
   });
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _reload(GalleryFilter filter) {
+    setState(() {
+      _readGeneration++;
+      _anchor = null;
+      _anchorScope = null;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    ref.invalidate(pagedGalleryProvider(filter));
+  }
+
+  Future<void> _loadMore(GalleryFilter filter) async {
+    final provider = pagedGalleryProvider(filter);
+    final before = ref.read(provider).asData?.value;
+    if (before == null || before.loadingMore) return;
+    final generation = _readGeneration;
+    final scope = ref.read(galleryReadScopeProvider);
+    await ref.read(provider.notifier).loadMore();
+    if (!mounted ||
+        generation != _readGeneration ||
+        _applied != filter ||
+        !identical(scope, ref.read(galleryReadScopeProvider))) {
+      return;
+    }
+    final after = ref.read(provider).asData?.value;
+    if (after == null ||
+        after.failure != null ||
+        after.loaded <= before.loaded) {
+      return;
+    }
+    final added = after.loaded - before.loaded;
+    setState(() {
+      _anchor = after.items[after.items.length - added].id;
+      _anchorScope = scope;
+    });
+    // A centered sliver keeps the first appended row at offset zero even when
+    // older rows have different heights or leave the bounded metadata window.
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   Future<void> _chooseDates() async {
     final generation = ++_pickerGeneration;
@@ -133,7 +191,22 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
     final filter = valid ? _applied : null;
     final result = filter == null
         ? null
-        : ref.watch(galleryControllerProvider(filter));
+        : ref.watch(pagedGalleryProvider(filter));
+    Object? scope;
+    if (filter != null) {
+      scope = ref.watch(galleryReadScopeProvider);
+      ref.listen(galleryReadScopeProvider, (previous, next) {
+        if (identical(previous, next)) return;
+        final generation = ++_readGeneration;
+        _anchor = null;
+        _anchorScope = null;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && generation == _readGeneration && _scroll.hasClients) {
+            _scroll.jumpTo(0);
+          }
+        });
+      });
+    }
     final page = result == null || result.isLoading || result.hasError
         ? null
         : result.asData?.value;
@@ -280,7 +353,7 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
         onPressed: valid
             ? () {
                 setState(() => _applied = _filter());
-                ref.invalidate(galleryControllerProvider(_applied!));
+                _reload(_applied!);
               }
             : null,
         busy: result?.isLoading ?? false,
@@ -311,7 +384,7 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
           gap,
           GalleryAction(
             label: l10n.commonRetry,
-            onPressed: () => ref.invalidate(galleryControllerProvider(filter)),
+            onPressed: () => _reload(filter),
           ),
         ],
         if (page != null) ...[
@@ -323,56 +396,157 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
             ),
           ),
           if (page.nextCursor != null) Text(l10n.filterPreviewLimit),
+          if (page.skipped > 0)
+            Text(l10n.galleryWindow(page.skipped + 1, page.loaded)),
           if (page.items.isNotEmpty) ...[gap, Text(l10n.filterSessionPending)],
         ],
       ],
     ];
-    return ListView.builder(
-      itemCount: 1 + (page?.items.length ?? 0),
-      itemBuilder: (context, index) => index == 0
-          ? padded(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: controls,
-              ),
-            )
-          : padded(_PhotoRow(media: page!.items[index - 1], number: index)),
+    Widget entry(BuildContext context, int index) {
+      if (index == 0) {
+        return padded(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: controls,
+          ),
+        );
+      }
+      if (index > page!.items.length) {
+        return padded(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (page.failure != null) ...[
+                GalleryNotice(
+                  message: l10n.galleryPageError,
+                  kind: GalleryNoticeKind.error,
+                  announce: true,
+                ),
+                gap,
+              ],
+              if (page.nextCursor != null)
+                GalleryAction(
+                  label: page.failure == null
+                      ? l10n.galleryLoadMore
+                      : l10n.commonRetry,
+                  busy: page.loadingMore,
+                  onPressed: () => _loadMore(filter!),
+                ),
+              if (page.skipped > 0 || page.failure == Failure.invalidCursor)
+                GalleryAction(
+                  label: l10n.galleryReload,
+                  kind: GalleryActionKind.secondary,
+                  onPressed: () => _reload(filter!),
+                ),
+            ],
+          ),
+        );
+      }
+      return padded(
+        _PhotoRow(
+          key: ValueKey(page.items[index - 1].id),
+          media: page.items[index - 1],
+          number: page.skipped + index,
+          upcoming: page.items.skip(index).take(3).toList(growable: false),
+        ),
+      );
+    }
+
+    final total = 1 + (page?.items.length ?? 0) + (page == null ? 0 : 1);
+    final anchorIndex = identical(scope, _anchorScope)
+        ? page?.items.indexWhere((item) => item.id == _anchor) ?? -1
+        : -1;
+    final anchored = anchorIndex >= 0;
+    final lowerStart = anchored ? anchorIndex + 1 : 0;
+    return CustomScrollView(
+      controller: _scroll,
+      center: _center,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(0),
+      semanticChildCount: total,
+      slivers: [
+        if (anchored)
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => entry(context, anchorIndex - index),
+              childCount: anchorIndex + 1,
+              addAutomaticKeepAlives: false,
+              semanticIndexCallback: (_, index) => anchorIndex - index,
+            ),
+          ),
+        SliverList(
+          key: _center,
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => entry(context, lowerStart + index),
+            childCount: total - lowerStart,
+            addAutomaticKeepAlives: false,
+            semanticIndexOffset: lowerStart,
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _PhotoRow extends ConsumerWidget {
-  const _PhotoRow({required this.media, required this.number});
+  const _PhotoRow({
+    required this.media,
+    required this.number,
+    required this.upcoming,
+    super.key,
+  });
   final MediaRef media;
   final int number;
+  final List<MediaRef> upcoming;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = GalleryLocalizations.of(context);
-    final preview = ref.watch(galleryThumbnailProvider(media.id));
     final date = media.capturedAt;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          l10n.filterPhotoLabel(number),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        Text(
-          date == null
-              ? l10n.filterUnknownDate
-              : MaterialLocalizations.of(
-                  context,
-                ).formatCompactDate(date.toLocal()),
-        ),
-        SizedBox(height: GalleryLayout.controlGap),
-        GalleryPhotoPreview(
-          bytes: preview.isLoading || preview.hasError
-              ? null
-              : preview.asData?.value,
-          loading: preview.isLoading,
-          semanticLabel: l10n.filterPhotoLabel(number),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = galleryThumbnailSize(
+          constraints.maxWidth,
+          MediaQuery.devicePixelRatioOf(context),
+        );
+        final provider = sizedGalleryThumbnailProvider((
+          id: media.id,
+          size: size,
+        ));
+        final preview = ref.watch(provider);
+        for (final next in upcoming) {
+          ref.watch(sizedGalleryThumbnailProvider((id: next.id, size: size)));
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.filterPhotoLabel(number),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(
+              date == null
+                  ? l10n.filterUnknownDate
+                  : MaterialLocalizations.of(
+                      context,
+                    ).formatCompactDate(date.toLocal()),
+            ),
+            SizedBox(height: GalleryLayout.controlGap),
+            GalleryPhotoPreview(
+              bytes: preview.isLoading || preview.hasError
+                  ? null
+                  : preview.asData?.value,
+              loading: preview.isLoading,
+              semanticLabel: l10n.filterPhotoLabel(number),
+            ),
+            if (preview.hasError ||
+                (!preview.isLoading && preview.asData?.value == null))
+              GalleryAction(
+                label: l10n.galleryPreviewRetry,
+                kind: GalleryActionKind.secondary,
+                onPressed: () => ref.invalidate(provider),
+              ),
+          ],
+        );
+      },
     );
   }
 }

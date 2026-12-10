@@ -93,8 +93,13 @@
   "filterRangeRequired": "Fotoğrafları göstermek için başlangıç ve bitiş tarihi seç.",
   "filterUnknownDate": "Tarih bilinmiyor",
   "filterSessionPending": "Fotoğraf inceleme sonraki bir güncellemede kullanılabilecek.",
-  "filterPreviewLimit": "Bu önizleme eşleşen ilk 50 fotoğrafı gösterir.",
+  "filterPreviewLimit": "Eşleşen başka fotoğraflar da var.",
   "filterMatchingPhotos": "{count, plural, =0{Eşleşen fotoğraf yok} =1{1 fotoğraf eşleşti} other{{count} fotoğraf eşleşti}}",
   "filterRangeValue": "{start} – {end}",
-  "filterPhotoLabel": "Fotoğraf {number}"
+  "filterPhotoLabel": "Fotoğraf {number}",
+  "galleryLoadMore": "Daha fazla fotoğraf yükle",
+  "galleryPageError": "Diğer fotoğraflar yüklenemedi. Tekrar deneyebilir veya sonuçları yeniden yükleyebilirsin.",
+  "galleryReload": "Baştan yükle",
+  "galleryWindow": "Fotoğraf {first}–{last} gösteriliyor. Belleği sınırlamak için önceki önizlemeler bırakılır.",
+  "galleryPreviewRetry": "Önizlemeyi yeniden yükle"
 }

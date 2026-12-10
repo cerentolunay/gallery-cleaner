@@ -109,13 +109,27 @@ void main() {
           await pending?.future;
           afterPage?.call();
           final nativePage = (call.arguments as Map)['page'] as int;
+          final where =
+              (((call.arguments as Map)['option'] as Map)['child']
+                      as Map)['where']
+                  as String;
+          final keysetId = RegExp(
+            "CAST\\(_id AS TEXT\\) > '([0-9]+)'",
+          ).firstMatch(where)?.group(1);
+          final keyset = keysetId == null ? 0 : int.parse(keysetId);
           return {
             'data': sparse
                 ? [if (nativePage == 1) asset(51)]
-                : [for (var i = 1; i <= 5; i++) asset(i), asset(6, type: 2)],
+                : [
+                    for (var i = keyset + 1; i <= 5; i++) asset(i),
+                    asset(6, type: 2),
+                  ],
           };
         case 'fetchEntityProperties':
-          return missing ? null : asset(1, type: resolvedVideo ? 2 : 1);
+          final number = int.parse((call.arguments as Map)['id'] as String);
+          return missing || number > 5
+              ? null
+              : asset(number, type: resolvedVideo ? 2 : 1);
         case 'getThumb':
           return Uint8List.fromList([1, 2, 3]);
         case 'notify':
@@ -256,6 +270,42 @@ void main() {
       hasLength(2),
     );
   });
+
+  test(
+    'produced cursor starts the next native query at page zero with keyset',
+    () async {
+      final first = (await page(limit: 2) as Success<AssetPage>).value;
+      calls.clear();
+      final second =
+          (await page(limit: 2, cursor: first.nextCursor) as Success<AssetPage>)
+              .value;
+      expect(second.items.map((p) => p.id.nativeId), ['3', '4']);
+      final reads = calls
+          .where((c) => c.method == 'getAssetListPaged')
+          .toList();
+      expect(reads, hasLength(1));
+      final args = reads.single.arguments as Map;
+      expect(args['page'], 0);
+      expect(args['option'].toString(), contains("CAST(_id AS TEXT) > '2'"));
+      expect(args['option'].toString(), contains('IS NULL'));
+      expect(calls.any((c) => c.method == 'fetchEntityProperties'), isTrue);
+      expect(calls.any((c) => c.method == 'getThumb'), isFalse);
+    },
+  );
+
+  test(
+    'removed produced cursor fails safely without enumerating a new page',
+    () async {
+      final first = (await page(limit: 2) as Success<AssetPage>).value;
+      calls.clear();
+      missing = true;
+      expect(
+        (await page(cursor: first.nextCursor) as Failed).failure,
+        Failure.invalidCursor,
+      );
+      expect(calls.any((c) => c.method == 'getAssetListPaged'), isFalse);
+    },
+  );
 
   test('missing selected album never falls back to all photos', () async {
     final result =

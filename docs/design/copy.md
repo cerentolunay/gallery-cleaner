@@ -266,7 +266,22 @@ Spec 0.8 / token 0.2 tabanı korunur. Takvim tarihleri yerel biçimde gösterili
 | filterRangeRequired | Fotoğrafları göstermek için başlangıç ve bitiş tarihi seç. | Choose a start and end date to show photos. |
 | filterUnknownDate | Tarih bilinmiyor | Date unknown |
 | filterSessionPending | Fotoğraf inceleme sonraki bir güncellemede kullanılabilecek. | Photo review will be available in a later update. |
-| filterPreviewLimit | Bu önizleme eşleşen ilk 50 fotoğrafı gösterir. | This preview shows the first 50 matching photos. |
+| filterPreviewLimit | Eşleşen başka fotoğraflar da var. | More matching photos are available. |
 | filterMatchingPhotos | {count, plural, =0{Eşleşen fotoğraf yok} =1{1 fotoğraf eşleşti} other{{count} fotoğraf eşleşti}} | {count, plural, =0{No matching photos} =1{1 matching photo} other{{count} matching photos}} |
 | filterRangeValue | {start} – {end} | {start} – {end} |
 | filterPhotoLabel | Fotoğraf {number} | Photo {number} |
+
+
+## ENG-11 · Sayfalama ve önizleme okuması
+
+Mevcut FIL / PHO / MSG / BTN durumları; Home veya temizlik kararı değil. ARB eşlemesi l10n-key-map.json içinde.
+
+| ARB anahtarı | TR | EN |
+|---|---|---|
+| galleryLoadMore | Daha fazla fotoğraf yükle | Load more photos |
+| galleryPageError | Diğer fotoğraflar yüklenemedi. Tekrar deneyebilir veya sonuçları yeniden yükleyebilirsin. | More photos could not be loaded. Try again or reload the results. |
+| galleryReload | Baştan yükle | Reload from the beginning |
+| galleryWindow | Fotoğraf {first}–{last} gösteriliyor. Belleği sınırlamak için önceki önizlemeler bırakılır. | Showing photos {first}–{last}. Earlier previews are released to limit memory use. |
+| galleryPreviewRetry | Önizlemeyi yeniden yükle | Reload preview |
+
+first/last int gösterilen önizleme aralığıdır; tüm galeri sayısı değildir. Başarısız sayfa yüklemesi mevcut önizlemeleri kaldırmaz; izin kaybı kaldırır.

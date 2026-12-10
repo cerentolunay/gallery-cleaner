@@ -333,8 +333,7 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
       'Fotoğraf inceleme sonraki bir güncellemede kullanılabilecek.';
 
   @override
-  String get filterPreviewLimit =>
-      'Bu önizleme eşleşen ilk 50 fotoğrafı gösterir.';
+  String get filterPreviewLimit => 'Eşleşen başka fotoğraflar da var.';
 
   @override
   String filterMatchingPhotos(int count) {
@@ -357,4 +356,22 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String filterPhotoLabel(int number) {
     return 'Fotoğraf $number';
   }
+
+  @override
+  String get galleryLoadMore => 'Daha fazla fotoğraf yükle';
+
+  @override
+  String get galleryPageError =>
+      'Diğer fotoğraflar yüklenemedi. Tekrar deneyebilir veya sonuçları yeniden yükleyebilirsin.';
+
+  @override
+  String get galleryReload => 'Baştan yükle';
+
+  @override
+  String galleryWindow(int first, int last) {
+    return 'Fotoğraf $first–$last gösteriliyor. Belleği sınırlamak için önceki önizlemeler bırakılır.';
+  }
+
+  @override
+  String get galleryPreviewRetry => 'Önizlemeyi yeniden yükle';
 }
