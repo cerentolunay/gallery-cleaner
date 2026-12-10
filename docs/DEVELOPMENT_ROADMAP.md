@@ -426,7 +426,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-13 — Şema ve migration
 
-**Planlanan gün:** 13 | **Bağımlılık:** ENG-12 | **Branch:** `feature/eng-13` | **Durum:** IN PROGRESS — #14; yedi tablo, v1 export/helper, 285/285 host test ve Android16/API36 ürün DB cihaz kabulü PASS. PR teslimi hazırlanıyor.
+**Planlanan gün:** 13 | **Bağımlılık:** ENG-12 | **Branch:** `feature/eng-13` | **Durum:** IN REVIEW — #14 / [PR #61](https://github.com/cerentolunay/gallery-cleaner/pull/61); yedi tablo, v1 export/helper, bağımsız temiz checkout, 285/285 host test ve Android16/API36 ürün DB cihaz kabulü PASS. PR açık, merge ve issue kapanışı inceleme sonrasında.
 
 **Amaç:** Oturum, karar ve silme geçmişini tutarlı sakla.
 

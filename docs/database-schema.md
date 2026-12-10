@@ -1,6 +1,6 @@
 # ENG-13 — Ürün şeması ve sürüm doğrulaması
 
-Issue #14 · `feature/eng-13` · taban `f06ae85`. ADR-002/003/006 ve [DATABASE_DESIGN](DATABASE_DESIGN.md) esas alınır. Bu görev yedi ürün tablosunu ve ilk sürümün doğrulama altyapısını sağlar. CleaningRepository, oturum oluşturma, karar/undo use case'leri ve native taşıma orkestrasyonu sonraki ENG görevlerindedir.
+Issue #14 · [PR #61](https://github.com/cerentolunay/gallery-cleaner/pull/61) · `feature/eng-13` · taban `f06ae85`. ADR-002/003/006 ve [DATABASE_DESIGN](DATABASE_DESIGN.md) esas alınır. Bu görev yedi ürün tablosunu ve ilk sürümün doğrulama altyapısını sağlar. CleaningRepository, oturum oluşturma, karar/undo use case'leri ve native taşıma orkestrasyonu sonraki ENG görevlerindedir.
 
 ## Dosyalar ve bağlantı sahipliği
 
