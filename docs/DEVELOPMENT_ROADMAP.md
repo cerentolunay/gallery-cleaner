@@ -462,7 +462,9 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-14 — Temizleme oturumu
 
-**Planlanan gün:** 14 | **Bağımlılık:** ENG-13 | **Branch:** `feature/eng-14` | **Durum:** IN PROGRESS
+**Planlanan gün:** 14 | **Bağımlılık:** ENG-13 | **Branch:** `feature/eng-14` | **Durum:** IN REVIEW
+
+**Teslim:** [PR #62](https://github.com/cerentolunay/gallery-cleaner/pull/62); ENG-13 PR #61 tabanlı. 370/370 host test ve Android sentetik SQLite kabulü PASS; merge/issue kapanışı bekliyor. [Sözleşme](cleaning-sessions.md).
 
 **Amaç:** Filtrelenmiş fotoğraflar için sabit, tekrar açılabilir çalışma listesi oluştur.
 
