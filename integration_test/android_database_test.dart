@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:gallery_cleaner/infrastructure/database/app_database.dart';
+import 'package:gallery_cleaner/infrastructure/database/bootstrap_database.dart';
 import 'package:gallery_cleaner/infrastructure/database/database_connection.dart';
 
 void main() {
@@ -14,7 +14,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(() async {
-        final database = AppDatabase(openBootstrapDatabaseConnection());
+        final database = BootstrapDatabase(openBootstrapDatabaseConnection());
         try {
           expect(
             (await database.customSelect('PRAGMA foreign_keys').getSingle())
@@ -32,7 +32,7 @@ void main() {
         } finally {
           await database.close();
         }
-        final reopened = AppDatabase(openBootstrapDatabaseConnection());
+        final reopened = BootstrapDatabase(openBootstrapDatabaseConnection());
         try {
           final row = await reopened
               .customSelect(

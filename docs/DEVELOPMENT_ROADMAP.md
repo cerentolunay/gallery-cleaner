@@ -426,7 +426,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-13 — Şema ve migration
 
-**Planlanan gün:** 13 | **Bağımlılık:** ENG-12 | **Branch:** `feature/eng-13` | **Durum:** TODO
+**Planlanan gün:** 13 | **Bağımlılık:** ENG-12 | **Branch:** `feature/eng-13` | **Durum:** IN PROGRESS — #14; yedi tablo, v1 export/helper, 285/285 host test ve Android16/API36 ürün DB cihaz kabulü PASS. PR teslimi hazırlanıyor.
 
 **Amaç:** Oturum, karar ve silme geçmişini tutarlı sakla.
 

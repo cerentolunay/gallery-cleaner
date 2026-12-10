@@ -78,3 +78,7 @@ Filtre önizlemesi 50'şer metadata kaydıyla devam eder; son 150 kaydı ve sın
 ## ENG-12 yerel veritabanı altyapısı
 
 Drift bağlantı sahipliği, FK ve özel Android bootstrap dosyası için [sözleşme ve doğrulama](docs/database-bootstrap.md). Ürün tabloları/kalıcı oturum davranışı ENG-13 ve sonraki görevlerde tamamlanır; bu altyapı tek başına oturumların kaydedildiği anlamına gelmez.
+
+## ENG-13 ürün şeması
+
+Yedi tablo, ilişkiler, transaction bütünlüğü ve v1 snapshot doğrulaması için [veritabanı şema sözleşmesi](docs/database-schema.md). Ürün DB'si bootstrap'tan ayrı açılır; oturum/karar use case'leri sonraki görevlerde bağlanır.

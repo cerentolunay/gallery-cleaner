@@ -10,14 +10,21 @@ const databaseDirectoryName = 'gallery_cleaner_database';
 /// Isolated from ENG-13's first version of the actual product database.
 const bootstrapDatabaseName = 'eng12_bootstrap';
 
-QueryExecutor openBootstrapDatabaseConnection() {
+const appDatabaseName = 'gallery_cleaner';
+
+QueryExecutor openAppDatabaseConnection() => _openDatabase(appDatabaseName);
+
+QueryExecutor openBootstrapDatabaseConnection() =>
+    _openDatabase(bootstrapDatabaseName);
+
+QueryExecutor _openDatabase(String name) {
   // iOS needs verified backup exclusion and a Mac/device check before enabling
   // this opener. Injected executors remain usable in platform-independent tests.
   if (!Platform.isAndroid) {
     throw UnsupportedError('Database platform not yet validated');
   }
   return driftDatabase(
-    name: bootstrapDatabaseName,
+    name: name,
     native: const DriftNativeOptions(databaseDirectory: _privateDirectory),
   );
 }
