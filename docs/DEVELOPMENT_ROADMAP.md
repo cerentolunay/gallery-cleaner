@@ -390,7 +390,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-12 — Drift veritabanı kurulumu
 
-**Planlanan gün:** 12 | **Bağımlılık:** ENG-11 | **Branch:** `feature/eng-12` | **Durum:** IN PROGRESS — #13; 265/265 test ve Android16/API36 gerçek cihaz DB açılışı/close-reopen PASS. Kod yerelde; commit/push ve PR teslimi bekliyor.
+**Planlanan gün:** 12 | **Bağımlılık:** ENG-11 | **Branch:** `feature/eng-12` | **Durum:** DONE — #13; 265/265 test, bağımsız temiz checkout ve Android16/API36 gerçek cihaz DB açılışı/close-reopen PASS. [PR #60](https://github.com/cerentolunay/gallery-cleaner/pull/60) ile teslim; iOS ve gerçek backup taşıması doğrulaması ayrı kalır.
 
 **Amaç:** Uygulama kapanınca kararların kaybolmaması için yerel kayıt altyapısı.
 
