@@ -24,9 +24,9 @@ Loading / albüm veya fotoğraf hatası + açık retry / başarılı boş sonuç
 
 10 yeni domain + 17 widget testi: gece yarısı, UTC+3, ay/yıl sonu, artık gün, 23/25 saatlik gün, null tarih, eşit tarih sırası, boş/kayıp albüm, UTC değer eşitliği, uygulanmamış taslak, yeni filtreye eski cevabın karışmaması, null cursor, gerçek SDK aralık girişi/iptal, izin kaybında geç picker cevabı, retry, limited ve eşit-enum yeni revision, TR/EN × açık/koyu × 320px/2× yazı. Dokunuş hedefi kaçırma uyarıları testte fail kabul edilir; görünmeyen butona dokunulmuş gibi raporlanmaz.
 
-Tam birleşik suite 222/222 PASS ve statik analiz temiz. Gerçek komutlar/Android build sonucu docs/test-evidence.md içinde. Native Android filtre kabulü NOT RUN: bu turda adb listesi boş. Önceki ENG-09 native testi bu yeni ekranın cihaz testi sayılmaz. iOS build/native Windows'ta BLOCKED; TalkBack/VoiceOver ve katılımcılı test NOT RUN. ENG-08 gerçek limited seçim konusu #9'da açık kalır.
+İlk ENG-10 tesliminin birleşik suite sonucu 222/222 PASS ve statik analiz temiz. Gerçek komutlar/Android build sonucu docs/test-evidence.md içinde. 9 Aralıkta bu ekran üzerinde 15 cihaz koşusu ve gerçek izin akışları PASS; 11 Aralık güncel ENG-11/12 main tabanında 7/7 native ve 265/265 host tekrarlandı. [Tarihli Android kabulü](../android-filter-acceptance.md) önceki NOT RUN kaydını günceller. iOS build/native Windows'ta BLOCKED; TalkBack/VoiceOver ve katılımcılı test NOT RUN. ENG-08'in bu tablet için limited kabulü doğrulandı; iOS kapsamı #9 altında açık kalır.
 
-## Sonraki tablette kabul
+## Tekrarlanabilir tablet kabulü
 
 Yalnız üretilmiş ENG-05 fixture albümünü seçin; kişisel fotoğrafla test yapmayın. Aynı geliştirme kimliği install -r ile korunmalı, uygulama verisi/trash journal sıfırlanmamalı. Pending/UNKNOWN sistem işlemi varsa kurulum yapılmaz.
 
