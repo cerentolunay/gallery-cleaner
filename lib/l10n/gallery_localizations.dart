@@ -730,6 +730,108 @@ abstract class GalleryLocalizations {
   /// In en, this message translates to:
   /// **'Reload preview'**
   String get galleryPreviewRetry;
+
+  /// No description provided for @homeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A little space, a clearer gallery.'**
+  String get homeIntro;
+
+  /// No description provided for @homeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an album or date range to start reviewing your photos.'**
+  String get homeReady;
+
+  /// No description provided for @homeLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your session…'**
+  String get homeLoading;
+
+  /// No description provided for @homeLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved session could not be loaded. Try again.'**
+  String get homeLoadError;
+
+  /// No description provided for @homeAccessLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access is unavailable. Your saved session is kept; check access to continue.'**
+  String get homeAccessLost;
+
+  /// No description provided for @homeSessionMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This saved session is unavailable. You can start a new session.'**
+  String get homeSessionMissing;
+
+  /// No description provided for @homeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Session in progress'**
+  String get homeActive;
+
+  /// No description provided for @homePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused session'**
+  String get homePaused;
+
+  /// No description provided for @homeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to review'**
+  String get homeReview;
+
+  /// No description provided for @homePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending operation'**
+  String get homePending;
+
+  /// No description provided for @homePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous session'**
+  String get homePrevious;
+
+  /// No description provided for @homeSelectedAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Your selected album'**
+  String get homeSelectedAlbum;
+
+  /// No description provided for @homePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {current} of {total}'**
+  String homePosition(int current, int total);
+
+  /// No description provided for @homePositionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Current position is unavailable.'**
+  String get homePositionUnknown;
+
+  /// No description provided for @homePhotoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No photos in this session} =1{1 photo in this session} other{{count} photos in this session}}'**
+  String homePhotoCount(int count);
+
+  /// No description provided for @homeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choices are saved on this device.'**
+  String get homeSaved;
+
+  /// No description provided for @homeViewSession.
+  ///
+  /// In en, this message translates to:
+  /// **'View session'**
+  String get homeViewSession;
 }
 
 class _GalleryLocalizationsDelegate

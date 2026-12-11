@@ -3,7 +3,7 @@
 Ticari mobil galeri temizleme uygulaması. MVP 1: manuel swipe, geri alma, filtreleme, oturum devamı ve kullanıcı onaylı sistem çöp kutusuna taşıma. MVP 2: cihaz üzerinde AI; bu repository başlangıç kapsamına dahil değil.
 
 ## Başlangıç
-Flutter uygulama kabuğu açılış, galeri izni ve ekran geçişlerini yönetir. Home ve özellik ekranlarının bir bölümü geliştirme yer tutucusudur; gerçek galeri/oturum bağlantıları ve platform kabulü ilgili UI/ENG görevlerinde tamamlanır.
+Flutter uygulama kabuğu açılış, galeri izni ve ekran geçişlerini yönetir. Home, gerçek filtreye giriş ve aynı süreçte oluşturulan/duraklatılan oturumun DB kartını sunar. Uygulama yeniden açıldığında eski oturumun keşfi ENG-23 kapsamında; swipe, inceleme, sonuç ve geçmiş ekranlarının bir bölümü henüz yer tutucudur. [UI-03 bağlantı ve sınırları](docs/design/ui-03.md).
 
 Projeyi Flutter 3.44.0 ve Dart 3.12.0 ile doğrulayın. Depo kökünde şu komutları çalıştırın.
 

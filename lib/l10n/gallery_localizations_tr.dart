@@ -385,4 +385,70 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
   @override
   String get galleryPreviewRetry => 'Önizlemeyi yeniden yükle';
+
+  @override
+  String get homeIntro => 'Biraz yer, daha düzenli bir galeri.';
+
+  @override
+  String get homeReady =>
+      'Fotoğraflarını incelemek için bir albüm veya tarih aralığı seç.';
+
+  @override
+  String get homeLoading => 'Oturumun yükleniyor…';
+
+  @override
+  String get homeLoadError =>
+      'Kayıtlı oturum yüklenemedi. Yeniden deneyebilirsin.';
+
+  @override
+  String get homeAccessLost =>
+      'Fotoğraflara erişilemiyor. Kayıtlı oturumun korunuyor; devam etmek için erişimi kontrol et.';
+
+  @override
+  String get homeSessionMissing =>
+      'Bu kayıtlı oturuma ulaşılamıyor. Yeni bir oturum başlatabilirsin.';
+
+  @override
+  String get homeActive => 'Devam eden oturum';
+
+  @override
+  String get homePaused => 'Duraklatılmış oturum';
+
+  @override
+  String get homeReview => 'İncelemeye hazır';
+
+  @override
+  String get homePending => 'Bekleyen işlem';
+
+  @override
+  String get homePrevious => 'Önceki oturum';
+
+  @override
+  String get homeSelectedAlbum => 'Seçtiğin albüm';
+
+  @override
+  String homePosition(int current, int total) {
+    return '$total fotoğraftan $current. fotoğraf';
+  }
+
+  @override
+  String get homePositionUnknown => 'Kaldığın fotoğraf bilgisi kullanılamıyor.';
+
+  @override
+  String homePhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu oturumda $count fotoğraf var',
+      one: 'Bu oturumda 1 fotoğraf var',
+      zero: 'Bu oturumda fotoğraf yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeSaved => 'Seçimlerin bu cihazda kayıtlı.';
+
+  @override
+  String get homeViewSession => 'Oturumu görüntüle';
 }

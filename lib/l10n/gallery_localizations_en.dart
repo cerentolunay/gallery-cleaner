@@ -383,4 +383,70 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String get galleryPreviewRetry => 'Reload preview';
+
+  @override
+  String get homeIntro => 'A little space, a clearer gallery.';
+
+  @override
+  String get homeReady =>
+      'Choose an album or date range to start reviewing your photos.';
+
+  @override
+  String get homeLoading => 'Loading your session…';
+
+  @override
+  String get homeLoadError =>
+      'The saved session could not be loaded. Try again.';
+
+  @override
+  String get homeAccessLost =>
+      'Photo access is unavailable. Your saved session is kept; check access to continue.';
+
+  @override
+  String get homeSessionMissing =>
+      'This saved session is unavailable. You can start a new session.';
+
+  @override
+  String get homeActive => 'Session in progress';
+
+  @override
+  String get homePaused => 'Paused session';
+
+  @override
+  String get homeReview => 'Ready to review';
+
+  @override
+  String get homePending => 'Pending operation';
+
+  @override
+  String get homePrevious => 'Previous session';
+
+  @override
+  String get homeSelectedAlbum => 'Your selected album';
+
+  @override
+  String homePosition(int current, int total) {
+    return 'Photo $current of $total';
+  }
+
+  @override
+  String get homePositionUnknown => 'Current position is unavailable.';
+
+  @override
+  String homePhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos in this session',
+      one: '1 photo in this session',
+      zero: 'No photos in this session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeSaved => 'Your choices are saved on this device.';
+
+  @override
+  String get homeViewSession => 'View session';
 }

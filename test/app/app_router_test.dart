@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:gallery_cleaner/features/cleaning/application/recent_session.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -375,6 +376,7 @@ void main() {
     );
     final pending = Completer<Result<CleaningSession>>();
     h.repository.pendingResume = pending.future;
+    h.repository.sessions['a'] = session('a', CleaningSessionStatus.paused);
     await h.open(tester);
     await tester.tap(find.text('Continue session'));
     await tester.pump();
@@ -394,6 +396,7 @@ void main() {
     );
     final pending = Completer<Result<CleaningSession>>();
     h.repository.pendingResume = pending.future;
+    h.repository.sessions['a'] = session('a', CleaningSessionStatus.paused);
     await h.open(tester);
     expect(h.repository.resumeCalls, 0);
     await tester.tap(find.text('Continue session'));
@@ -524,6 +527,7 @@ void main() {
       welcomeCompleted: true,
       resumableSessionId: 'a',
     );
+    h.repository.sessions['a'] = session('a', CleaningSessionStatus.paused);
     await h.open(tester);
     expect(h.repository.resumeCalls, 0);
     await tester.tap(find.text('Continue session'));
@@ -601,6 +605,7 @@ void main() {
         welcomeCompleted: true,
         resumableSessionId: 'a',
       );
+      h.repository.sessions['a'] = session('a', CleaningSessionStatus.paused);
       await h.open(tester);
       h.container
           .read(fakeBlockingProvider.notifier)
@@ -638,4 +643,39 @@ void main() {
       },
     );
   }
+  testWidgets('fast double start pushes exactly one filter route', (
+    tester,
+  ) async {
+    await h.open(tester);
+    await tester.tap(find.text('New session'));
+    await tester.tap(find.text('New session'));
+    await tester.pumpAndSettle();
+    expect(h.path, '/filter');
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(h.path, '/home');
+  });
+
+  testWidgets('a replaced Home reference fences a late resume result', (
+    tester,
+  ) async {
+    h.launch.snapshot = const LaunchSnapshot(
+      welcomeCompleted: true,
+      resumableSessionId: 'a',
+    );
+    h.repository.sessions['a'] = session('a', CleaningSessionStatus.paused);
+    h.repository.sessions['b'] = session('b', CleaningSessionStatus.paused);
+    final pending = Completer<Result<CleaningSession>>();
+    h.repository.pendingResume = pending.future;
+    await h.open(tester);
+    await tester.tap(find.text('Continue session'));
+    await tester.tap(find.text('Continue session'));
+    expect(h.repository.resumeCalls, 1);
+    h.container.read(recentSessionProvider.notifier).remember('b');
+    await tester.pump();
+    pending.complete(Success(session('a', CleaningSessionStatus.active)));
+    await tester.pumpAndSettle();
+    expect(h.path, '/home');
+    expect(h.repository.resumeCalls, 1);
+  });
 }

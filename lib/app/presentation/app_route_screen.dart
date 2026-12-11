@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/cleaning/domain/cleaning_session.dart';
+import '../../features/home/application/home_overview.dart';
+import '../../features/home/presentation/home_screen.dart';
 import '../../features/gallery/domain/permission_state.dart';
 import '../../features/gallery/presentation/filter_screen.dart';
 import '../../features/gallery/gallery_permission_providers.dart';
@@ -40,9 +42,12 @@ class AppRouteScreen extends ConsumerStatefulWidget {
 
 class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
   bool _resuming = false;
+  bool _openingFilter = false;
 
   Future<void> _resume(String id) async {
     if (_resuming) return;
+    final hint = ref.read(homeSessionHintProvider);
+    if (hint.id != id || hint.blocked) return;
     setState(() => _resuming = true);
     final revision = ref.read(galleryPermissionProvider).revision;
     final session = await ref
@@ -50,13 +55,24 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
         .resume(id);
     if (!mounted) return;
     setState(() => _resuming = false);
-    if (session == null ||
+    if (!identical(hint, ref.read(homeSessionHintProvider)) ||
+        session == null ||
         ref.read(galleryPermissionProvider).revision != revision ||
         !ref.read(galleryPermissionProvider).canRead ||
         GoRouter.of(context).state.uri.path != AppRoutes.home) {
       return;
     }
     context.go(sessionDestination(session));
+  }
+
+  Future<void> _openFilter() async {
+    if (_openingFilter || _resuming) return;
+    setState(() => _openingFilter = true);
+    try {
+      await context.push(AppRoutes.filter);
+    } finally {
+      if (mounted) setState(() => _openingFilter = false);
+    }
   }
 
   void _back() {
@@ -80,6 +96,17 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.screen == AppScreen.home) {
+      return HomeScreen(
+        onStart: _openFilter,
+        onHistory: () => context.push(AppRoutes.history),
+        onSettings: () => context.push(AppRoutes.settings),
+        onPermission: () => context.push('${AppRoutes.permission}?manage=1'),
+        onResume: _resume,
+        onReadOnly: (id) => context.go(AppRoutes.result(id)),
+        busy: _resuming || _openingFilter,
+      );
+    }
     if (widget.screen == AppScreen.filter) {
       return FilterScreen(
         onBack: _back,
@@ -226,33 +253,8 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
             if (access.canRead)
               action(l10n.commonContinue, () => context.go(AppRoutes.home)),
           ]);
-        case AppScreen.home:
-          final resumeId = launch.asData?.value.resumableSessionId;
-          children.addAll([
-            stub(),
-            action(l10n.homeStart, () => context.push(AppRoutes.filter)),
-            if (resumeId != null)
-              action(
-                l10n.sessionResume,
-                () => _resume(resumeId),
-                busy: _resuming,
-              ),
-            action(
-              l10n.homeHistory,
-              () => context.push(AppRoutes.history),
-              secondary: true,
-            ),
-            action(
-              l10n.homeSettings,
-              () => context.push(AppRoutes.settings),
-              secondary: true,
-            ),
-          ]);
-        case AppScreen.filter:
-          children.addAll([
-            stub(),
-            action(l10n.commonBack, _back, secondary: true),
-          ]);
+        case AppScreen.home || AppScreen.filter:
+          break;
         case AppScreen.session:
           children.addAll([
             stub(),
