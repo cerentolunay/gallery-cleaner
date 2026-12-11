@@ -204,5 +204,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "swipeLoading": "Loading your photo…",
+  "swipeLoadError": "The photo session could not be loaded. Try again.",
+  "swipeMissing": "This photo is no longer accessible. Check access or return home; your session is kept.",
+  "swipeFavoriteUnknown": "Favorite status is unavailable. Marking this photo as a candidate is disabled.",
+  "swipeProtected": "This photo is protected",
+  "swipeBusy": "Processing your choice…",
+  "swipeDecisionError": "Your choice could not be saved. This photo has not advanced. Try again.",
+  "swipeDecisionUnavailable": "Photo decisions are currently unavailable.",
+  "swipeUndoUnavailable": "Undo is currently unavailable.",
+  "swipeReviewUnavailable": "Candidate review is currently unavailable."
 }

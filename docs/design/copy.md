@@ -304,3 +304,11 @@ homePrevious, homeSelectedAlbum, homePosition, homePositionUnknown,
 homePhotoCount, homeSaved, homeViewSession anahtarlarıyla izlenir.
 Count yalnız gerçek snapshot toplamıdır; position mevcut fotoğraf sırasıdır.
 Kalıcı silme, doğrulanmamış kazanım veya garantili geri yükleme metni eklenmedi.
+## ENG-15 SWP uygulama metinleri
+
+ARB/anahtar haritası: swipeLoading, swipeLoadError, swipeMissing,
+swipeFavoriteUnknown, swipeProtected, swipeBusy, swipeDecisionError,
+swipeDecisionUnavailable, swipeUndoUnavailable, swipeReviewUnavailable.
+Ortak swpAction1/2/3 ve candidateHelp korunur. Favori koruması mevcut fotoğrafın
+güncel metadata'sıdır; galerinin favori listesini değiştirdiğimiz anlamına gelmez.
+Karar motoru bağlı değilken başarı/ilerleme metni gösterilmez.

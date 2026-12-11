@@ -49,6 +49,24 @@ void main() {
     },
   );
 
+  test(
+    'explicit retry evicts one cached request and preserves the other preview',
+    () async {
+      bytes(4);
+      await loader.load(request(1));
+      bytes(3);
+      await loader.load(request(2));
+      loader.evictCached(request(1));
+      expect(loader.cachedBytes, 3);
+      expect(loader.cachedEntries, 1);
+      await loader.load(request(2));
+      expect(repository.thumbnailCalls, 2);
+      bytes(5);
+      await loader.load(request(1));
+      expect(repository.thumbnailCalls, 3);
+      expect(loader.cachedBytes, 8);
+    },
+  );
   test('LRU enforces both byte and entry budgets', () async {
     bytes(6);
     await loader.load(request(1));

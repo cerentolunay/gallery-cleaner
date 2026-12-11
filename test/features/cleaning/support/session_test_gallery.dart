@@ -31,7 +31,8 @@ MediaRef sessionFixturePhoto(
 
 /// Generates only the requested metadata page; even 50k fixtures need no list.
 final class SessionTestGallery implements GalleryRepository {
-  SessionTestGallery({this.count = 3});
+  SessionTestGallery({this.count = 3, this.enablePhotoReads = false});
+  final bool enablePhotoReads;
 
   int count;
   final pages = Queue<Result<AssetPage>>();
@@ -105,12 +106,20 @@ final class SessionTestGallery implements GalleryRepository {
 
   @override
   Future<Result<MediaRef?>> resolve(MediaId id) async {
+    if (enablePhotoReads) {
+      for (var index = 0; index < count; index++) {
+        final photo = sessionFixturePhoto(index);
+        if (photo.id == id) return Success(photo);
+      }
+      return const Success(null);
+    }
     forbiddenCalls++;
     throw StateError('Snapshot must not resolve original media');
   }
 
   @override
   Future<Result<Uint8List?>> thumbnail(MediaId id, {required int size}) async {
+    if (enablePhotoReads) return const Success(null);
     forbiddenCalls++;
     throw StateError('Snapshot must not load thumbnails');
   }

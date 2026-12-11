@@ -1,0 +1,447 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gallery_cleaner/app/theme.dart';
+import 'package:gallery_cleaner/app/navigation/navigation_actions.dart';
+import 'package:gallery_cleaner/core/result.dart';
+import 'package:gallery_cleaner/features/cleaning/application/swipe_snapshot.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/cleaning_session.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/session_repository.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/swipe_decision.dart';
+import 'package:gallery_cleaner/features/cleaning/presentation/swipe_screen.dart';
+import 'package:gallery_cleaner/features/cleaning/presentation/widgets/photo_card.dart';
+import 'package:gallery_cleaner/features/gallery/domain/gallery_filter.dart';
+import 'package:gallery_cleaner/features/gallery/domain/media_id.dart';
+import 'package:gallery_cleaner/features/gallery/domain/media_ref.dart';
+import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
+import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
+import 'package:gallery_cleaner/features/gallery/gallery_repository_providers.dart';
+import 'package:gallery_cleaner/l10n/gallery_localizations.dart';
+import '../gallery/support/controlled_gallery_repository.dart';
+import '../gallery/support/fake_gallery_permission_gateway.dart';
+import 'support/swipe_fixture.dart';
+
+const photoId = MediaId(
+  platform: MediaPlatform.android,
+  nativeId: 'synthetic-photo',
+  volume: 'fixture',
+);
+MediaRef photo({bool? favorite = false, MediaId id = photoId}) =>
+    MediaRef(id: id, width: 16, height: 24, isFavorite: favorite);
+SessionPosition position({
+  String id = 'fixture-session',
+  int total = 3,
+  int? ordinal = 1,
+  CleaningSessionStatus status = CleaningSessionStatus.active,
+}) => SessionPosition(
+  session: CleaningSession(
+    id: id,
+    filter: GalleryFilter(albumId: 'private-fixture-album'),
+    status: status,
+    revision: 2,
+    cursor: ordinal,
+    createdAt: DateTime.utc(2026, 12, 11),
+    updatedAt: DateTime.utc(2026, 12, 11),
+  ),
+  current: ordinal == null ? null : photo(),
+  ordinal: ordinal,
+  total: total,
+);
+
+class Gallery extends ControlledGalleryRepository {
+  Result<MediaRef?> resolved = Success(photo());
+  Future<Result<MediaRef?>>? pending;
+  Uint8List? preview;
+  int resolves = 0;
+  @override
+  Future<Result<MediaRef?>> resolve(MediaId id) {
+    resolves++;
+    return pending ?? Future.value(resolved);
+  }
+
+  @override
+  Future<Result<Uint8List?>> thumbnail(MediaId id, {required int size}) async {
+    thumbnailCalls++;
+    return Success(preview);
+  }
+}
+
+class StaleResumeProblem extends NavigationActions {
+  @override
+  NavigationProblem? build() => NavigationProblem.resumeFailed;
+}
+
+class Harness {
+  final gallery = Gallery();
+  final permissions = FakeGalleryPermissionGateway()
+    ..access = accessFor(PermissionState.authorized);
+  late ProviderContainer container;
+  SwipePositionLookup lookup = (_) async => Success(position());
+  int reads = 0, backs = 0;
+  final decisions = <SwipeDecision>[];
+  Future<void> open(
+    WidgetTester tester, {
+    bool production = false,
+    bool staleResumeProblem = false,
+    bool settle = true,
+    String locale = 'en',
+    double scale = 1,
+    bool dark = false,
+  }) async {
+    container = ProviderContainer(
+      overrides: [
+        if (staleResumeProblem)
+          navigationActionsProvider.overrideWith(StaleResumeProblem.new),
+        swipePositionLookupProvider.overrideWithValue((id) {
+          reads++;
+          return lookup(id);
+        }),
+        galleryPermissionGatewayProvider.overrideWithValue(permissions),
+        galleryRepositoryProvider.overrideWithValue(gallery),
+      ],
+    );
+    await container.read(galleryPermissionProvider.notifier).refresh();
+    addTearDown(() async {
+      container.dispose();
+      await gallery.changes.close();
+    });
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: dark ? GalleryTheme.dark : GalleryTheme.light,
+          locale: Locale(locale),
+          localizationsDelegates: GalleryLocalizations.localizationsDelegates,
+          supportedLocales: GalleryLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(scale),
+              disableAnimations: true,
+            ),
+            child: child!,
+          ),
+          home: SwipeScreen(
+            sessionId: 'fixture-session',
+            onBack: () => backs++,
+            onDecision: production
+                ? null
+                : (position, decision) async {
+                    decisions.add(decision);
+                    return true;
+                  },
+          ),
+        ),
+      ),
+    );
+    if (settle) {
+      await tester.pumpAndSettle();
+      await decode(tester);
+    } else {
+      await tester.pump();
+    }
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  Future<void> decode(WidgetTester tester) async {
+    if (find.byType(PhotoCard).evaluate().isNotEmpty &&
+        gallery.preview != null) {
+      await tester.runAsync(
+        () => precacheImage(
+          MemoryImage(gallery.preview!),
+          tester.element(find.byType(PhotoCard)),
+          onError: (_, _) {},
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Uint8List image;
+  setUpAll(() async => image = await swipeFixture(Colors.orange));
+  late Harness h;
+  setUp(() {
+    h = Harness();
+    h.gallery.preview = image;
+  });
+  testWidgets(
+    'real projection displays photo and current ordinal without exposing identifiers',
+    (tester) async {
+      await h.open(tester);
+      expect(find.text('Photo 2 of 3'), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
+      expect(tester.widget<Image>(find.byType(Image)).fit, BoxFit.contain);
+      expect(find.textContaining('private-fixture-album'), findsNothing);
+      expect(h.gallery.resolves, 1);
+      expect(h.gallery.pageCalls, 0);
+      await tester.ensureVisible(find.text('Keep'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Keep'));
+      await tester.pumpAndSettle();
+      expect(h.decisions, [SwipeDecision.keep]);
+    },
+  );
+  for (final favorite in [true, null]) {
+    testWidgets(
+      'fresh favorite=$favorite overrides the snapshot and protects candidate',
+      (tester) async {
+        h.gallery.resolved = Success(photo(favorite: favorite));
+        await h.open(tester);
+        final candidate = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Mark for trash review'),
+        );
+        expect(candidate.onPressed, isNull);
+        expect(
+          tester
+              .widget<FilledButton>(find.widgetWithText(FilledButton, 'Keep'))
+              .onPressed,
+          isNotNull,
+        );
+      },
+    );
+  }
+  testWidgets('production composition never pretends to save a decision', (
+    tester,
+  ) async {
+    await h.open(tester, production: true);
+    expect(
+      find.text('Photo decisions are currently unavailable.'),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Keep'))
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Mark for trash review'),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.drag(
+      find.byKey(const ValueKey('swipe-gesture')),
+      const Offset(-300, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(h.decisions, isEmpty);
+    expect(h.permissions.requestCalls, 0);
+  });
+  testWidgets(
+    'explicit retry replaces a corrupt cached preview with fresh bytes',
+    (tester) async {
+      h.gallery.preview = Uint8List.fromList([1, 2, 3]);
+      await h.open(tester);
+      expect(find.text('Preview unavailable'), findsOneWidget);
+      expect(h.gallery.thumbnailCalls, 1);
+      h.gallery.preview = image;
+      await tester.scrollUntilVisible(
+        find.text('Reload preview'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reload preview'));
+      await tester.pumpAndSettle();
+      await h.decode(tester);
+      expect(h.gallery.thumbnailCalls, 2);
+      expect(find.text('Preview unavailable'), findsNothing);
+    },
+  );
+  testWidgets(
+    'a previous Home resume error is not mislabeled as a new pause failure',
+    (tester) async {
+      await h.open(tester, staleResumeProblem: true);
+      expect(find.byType(Image), findsOneWidget);
+      expect(find.textContaining('could not be paused'), findsNothing);
+      expect(find.textContaining('could not be resumed'), findsNothing);
+    },
+  );
+  testWidgets('missing photo preserves a safe back and explicit retry', (
+    tester,
+  ) async {
+    h.gallery.resolved = const Success(null);
+    await h.open(tester);
+    expect(find.byType(PhotoCard), findsNothing);
+    expect(
+      find.textContaining('This photo is no longer accessible.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Return to home'));
+    expect(h.backs, 1);
+  });
+  testWidgets('loading does not render an old photo', (tester) async {
+    final pending = Completer<Result<SessionPosition?>>();
+    h.lookup = (_) => pending.future;
+    await h.open(tester, settle: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Loading your photo…'), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+    pending.complete(Success(position()));
+    await tester.pumpAndSettle();
+    await h.decode(tester);
+    expect(find.text('Photo 2 of 3'), findsOneWidget);
+  });
+  testWidgets(
+    'storage failure is private, has no automatic retry, and explicit retry works',
+    (tester) async {
+      h.lookup = (_) async => throw StateError('private-native-path');
+      await h.open(tester);
+      expect(find.textContaining('private-native-path'), findsNothing);
+      expect(
+        find.text('The photo session could not be loaded. Try again.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 30));
+      expect(h.reads, 1);
+      h.lookup = (_) async => Success(position());
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      await h.decode(tester);
+      expect(h.reads, 2);
+      expect(find.byType(Image), findsOneWidget);
+    },
+  );
+  testWidgets('identity mismatch never reaches gallery resolve', (
+    tester,
+  ) async {
+    h.lookup = (_) async => Success(position(id: 'different-fixture'));
+    await h.open(tester);
+    expect(h.gallery.resolves, 0);
+    expect(find.byType(Image), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+  testWidgets('resolved identity mismatch is a safe error', (tester) async {
+    h.gallery.resolved = Success(
+      photo(
+        id: const MediaId(
+          platform: MediaPlatform.android,
+          nativeId: 'different-fixture',
+        ),
+      ),
+    );
+    await h.open(tester);
+    expect(find.byType(Image), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+  testWidgets(
+    'empty snapshot and unknown cursor are not invented as photo one',
+    (tester) async {
+      h.lookup = (_) async => Success(position(total: 0, ordinal: null));
+      await h.open(tester);
+      expect(find.text('No photos to review'), findsOneWidget);
+      expect(find.textContaining('Photo 1 of'), findsNothing);
+      expect(h.gallery.resolves, 0);
+    },
+  );
+  testWidgets('recovery session is read only and cannot load photo content', (
+    tester,
+  ) async {
+    h.lookup = (_) async =>
+        Success(position(status: CleaningSessionStatus.recoveryRequired));
+    await h.open(tester);
+    expect(find.byType(PhotoCard), findsNothing);
+    expect(find.textContaining('read-only'), findsOneWidget);
+  });
+  testWidgets(
+    'revocation while resolving drops the late photo and closes access',
+    (tester) async {
+      final pending = Completer<Result<MediaRef?>>();
+      h.gallery.pending = pending.future;
+      await h.open(tester, settle: false);
+      await tester.pumpAndSettle();
+      h.permissions.access = accessFor(PermissionState.denied);
+      await h.container.read(galleryPermissionProvider.notifier).refresh();
+      pending.complete(Success(photo()));
+      await tester.pumpAndSettle();
+      expect(find.byType(Image), findsNothing);
+      expect(find.byType(PhotoCard), findsNothing);
+      expect(
+        find.textContaining('Photo access is unavailable.'),
+        findsOneWidget,
+      );
+    },
+  );
+  testWidgets(
+    'library change rechecks favorite metadata and clears the previous frame',
+    (tester) async {
+      await h.open(tester);
+      h.gallery.resolved = Success(photo(favorite: true));
+      h.gallery.changes.add(null);
+      await tester.pumpAndSettle();
+      await h.decode(tester);
+      expect(h.gallery.resolves, 2);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Mark for trash review'),
+            )
+            .onPressed,
+        isNull,
+      );
+    },
+  );
+  testWidgets(
+    'limited scope is explicit and preview failure leaves safe controls',
+    (tester) async {
+      h.permissions.access = accessFor(PermissionState.limited);
+      h.gallery.preview = null;
+      await h.open(tester);
+      expect(
+        find.text('Only the photos you selected are available.'),
+        findsOneWidget,
+      );
+      expect(find.text('Preview unavailable'), findsOneWidget);
+      expect(find.text('Reload preview'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Keep'))
+            .onPressed,
+        isNull,
+      );
+    },
+  );
+  for (final locale in ['tr', 'en']) {
+    for (final dark in [false, true]) {
+      testWidgets(
+        'full $locale dark=$dark 320px/200% screen scrolls vertically without a decision',
+        (tester) async {
+          tester.view.physicalSize = const Size(320, 640);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          await h.open(
+            tester,
+            locale: locale,
+            scale: 2,
+            dark: dark,
+            production: true,
+          );
+          final back = find.text(
+            locale == 'tr' ? 'Ana sayfaya dön' : 'Return to home',
+          );
+          await tester.scrollUntilVisible(
+            back,
+            350,
+            scrollable: find.byType(Scrollable).first,
+            maxScrolls: 30,
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(back);
+          expect(h.backs, 1);
+          expect(h.decisions, isEmpty);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+}

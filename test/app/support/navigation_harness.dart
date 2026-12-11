@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'package:gallery_cleaner/features/cleaning/application/swipe_snapshot.dart';
 import 'package:gallery_cleaner/features/home/application/home_overview.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/session_repository.dart';
 
@@ -156,6 +157,19 @@ class NavigationHarness {
           (ref) => ref.watch(fakeBlockingProvider),
         ),
         homeSessionLookupProvider.overrideWithValue((id) async {
+          final value = repository.sessions[id];
+          return Success(
+            value == null
+                ? null
+                : SessionPosition(
+                    session: value,
+                    current: null,
+                    ordinal: null,
+                    total: 3,
+                  ),
+          );
+        }),
+        swipePositionLookupProvider.overrideWithValue((id) async {
           final value = repository.sessions[id];
           return Success(
             value == null

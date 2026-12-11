@@ -138,5 +138,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "swipeLoading": "Fotoğrafın yükleniyor…",
+  "swipeLoadError": "Fotoğraf oturumu yüklenemedi. Yeniden deneyebilirsin.",
+  "swipeMissing": "Bu fotoğrafa artık erişilemiyor. Erişimi kontrol et veya ana ekrana dön; oturumun korunuyor.",
+  "swipeFavoriteUnknown": "Favori durumu bilinmiyor. Bu fotoğrafı aday olarak işaretleme kapalı.",
+  "swipeProtected": "Bu fotoğraf korunuyor",
+  "swipeBusy": "Seçimin işleniyor…",
+  "swipeDecisionError": "Seçimin kaydedilemedi. Sonraki fotoğrafa geçilmedi. Yeniden deneyebilirsin.",
+  "swipeDecisionUnavailable": "Fotoğraflar için karar verme şu anda kullanılamıyor.",
+  "swipeUndoUnavailable": "Geri alma şu anda kullanılamıyor.",
+  "swipeReviewUnavailable": "Adayları inceleme şu anda kullanılamıyor."
 }
