@@ -656,3 +656,10 @@ mesajını gösterir; eski resumeFailed taşınmaz. Bir regresyon widget testi e
 Önceki438 tam test/3 native sonuçları bu küçük hata sunumu düzeltmesinden önceki
 kaynağa aittir; final temiz checkout sonucu aşağıda ayrıca kaydedilir. Native
 fotoğraf/gesture/DB davranışı ve paket/şema değişmedi.
+### ENG-15 final temiz checkout · 11 Aralık 2026
+
+- ce8cbfa bağımsız detached checkout: kilitli pub get PASS, build_runner55 saniye, gen-l10n/format148-0/analyze4,8 saniye/438 test28 saniye/token exit0 PASS; lockfile/generated içerik farkı yok. Üç generated dosyanın yalnız LF/CRLF stat farkı refresh edildi; temiz status doğrulandı.
+- Son hata sunumu commit'i **eb318d7** aynı temiz checkout'a alındı. Manifest/lockfile değişmedi. Yeniden codegen16 saniye, gen-l10n PASS, format148 dosya/0 değişiklik, analyze **No issues found/5,1 saniye**, tam host **439/439 PASS/24 saniye**, token exit0. Generated/ürün/lockfile diff'i ve status boş. Taban397 +42 test:21 kart,20 ekran,1 cache. Önceki438 sayısı tarihsel ara koşudur.
+- Token komutu Dart'ın stderr'deki “Running build hooks...” bilgisini PowerShell NativeCommandError etiketiyle logladı; gerçek subprocess exit0 ve token check başarılıydı. Wrapper mesajı gizlenmedi, başarısız test olarak da sunulmadı. Loglar build/eng15-clean-*.log içine korundu; yalnız oluşturduğumuz temiz verification worktree kaldırıldı.
+- 3/3 native kabul ce8cbfa ürün kodundadır. Son eb318d7 farkı yalnız eski resume hata mesajının SWP'de gösterilmemesi ve onun regresyon testidir; fotoğraf/gesture/DB/native/paket davranışı değişmediğinden native fixture koşusu tekrar edilmedi. Son kaynak normal APK ayrıca **PASS/Gradle14,8 saniye** derlendi ve journal eşitliği sonrası **install -r Success** ile tablette güncellendi. Veriler sıfırlanmadı, native taşıma yapılmadı.
+- Son teslim takibi yalnız belge/roadmap güncellemesidir; test edilen ürün/host/native hedef kaynak değişmez. PR Closes #16 ile mevcut PM push/merge yetkisi kapsamında sunulur. ENG-16 ve UI-04/iOS sınırları açık kalır; GitHub CI veya bağımsız insan reviewer onayı iddia edilmez.
