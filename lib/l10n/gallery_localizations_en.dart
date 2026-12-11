@@ -449,4 +449,40 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String get homeViewSession => 'View session';
+
+  @override
+  String get swipeLoading => 'Loading your photo…';
+
+  @override
+  String get swipeLoadError =>
+      'The photo session could not be loaded. Try again.';
+
+  @override
+  String get swipeMissing =>
+      'This photo is no longer accessible. Check access or return home; your session is kept.';
+
+  @override
+  String get swipeFavoriteUnknown =>
+      'Favorite status is unavailable. Marking this photo as a candidate is disabled.';
+
+  @override
+  String get swipeProtected => 'This photo is protected';
+
+  @override
+  String get swipeBusy => 'Processing your choice…';
+
+  @override
+  String get swipeDecisionError =>
+      'Your choice could not be saved. This photo has not advanced. Try again.';
+
+  @override
+  String get swipeDecisionUnavailable =>
+      'Photo decisions are currently unavailable.';
+
+  @override
+  String get swipeUndoUnavailable => 'Undo is currently unavailable.';
+
+  @override
+  String get swipeReviewUnavailable =>
+      'Candidate review is currently unavailable.';
 }

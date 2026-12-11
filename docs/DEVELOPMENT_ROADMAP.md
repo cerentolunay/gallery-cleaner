@@ -499,7 +499,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-15 — Swipe ekranı
 
-**Planlanan gün:** 15 | **Bağımlılık:** ENG-14 | **Branch:** `feature/eng-15` | **Durum:** TODO
+**Planlanan gün:** 15 | **Bağımlılık:** ENG-14 | **Branch:** `feature/eng-15` | **Durum:** DONE — #16 sunum/callback kapsamı; 438/438 host ve Android tablette 3/3 kabul PASS. Gerçek kalıcı karar ENG-16 kapsamındadır. [Ekran sözleşmesi](design/eng-15-swipe.md).
 
 **Amaç:** Kullanıcının fotoğrafı inceleyip karar vereceği ana ekranı oluştur.
 

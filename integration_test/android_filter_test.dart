@@ -53,6 +53,7 @@ Future<List<MediaRef>> openFixtureFilter(
   await settle(tester);
   expect(container.read(appRouterProvider).state.uri.path, '/welcome');
   final welcome = locale == 'tr' ? 'Devam' : 'Continue';
+  await reveal(tester, find.text(welcome));
   await tester.tap(find.text(welcome));
   await settle(tester);
   expect(container.read(appRouterProvider).state.uri.path, '/home');
@@ -65,6 +66,10 @@ Future<List<MediaRef>> openFixtureFilter(
   if (const bool.fromEnvironment('EXPECT_LIMITED')) {
     expect(access.permission, PermissionState.limited);
   }
+  await reveal(
+    tester,
+    find.text(locale == 'tr' ? 'Yeni oturum' : 'New session'),
+  );
   await tester.tap(find.text(locale == 'tr' ? 'Yeni oturum' : 'New session'));
   await settle(tester);
   expect(container.read(appRouterProvider).state.uri.path, '/filter');

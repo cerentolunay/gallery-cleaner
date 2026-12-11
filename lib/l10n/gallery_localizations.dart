@@ -832,6 +832,66 @@ abstract class GalleryLocalizations {
   /// In en, this message translates to:
   /// **'View session'**
   String get homeViewSession;
+
+  /// No description provided for @swipeLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your photo…'**
+  String get swipeLoading;
+
+  /// No description provided for @swipeLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo session could not be loaded. Try again.'**
+  String get swipeLoadError;
+
+  /// No description provided for @swipeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is no longer accessible. Check access or return home; your session is kept.'**
+  String get swipeMissing;
+
+  /// No description provided for @swipeFavoriteUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite status is unavailable. Marking this photo as a candidate is disabled.'**
+  String get swipeFavoriteUnknown;
+
+  /// No description provided for @swipeProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is protected'**
+  String get swipeProtected;
+
+  /// No description provided for @swipeBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing your choice…'**
+  String get swipeBusy;
+
+  /// No description provided for @swipeDecisionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice could not be saved. This photo has not advanced. Try again.'**
+  String get swipeDecisionError;
+
+  /// No description provided for @swipeDecisionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo decisions are currently unavailable.'**
+  String get swipeDecisionUnavailable;
+
+  /// No description provided for @swipeUndoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo is currently unavailable.'**
+  String get swipeUndoUnavailable;
+
+  /// No description provided for @swipeReviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidate review is currently unavailable.'**
+  String get swipeReviewUnavailable;
 }
 
 class _GalleryLocalizationsDelegate

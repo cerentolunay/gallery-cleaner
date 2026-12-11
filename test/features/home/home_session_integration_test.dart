@@ -18,11 +18,22 @@ import '../../app/support/navigation_harness.dart';
 import '../cleaning/support/session_test_gallery.dart';
 import '../gallery/support/fake_gallery_permission_gateway.dart';
 
+Future<void> waitForUi(WidgetTester tester, bool Function() ready) async {
+  for (var attempt = 0; attempt < 250; attempt++) {
+    await tester.pump();
+    if (ready()) return;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+  }
+  fail('The persisted navigation did not settle');
+}
+
 void main() {
   testWidgets(
     'real snapshot creation, route pause, Home card and resume share the same DB session',
     (tester) async {
-      final gallery = SessionTestGallery(count: 3);
+      final gallery = SessionTestGallery(count: 3, enablePhotoReads: true);
       final permission = FakeGalleryPermissionGateway()
         ..access = accessFor(PermissionState.authorized);
       final container = ProviderContainer(
@@ -65,13 +76,20 @@ void main() {
         final router = container.read(appRouterProvider);
         router.go('/session/${created.id}');
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Return to home'));
+        await waitForUi(
+          tester,
+          () =>
+              router.state.uri.path.startsWith('/session/') &&
+              find.byTooltip('Back').evaluate().isNotEmpty,
+        );
+        await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();
-        // Native SQLite completion uses IO; let it settle without fake time.
-        await tester.runAsync(() async {
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pumpAndSettle();
+        await waitForUi(
+          tester,
+          () =>
+              router.state.uri.path == '/home' &&
+              find.text('Paused session').evaluate().isNotEmpty,
+        );
         expect(router.state.uri.path, '/home');
         expect(find.text('Paused session'), findsOneWidget);
         expect(
@@ -84,9 +102,10 @@ void main() {
         expect(persisted, isNotNull);
         await tester.tap(find.text('Continue session'));
         await tester.pumpAndSettle();
-        await tester.runAsync(() async {
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-        });
+        await waitForUi(
+          tester,
+          () => router.state.uri.path == '/session/${created.id}',
+        );
         await tester.pumpAndSettle();
         expect(router.state.uri.path, '/session/${created.id}');
         expect(container.read(recentSessionProvider)?.id, created.id);

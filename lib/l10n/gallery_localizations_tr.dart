@@ -451,4 +451,40 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
   @override
   String get homeViewSession => 'Oturumu görüntüle';
+
+  @override
+  String get swipeLoading => 'Fotoğrafın yükleniyor…';
+
+  @override
+  String get swipeLoadError =>
+      'Fotoğraf oturumu yüklenemedi. Yeniden deneyebilirsin.';
+
+  @override
+  String get swipeMissing =>
+      'Bu fotoğrafa artık erişilemiyor. Erişimi kontrol et veya ana ekrana dön; oturumun korunuyor.';
+
+  @override
+  String get swipeFavoriteUnknown =>
+      'Favori durumu bilinmiyor. Bu fotoğrafı aday olarak işaretleme kapalı.';
+
+  @override
+  String get swipeProtected => 'Bu fotoğraf korunuyor';
+
+  @override
+  String get swipeBusy => 'Seçimin işleniyor…';
+
+  @override
+  String get swipeDecisionError =>
+      'Seçimin kaydedilemedi. Sonraki fotoğrafa geçilmedi. Yeniden deneyebilirsin.';
+
+  @override
+  String get swipeDecisionUnavailable =>
+      'Fotoğraflar için karar verme şu anda kullanılamıyor.';
+
+  @override
+  String get swipeUndoUnavailable => 'Geri alma şu anda kullanılamıyor.';
+
+  @override
+  String get swipeReviewUnavailable =>
+      'Adayları inceleme şu anda kullanılamıyor.';
 }

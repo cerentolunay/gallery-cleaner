@@ -15,6 +15,8 @@ import 'package:gallery_cleaner/features/cleaning/session_providers.dart';
 import 'package:gallery_cleaner/features/gallery/domain/media_ref.dart';
 import 'package:gallery_cleaner/features/gallery/presentation/filter_screen.dart';
 import 'package:gallery_cleaner/features/home/presentation/home_screen.dart';
+import 'package:gallery_cleaner/features/cleaning/presentation/swipe_screen.dart';
+import 'package:gallery_cleaner/features/cleaning/presentation/widgets/photo_card.dart';
 import 'package:gallery_cleaner/infrastructure/database/app_database.dart';
 import 'package:gallery_cleaner/l10n/gallery_localizations.dart';
 
@@ -71,6 +73,18 @@ void main() {
           );
           final router = container.read(appRouterProvider);
           expect(router.state.uri.path.startsWith('/session/'), isTrue);
+          expect(find.byType(SwipeScreen), findsOneWidget);
+          expect(
+            find.text(filterCopy.sessionProgress(1, photos.length)),
+            findsOneWidget,
+          );
+          await fixtures.reveal(tester, find.byType(PhotoCard));
+          expect(find.byType(Image), findsOneWidget);
+          expect(tester.widget<Image>(find.byType(Image)).fit, BoxFit.contain);
+          expect(
+            tester.widget<PhotoCard>(find.byType(PhotoCard)).onDecision,
+            isNull,
+          );
           final goHome = filterCopy.goHome;
           await fixtures.reveal(tester, find.text(goHome));
           await tester.tap(find.text(goHome));

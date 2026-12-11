@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/cleaning/domain/cleaning_session.dart';
+import '../../features/cleaning/presentation/swipe_screen.dart';
 import '../../features/home/application/home_overview.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/gallery/domain/permission_state.dart';
@@ -96,6 +97,9 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.screen == AppScreen.session) {
+      return SwipeScreen(sessionId: widget.session!.id, onBack: _back);
+    }
     if (widget.screen == AppScreen.home) {
       return HomeScreen(
         onStart: _openFilter,

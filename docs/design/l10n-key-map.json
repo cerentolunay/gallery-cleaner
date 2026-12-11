@@ -490,6 +490,46 @@
     "homeViewSession": {
       "copyKey": null,
       "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "swipeLoading": {
+      "copyKey": null,
+      "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
+    },
+    "swipeLoadError": {
+      "copyKey": null,
+      "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
+    },
+    "swipeMissing": {
+      "copyKey": null,
+      "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
+    },
+    "swipeFavoriteUnknown": {
+      "copyKey": null,
+      "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
+    },
+    "swipeProtected": {
+      "copyKey": null,
+      "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
+    },
+    "swipeBusy": {
+      "copyKey": null,
+      "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
+    },
+    "swipeDecisionError": {
+      "copyKey": null,
+      "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
+    },
+    "swipeDecisionUnavailable": {
+      "copyKey": null,
+      "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
+    },
+    "swipeUndoUnavailable": {
+      "copyKey": null,
+      "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
+    },
+    "swipeReviewUnavailable": {
+      "copyKey": null,
+      "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
     }
   },
   "adaptations": {

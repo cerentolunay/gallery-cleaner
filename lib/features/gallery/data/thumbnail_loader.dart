@@ -101,6 +101,15 @@ final class ThumbnailLoader {
     _pump();
   }
 
+  /// Explicit retry drops only this completed encoded preview. In-flight
+  /// requests keep their existing single-flight contract.
+  void evictCached(ThumbnailRequest request) {
+    final bytes = _cache.remove(request);
+    if (bytes == null) return;
+    _bytes -= bytes.lengthInBytes;
+    onEvict?.call(bytes, false);
+  }
+
   void dispose() {
     if (_closed) return;
     _closed = true;
