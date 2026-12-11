@@ -56,3 +56,8 @@ TalkBack, VoiceOver, katılımcılı UX ve iOS native/build NOT RUN/BLOCKED. Win
 Java native-access, photo_manager KGP, SDK XML 3/4 ve Gradle deprecation uyarıları mevcut; doğrulanan komutlar exit 0. Üretim/release veya iOS uyumluluğu garantisi verilmez.
 
 PASS: normal main.dart debug APK tablete install -r kuruldu; Türkçe welcome → Home → Ayarlar → Android geri → Home doğrulandı. Test ayarı stay_on_while_plugged_in başlangıçtaki 0 değerine döndürüldü. Journal ve fixture'lar korundu.
+
+
+## 11 Aralık izin/filtre kabul güncellemesi
+
+9 Aralık ilk limited denemesinin NOT RUN sonucu, sonraki kontrollü kullanıcı seçimiyle güncellendi: gerçek limited 1 fixture ve 1→5 genişletme, ayarlardan ret, same-process resume PASS. 11 Aralıkta güncel f06ae85 üzerinde 265 host ve 7 limited/landscape/2.0 font native test PASS. [Tarihli ayrıntılar](android-filter-acceptance.md). UI-04 tüm ürün kabulü ve ENG-08 iOS kapsamı açık kalır; TalkBack kullanıcının tercihine göre kapalıdır.

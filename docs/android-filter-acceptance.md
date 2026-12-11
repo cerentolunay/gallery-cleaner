@@ -51,3 +51,13 @@ UX-01–09 (#38–46) CLOSED; son kontrolde assignee yok, author cerentolunay. A
 ## Kabul sınırı
 
 Bu çalışma FIL/izin/ortak görünüm kabulünü kaydeder. Tam MVP, swipe/review/result/history, kalıcı onboarding ve son performans kabulü tamamlanmış sayılmaz. UI-03 ve ilerideki ENG işleri ayrıca izlenir. ENG-08'in iOS adaptör/native kısmı bu Android oturumuyla kapanmaz. TalkBack kullanıcı tercihine göre kapalıdır; VoiceOver ve gerçek ekran okuyucu/katılımcılı test NOT RUN. Windows üzerinde iOS build/native kabulü yapılmadı.
+## 11 Aralık güncel main doğrulaması
+
+Taban f06ae856c420c1796e7f3fa2cbe420ec89f5e76b, ENG-11/12 dahil; ürün koduna bu PR'da müdahale edilmedi. Kilitli paket kurulumu ve statik analiz PASS; güncel host suite 265/265 PASS, exit 0. Önceki 222 sonucu güncel toplam diye raporlanmadı.
+
+Aynı tablette gerçek limited beş-fixture izniyle, sistem font_scale=2.0 ve landscape altında normal route/native repository üzerinden 7/7 PASS, 52 saniye. Gerçek locale/Theme brightness/textScaler/viewport yönü assertion ile doğrulandı. Native ay/gün/boş aralık/iptal/geri ve TR/EN açık/koyu bu güncel kaynak üzerinde tekrarlandı. Bu küçük fixture koşusu ENG-11 büyük galeri/performance kabulü yerine geçmez.
+
+Derleme 312,2 saniye sürdü; yeni bağımlılığın gerektirdiği SDK Platform 35 ilk kez kuruldu ve mevcut kabul edilmiş lisans kullanıldı. SDK XML 3/4, Java native-access ve photo_manager KGP uyarıları sürdü; build ve test exit 0. Native kurulumda --no-uninstall korundu. Finally içinde font 1.0, rotation/accelerometer 0 ve USB açık tutma 0 olarak başlangıç değerlerine dönüldü.
+
+9 Aralıkta kullanıcı beş fixture iznini son kez geri vermişti; otomatik onay incelemesinin kullanım sınırı nedeniyle o oturumun son cihaz/commit komutu çalışmadı. 11 Aralıkta READ_MEDIA_IMAGES=false, READ_MEDIA_VISUAL_USER_SELECTED=true, gerçek beş sonuç ve journal pending=false/status=success ayrıca doğrulandı. Native tarih testi yalnız üretilmiş görselleri okudu; kişisel medya veya çöp kutusu dökümü alınmadı.
+Son normal uygulama doğrulaması (11 Aralık): main.dart debug APK 29,5 saniyede exit0 derlendi ve journal doğrulaması sonrası install -r ile kuruldu. Normal Türkçe UI'da yalnız fixture albümü seçilip beş sonuç görüldü. Gerçek Android Home→uygulama dönüşü aynı process içinde eski önizlemeyi kaldırdı ve güvenli Home'a döndü. Son değerler: stay_on_while_plugged_in=0, font_scale=1.0, accelerometer_rotation=0, user_rotation=0. Native journal ve kullanıcı limited tercihi korundu. Tablet için gereken bu tur işlemler tamamlandı.

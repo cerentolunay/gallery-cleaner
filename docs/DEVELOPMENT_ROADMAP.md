@@ -319,7 +319,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-10 — Albüm ve tarih filtreleri
 
-**Planlanan gün:** 10 | **Bağımlılık:** ENG-09 | **Branch:** `feature/eng-10` | **Durum:** DONE (kod ve otomatik kabul PASS; fiziksel Android/son UI kabulü UI-04 #50 altında NOT RUN)
+**Planlanan gün:** 10 | **Bağımlılık:** ENG-09 | **Branch:** `feature/eng-10` | **Durum:** DONE (kod ve Android FIL kabulü PASS; tüm ürünün UI-04 #50 kabulü ayrı)
 
 **Amaç:** Büyük galeriyi küçük temizlik oturumlarına ayır.
 
