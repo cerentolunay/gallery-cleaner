@@ -294,3 +294,13 @@ Spec 0.8 / token 0.2; PHO/MSG/BTN ortak bileşenleri. `commonContinue` mevcut FI
 | ARB | TR | EN |
 |---|---|---|
 | sessionPreparationError | Oturum hazırlanamadı. Fotoğrafların değişmedi. Tekrar deneyebilirsin. | The session could not be prepared. Your photos have not changed. Try again. |
+
+## UI-03 Home uygulama metinleri
+
+Spec 0.8 HOM/HOM-RESUME uyarlamaları lib/l10n/app_tr.arb ve app_en.arb içinde
+homeIntro, homeReady, homeLoading, homeLoadError, homeAccessLost,
+homeSessionMissing, homeActive, homePaused, homeReview, homePending,
+homePrevious, homeSelectedAlbum, homePosition, homePositionUnknown,
+homePhotoCount, homeSaved, homeViewSession anahtarlarıyla izlenir.
+Count yalnız gerçek snapshot toplamıdır; position mevcut fotoğraf sırasıdır.
+Kalıcı silme, doğrulanmamış kazanım veya garantili geri yükleme metni eklenmedi.

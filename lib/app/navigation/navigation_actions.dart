@@ -1,4 +1,5 @@
 import 'app_routes.dart';
+import '../../features/cleaning/application/recent_session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/result.dart';
@@ -49,6 +50,7 @@ class NavigationActions extends Notifier<NavigationProblem?> {
     if (!ref.mounted) return true;
     final permission = ref.read(galleryPermissionProvider);
     if (!permission.canRead || permission.revision != revision) return true;
+    if (paused) ref.read(recentSessionProvider.notifier).remember(id);
     state = paused ? null : NavigationProblem.pauseFailed;
     return paused;
   }

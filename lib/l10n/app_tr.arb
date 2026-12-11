@@ -104,5 +104,39 @@
   "galleryPageError": "Diğer fotoğraflar yüklenemedi. Tekrar deneyebilir veya sonuçları yeniden yükleyebilirsin.",
   "galleryReload": "Baştan yükle",
   "galleryWindow": "Fotoğraf {first}–{last} gösteriliyor. Belleği sınırlamak için önceki önizlemeler bırakılır.",
-  "galleryPreviewRetry": "Önizlemeyi yeniden yükle"
+  "galleryPreviewRetry": "Önizlemeyi yeniden yükle",
+  "homeIntro": "Biraz yer, daha düzenli bir galeri.",
+  "homeReady": "Fotoğraflarını incelemek için bir albüm veya tarih aralığı seç.",
+  "homeLoading": "Oturumun yükleniyor…",
+  "homeLoadError": "Kayıtlı oturum yüklenemedi. Yeniden deneyebilirsin.",
+  "homeAccessLost": "Fotoğraflara erişilemiyor. Kayıtlı oturumun korunuyor; devam etmek için erişimi kontrol et.",
+  "homeSessionMissing": "Bu kayıtlı oturuma ulaşılamıyor. Yeni bir oturum başlatabilirsin.",
+  "homeActive": "Devam eden oturum",
+  "homePaused": "Duraklatılmış oturum",
+  "homeReview": "İncelemeye hazır",
+  "homePending": "Bekleyen işlem",
+  "homePrevious": "Önceki oturum",
+  "homeSelectedAlbum": "Seçtiğin albüm",
+  "homePosition": "{total} fotoğraftan {current}. fotoğraf",
+  "homePositionUnknown": "Kaldığın fotoğraf bilgisi kullanılamıyor.",
+  "homePhotoCount": "{count, plural, =0{Bu oturumda fotoğraf yok} =1{Bu oturumda 1 fotoğraf var} other{Bu oturumda {count} fotoğraf var}}",
+  "homeSaved": "Seçimlerin bu cihazda kayıtlı.",
+  "homeViewSession": "Oturumu görüntüle",
+  "@homePosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@homePhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

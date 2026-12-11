@@ -426,7 +426,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-13 — Şema ve migration
 
-**Planlanan gün:** 13 | **Bağımlılık:** ENG-12 | **Branch:** `feature/eng-13` | **Durum:** IN REVIEW — #14 / [PR #61](https://github.com/cerentolunay/gallery-cleaner/pull/61); yedi tablo, v1 export/helper, bağımsız temiz checkout, 285/285 host test ve Android16/API36 ürün DB cihaz kabulü PASS. PR açık, merge ve issue kapanışı inceleme sonrasında.
+**Planlanan gün:** 13 | **Bağımlılık:** ENG-12 | **Branch:** `feature/eng-13` | **Durum:** DONE — #14 / [PR #61](https://github.com/cerentolunay/gallery-cleaner/pull/61); yedi tablo, v1 export/helper, bağımsız temiz checkout, 285/285 host test ve Android16/API36 ürün DB cihaz kabulü PASS. 11 Aralık: PR #64 güncel main entegrasyonu ile merge edildi; #14 kapalı.
 
 **Amaç:** Oturum, karar ve silme geçmişini tutarlı sakla.
 
@@ -462,9 +462,9 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-14 — Temizleme oturumu
 
-**Planlanan gün:** 14 | **Bağımlılık:** ENG-13 | **Branch:** `feature/eng-14` | **Durum:** IN REVIEW
+**Planlanan gün:** 14 | **Bağımlılık:** ENG-13 | **Branch:** `feature/eng-14` | **Durum:** DONE
 
-**Teslim:** [PR #62](https://github.com/cerentolunay/gallery-cleaner/pull/62); ENG-13 PR #61 tabanlı. 370/370 host test ve Android sentetik SQLite kabulü PASS; merge/issue kapanışı bekliyor. [Sözleşme](cleaning-sessions.md).
+**Teslim:** [PR #62](https://github.com/cerentolunay/gallery-cleaner/pull/62); ENG-13 PR #61 tabanlı. 370/370 host test ve Android sentetik SQLite kabulü PASS; 11 Aralık PR #64 ile main entegrasyonu ve #15 kapanışı tamamlandı. [Sözleşme](cleaning-sessions.md).
 
 **Amaç:** Filtrelenmiş fotoğraflar için sabit, tekrar açılabilir çalışma listesi oluştur.
 

@@ -422,6 +422,74 @@
     "sessionPreparationError": {
       "copyKey": null,
       "origin": "ENG-14 FIL/HOM-LOADING storage failure; docs/design/copy.md"
+    },
+    "homeIntro": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homeReady": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homeLoading": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homeLoadError": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homeAccessLost": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homeSessionMissing": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homeActive": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homePaused": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homeReview": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homePending": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homePrevious": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homeSelectedAlbum": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homePosition": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homePositionUnknown": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homePhotoCount": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homeSaved": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
+    },
+    "homeViewSession": {
+      "copyKey": null,
+      "origin": "UI-03 HOM/HOM-RESUME; docs/design/ui-03.md"
     }
   },
   "adaptations": {

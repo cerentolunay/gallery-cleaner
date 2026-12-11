@@ -6,6 +6,7 @@ import '../../gallery/gallery_permission_providers.dart';
 import '../domain/cleaning_session.dart';
 import '../domain/session_repository.dart';
 import '../session_providers.dart';
+import 'recent_session.dart';
 
 enum SessionPreparationStatus { idle, preparing, cancelling, failed, created }
 
@@ -88,6 +89,7 @@ class SessionPreparation extends Notifier<SessionPreparationState> {
     final session = result is Success<CleaningSession> ? result.value : null;
     if (!ref.mounted || !identical(_cancellation, cancellation)) return session;
     if (session != null) {
+      ref.read(recentSessionProvider.notifier).remember(session.id);
       state = SessionPreparationState(
         status: SessionPreparationStatus.created,
         session: session,

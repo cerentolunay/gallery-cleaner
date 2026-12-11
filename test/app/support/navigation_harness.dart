@@ -1,4 +1,6 @@
 import 'dart:collection';
+import 'package:gallery_cleaner/features/home/application/home_overview.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/session_repository.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -153,6 +155,19 @@ class NavigationHarness {
         navigationBlockingSessionProvider.overrideWith(
           (ref) => ref.watch(fakeBlockingProvider),
         ),
+        homeSessionLookupProvider.overrideWithValue((id) async {
+          final value = repository.sessions[id];
+          return Success(
+            value == null
+                ? null
+                : SessionPosition(
+                    session: value,
+                    current: null,
+                    ordinal: null,
+                    total: 3,
+                  ),
+          );
+        }),
         initialAppLocationProvider.overrideWithValue(initial),
       ],
     );

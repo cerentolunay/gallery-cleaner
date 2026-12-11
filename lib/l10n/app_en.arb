@@ -170,5 +170,39 @@
         "type": "int"
       }
     }
+  },
+  "homeIntro": "A little space, a clearer gallery.",
+  "homeReady": "Choose an album or date range to start reviewing your photos.",
+  "homeLoading": "Loading your session…",
+  "homeLoadError": "The saved session could not be loaded. Try again.",
+  "homeAccessLost": "Photo access is unavailable. Your saved session is kept; check access to continue.",
+  "homeSessionMissing": "This saved session is unavailable. You can start a new session.",
+  "homeActive": "Session in progress",
+  "homePaused": "Paused session",
+  "homeReview": "Ready to review",
+  "homePending": "Pending operation",
+  "homePrevious": "Previous session",
+  "homeSelectedAlbum": "Your selected album",
+  "homePosition": "Photo {current} of {total}",
+  "homePositionUnknown": "Current position is unavailable.",
+  "homePhotoCount": "{count, plural, =0{No photos in this session} =1{1 photo in this session} other{{count} photos in this session}}",
+  "homeSaved": "Your choices are saved on this device.",
+  "homeViewSession": "View session",
+  "@homePosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@homePhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

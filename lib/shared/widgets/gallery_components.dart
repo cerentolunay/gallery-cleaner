@@ -1,4 +1,4 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -254,12 +254,14 @@ class GallerySessionCard extends StatelessWidget {
     required this.description,
     required this.actionLabel,
     required this.onPressed,
+    this.busy = false,
     super.key,
   });
   final String title;
   final String description;
   final String actionLabel;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final bool busy;
   @override
   Widget build(BuildContext context) => Card(
     child: Padding(
@@ -274,6 +276,7 @@ class GallerySessionCard extends StatelessWidget {
           GalleryAction(
             label: actionLabel,
             onPressed: onPressed,
+            busy: busy,
             kind: GalleryActionKind.secondary,
           ),
         ],
