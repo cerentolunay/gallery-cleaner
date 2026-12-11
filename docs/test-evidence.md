@@ -650,3 +650,9 @@ adb install -r Success ile geri kuruldu. Türkçe welcome→Home elle doğruland
 Testteki fotoğraf/karar harness'ı normal pakette açılmaz. Kullanıcı limited erişimi
 ve özel DB/journal korunur. Font1.0, user_rotation0, accelerometer_rotation0,
 stay_on_while_plugged_in0 başlangıçla eşit doğrulandı. Native taşıma yapılmadı.
+Son kaynak incelemesinde global Home resume hatasının yeni fotoğraf ekranında
+pause hatası olarak gösterilebildiği görüldü. SWP yalnız kendi pauseFailed
+mesajını gösterir; eski resumeFailed taşınmaz. Bir regresyon widget testi eklendi.
+Önceki438 tam test/3 native sonuçları bu küçük hata sunumu düzeltmesinden önceki
+kaynağa aittir; final temiz checkout sonucu aşağıda ayrıca kaydedilir. Native
+fotoğraf/gesture/DB davranışı ve paket/şema değişmedi.

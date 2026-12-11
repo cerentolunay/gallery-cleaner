@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gallery_cleaner/app/theme.dart';
+import 'package:gallery_cleaner/app/navigation/navigation_actions.dart';
 import 'package:gallery_cleaner/core/result.dart';
 import 'package:gallery_cleaner/features/cleaning/application/swipe_snapshot.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/cleaning_session.dart';
@@ -67,6 +68,11 @@ class Gallery extends ControlledGalleryRepository {
   }
 }
 
+class StaleResumeProblem extends NavigationActions {
+  @override
+  NavigationProblem? build() => NavigationProblem.resumeFailed;
+}
+
 class Harness {
   final gallery = Gallery();
   final permissions = FakeGalleryPermissionGateway()
@@ -78,6 +84,7 @@ class Harness {
   Future<void> open(
     WidgetTester tester, {
     bool production = false,
+    bool staleResumeProblem = false,
     bool settle = true,
     String locale = 'en',
     double scale = 1,
@@ -85,6 +92,8 @@ class Harness {
   }) async {
     container = ProviderContainer(
       overrides: [
+        if (staleResumeProblem)
+          navigationActionsProvider.overrideWith(StaleResumeProblem.new),
         swipePositionLookupProvider.overrideWithValue((id) {
           reads++;
           return lookup(id);
@@ -246,6 +255,15 @@ void main() {
       await h.decode(tester);
       expect(h.gallery.thumbnailCalls, 2);
       expect(find.text('Preview unavailable'), findsNothing);
+    },
+  );
+  testWidgets(
+    'a previous Home resume error is not mislabeled as a new pause failure',
+    (tester) async {
+      await h.open(tester, staleResumeProblem: true);
+      expect(find.byType(Image), findsOneWidget);
+      expect(find.textContaining('could not be paused'), findsNothing);
+      expect(find.textContaining('could not be resumed'), findsNothing);
     },
   );
   testWidgets('missing photo preserves a safe back and explicit retry', (

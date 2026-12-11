@@ -161,7 +161,7 @@ class SwipeScreen extends ConsumerWidget {
         ]);
       }
     }
-    if (problem != null) {
+    if (problem == NavigationProblem.pauseFailed) {
       children.add(
         GalleryNotice(
           message: l10n.navigationPauseFailed,
