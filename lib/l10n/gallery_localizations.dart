@@ -659,6 +659,24 @@ abstract class GalleryLocalizations {
   /// **'Photo review will be available in a later update.'**
   String get filterSessionPending;
 
+  /// No description provided for @sessionPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your library'**
+  String get sessionPreparing;
+
+  /// No description provided for @sessionPreparingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking which photos are available.'**
+  String get sessionPreparingBody;
+
+  /// No description provided for @sessionPreparationError.
+  ///
+  /// In en, this message translates to:
+  /// **'The session could not be prepared. Your photos have not changed. Try again.'**
+  String get sessionPreparationError;
+
   /// No description provided for @filterPreviewLimit.
   ///
   /// In en, this message translates to:

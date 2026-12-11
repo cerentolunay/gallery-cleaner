@@ -285,3 +285,12 @@ Mevcut FIL / PHO / MSG / BTN durumları; Home veya temizlik kararı değil. ARB 
 | galleryPreviewRetry | Önizlemeyi yeniden yükle | Reload preview |
 
 first/last int gösterilen önizleme aralığıdır; tüm galeri sayısı değildir. Başarısız sayfa yüklemesi mevcut önizlemeleri kaldırmaz; izin kaybı kaldırır.
+
+
+## ENG-14 · FIL / HOM-LOADING oturum hazırlığı
+
+Spec 0.8 / token 0.2; PHO/MSG/BTN ortak bileşenleri. `commonContinue` mevcut FIL önizlemesinden snapshot hazırlığını başlatır. `sessionPreparing` ve `sessionPreparingBody`, `hom.loading.title/body` metinlerini kullanır. `commonCancel` ve geri, hazırlığı iptal edip transaction sonucunu bekler; commit kazandıysa oluşan oturuma gider. Hazırlanırken fotoğraf veya aktif oturum sunulmaz. Boş sonuç `galleryEmpty`; hata aşağıdaki ARB anahtarıyla, ham DB/native hata bilgisi olmadan gösterilir. Eşleme `l10n-key-map.json` içindedir.
+
+| ARB | TR | EN |
+|---|---|---|
+| sessionPreparationError | Oturum hazırlanamadı. Fotoğrafların değişmedi. Tekrar deneyebilirsin. | The session could not be prepared. Your photos have not changed. Try again. |

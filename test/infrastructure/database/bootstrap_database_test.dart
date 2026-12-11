@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gallery_cleaner/infrastructure/database/app_database.dart';
+import 'package:gallery_cleaner/infrastructure/database/bootstrap_database.dart';
 
 void main() {
-  group('AppDatabase infrastructure', () {
+  group('ENG-12 BootstrapDatabase infrastructure', () {
     test('a fresh database contains no product tables', () async {
-      final database = AppDatabase(NativeDatabase.memory());
+      final database = BootstrapDatabase(NativeDatabase.memory());
       addTearDown(database.close);
 
       final tables = await database
@@ -24,7 +24,7 @@ void main() {
     test(
       'in-memory fixture insert and read preserve synthetic values',
       () async {
-        final database = AppDatabase(NativeDatabase.memory());
+        final database = BootstrapDatabase(NativeDatabase.memory());
         addTearDown(database.close);
         await _createFixtureTables(database);
 
@@ -52,7 +52,7 @@ void main() {
     );
 
     test('foreign keys are enabled before the first query', () async {
-      final database = AppDatabase(NativeDatabase.memory());
+      final database = BootstrapDatabase(NativeDatabase.memory());
       addTearDown(database.close);
 
       await _expectForeignKeysEnabled(database);
@@ -61,7 +61,7 @@ void main() {
     test(
       'an orphan fixture insert is rejected without leaving a row',
       () async {
-        final database = AppDatabase(NativeDatabase.memory());
+        final database = BootstrapDatabase(NativeDatabase.memory());
         addTearDown(database.close);
         await _createFixtureTables(database);
 
@@ -79,8 +79,8 @@ void main() {
     );
 
     test('each independent connection enforces foreign keys', () async {
-      final first = AppDatabase(NativeDatabase.memory());
-      final second = AppDatabase(NativeDatabase.memory());
+      final first = BootstrapDatabase(NativeDatabase.memory());
+      final second = BootstrapDatabase(NativeDatabase.memory());
       addTearDown(first.close);
       addTearDown(second.close);
 
@@ -102,7 +102,7 @@ void main() {
     });
 
     test('a query cannot reopen a closed connection', () async {
-      final database = AppDatabase(NativeDatabase.memory());
+      final database = BootstrapDatabase(NativeDatabase.memory());
       await database.customSelect('SELECT 1').getSingle();
       await database.close();
 
@@ -121,7 +121,7 @@ void main() {
         final file = File(
           '${directory.path}${Platform.pathSeparator}fixture.sqlite',
         );
-        AppDatabase? openedDatabase;
+        BootstrapDatabase? openedDatabase;
         addTearDown(() async {
           await openedDatabase?.close();
           // Only exact fixture files are removed; unexpected files fail cleanup.
@@ -134,7 +134,7 @@ void main() {
           await directory.delete();
         });
 
-        final first = AppDatabase(NativeDatabase(file));
+        final first = BootstrapDatabase(NativeDatabase(file));
         openedDatabase = first;
         await _createFixtureTables(first, temporary: false);
         await first.customStatement(
@@ -149,7 +149,7 @@ void main() {
         openedDatabase = null;
 
         expect(await file.exists(), isTrue);
-        final reopened = AppDatabase(NativeDatabase(file));
+        final reopened = BootstrapDatabase(NativeDatabase(file));
         openedDatabase = reopened;
         await _expectForeignKeysEnabled(reopened);
 
@@ -181,7 +181,7 @@ void main() {
         final file = File(
           '${directory.path}${Platform.pathSeparator}fixture.sqlite',
         );
-        AppDatabase? openedDatabase;
+        BootstrapDatabase? openedDatabase;
         addTearDown(() async {
           await openedDatabase?.close();
           for (final suffix in ['', '-wal', '-shm', '-journal']) {
@@ -207,7 +207,7 @@ void main() {
         await versionTwo.close();
         openedDatabase = null;
 
-        final incompatible = AppDatabase(NativeDatabase(file));
+        final incompatible = BootstrapDatabase(NativeDatabase(file));
         openedDatabase = incompatible;
         await expectLater(
           incompatible.customSelect('SELECT 1').getSingle(),
@@ -244,7 +244,7 @@ void main() {
   });
 }
 
-class _VersionTwoFixtureDatabase extends AppDatabase {
+class _VersionTwoFixtureDatabase extends BootstrapDatabase {
   _VersionTwoFixtureDatabase(super.executor);
 
   @override
@@ -253,7 +253,7 @@ class _VersionTwoFixtureDatabase extends AppDatabase {
 
 // All schema below is synthetic test data, outside Drift's product schema.
 Future<void> _createFixtureTables(
-  AppDatabase database, {
+  BootstrapDatabase database, {
   bool temporary = true,
 }) async {
   final temporaryKeyword = temporary ? 'TEMP ' : '';
@@ -268,12 +268,12 @@ Future<void> _createFixtureTables(
   );
 }
 
-Future<void> _expectForeignKeysEnabled(AppDatabase database) async {
+Future<void> _expectForeignKeysEnabled(BootstrapDatabase database) async {
   final row = await database.customSelect('PRAGMA foreign_keys').getSingle();
   expect(row.read<int>('foreign_keys'), 1);
 }
 
-Future<void> _expectOrphanRejected(AppDatabase database) => expectLater(
+Future<void> _expectOrphanRejected(BootstrapDatabase database) => expectLater(
   database.customStatement(
     'INSERT INTO eng12_child (id, parent_id) VALUES (?, ?)',
     [1, 99],

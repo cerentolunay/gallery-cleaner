@@ -69,7 +69,7 @@ Gerçek fotoğraf metadata'sını domain portuna bağlayan Android adaptörü ve
 
 ## ENG-10 albüm ve tarih filtresi
 
-Home → Yeni oturum → filtre ekranından erişilebilir albüm, ay/yıl veya tarih aralığı seçilebilir. Fotoğrafları göster, seçime uyan ilk sayfanın salt okunur önizlemesini açar. Oturum başlatma ve devam sayfaları ayrı ENG görevlerindedir. [Sözleşme, testler ve tablet adımları](docs/design/eng-10-filters.md).
+Home → Yeni oturum → filtre ekranından erişilebilir albüm, ay/yıl veya tarih aralığı seçilebilir. Fotoğrafları göster, seçime uyan ilk sayfanın salt okunur önizlemesini açar. Devam aksiyonu ENG-14 oturum hazırlığına bağlanır; swipe ekranı ayrı ENG-15 görevidir. [Filtre sözleşmesi, testler ve tablet adımları](docs/design/eng-10-filters.md).
 
 ## ENG-11 sayfalama ve önizleme belleği
 
@@ -78,3 +78,11 @@ Filtre önizlemesi 50'şer metadata kaydıyla devam eder; son 150 kaydı ve sın
 ## ENG-12 yerel veritabanı altyapısı
 
 Drift bağlantı sahipliği, FK ve özel Android bootstrap dosyası için [sözleşme ve doğrulama](docs/database-bootstrap.md). Ürün tabloları/kalıcı oturum davranışı ENG-13 ve sonraki görevlerde tamamlanır; bu altyapı tek başına oturumların kaydedildiği anlamına gelmez.
+
+## ENG-13 ürün şeması
+
+Yedi tablo, ilişkiler, transaction bütünlüğü ve v1 snapshot doğrulaması için [veritabanı şema sözleşmesi](docs/database-schema.md). Ürün DB'si bootstrap'tan ayrı açılır; oturum/karar use case'leri sonraki görevlerde bağlanır.
+
+## ENG-14 temizlik oturumu
+
+Filtre önizlemesinden Devam, metadata listesini sayfalı hazırlayıp sabit sıra ve cursor ile tek transaction'da kaydeder. Hazırlık iptal edilebilir; yarım ACTIVE oturum bırakılmaz. [Oturum, geçişler ve doğrulama sınırları](docs/cleaning-sessions.md). Home #49, fotoğraf kartı/swipe ENG-15 ve açılışta oturumu otomatik bulma ENG-23 henüz tamamlanmadı; session route'u geliştirme yer tutucusudur.

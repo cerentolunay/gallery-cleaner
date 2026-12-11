@@ -410,6 +410,18 @@
     "galleryPreviewRetry": {
       "copyKey": null,
       "origin": "ENG-11 bounded gallery preview and read-only retry"
+    },
+    "sessionPreparing": {
+      "copyKey": "hom.loading.title",
+      "origin": "copy.md; ENG-14 HOM-LOADING"
+    },
+    "sessionPreparingBody": {
+      "copyKey": "hom.loading.body",
+      "origin": "copy.md; ENG-14 HOM-LOADING"
+    },
+    "sessionPreparationError": {
+      "copyKey": null,
+      "origin": "ENG-14 FIL/HOM-LOADING storage failure; docs/design/copy.md"
     }
   },
   "adaptations": {

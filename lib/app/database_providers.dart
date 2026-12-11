@@ -7,11 +7,11 @@ import '../infrastructure/database/database_connection.dart';
 typedef DatabaseExecutorFactory = QueryExecutor Function();
 
 final databaseExecutorFactoryProvider = Provider<DatabaseExecutorFactory>(
-  (ref) => openBootstrapDatabaseConnection,
+  (ref) => openAppDatabaseConnection,
 );
 
 /// Lazy application-scope ownership. UI never opens a connection itself.
-/// ENG-13 supplies product schema/connection before durable feature integration.
+/// The v1 schema is ready; durable feature integration belongs to later issues.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final database = AppDatabase(ref.watch(databaseExecutorFactoryProvider)());
   ref.onDispose(database.close);

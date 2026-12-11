@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../app/theme.dart';
 import '../../../l10n/gallery_localizations.dart';
 import '../../../shared/widgets/gallery_components.dart';
+import '../../cleaning/application/session_preparation.dart';
+import '../../cleaning/domain/cleaning_session.dart';
 import '../application/gallery_albums_provider.dart';
 import '../application/gallery_read_scope.dart';
 import '../application/gallery_thumbnail_provider.dart';
@@ -21,35 +23,102 @@ enum _DateMode { all, month, range }
 
 typedef _AlbumChoice = ({String? id});
 
-/// FIL: read-only filter preview. Session creation is owned by ENG-14.
-class FilterScreen extends ConsumerWidget {
-  const FilterScreen({required this.onBack, super.key});
+/// FIL preview and atomic snapshot preparation (ENG-14).
+class FilterScreen extends ConsumerStatefulWidget {
+  const FilterScreen({required this.onBack, this.onSessionStarted, super.key});
   final VoidCallback onBack;
+  final ValueChanged<CleaningSession>? onSessionStarted;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FilterScreen> createState() => _FilterScreenState();
+}
+
+class _FilterScreenState extends ConsumerState<FilterScreen> {
+  String? _deliveredSession;
+  bool _leaving = false;
+  SessionPreparation? _preparation;
+
+  @override
+  void dispose() {
+    _preparation?.cancel();
+    super.dispose();
+  }
+
+  void _created(CleaningSession session) {
+    if (!mounted || _deliveredSession == session.id) return;
+    if (!ref.read(galleryPermissionProvider).canRead) return;
+    _deliveredSession = session.id;
+    widget.onSessionStarted?.call(session);
+  }
+
+  Future<void> _start(GalleryFilter filter) async {
+    final preparation = ref.read(sessionPreparationProvider.notifier);
+    _preparation = preparation;
+    final session = await preparation.start(filter);
+    if (session != null) _created(session);
+  }
+
+  Future<void> _back() async {
+    if (_leaving) return;
+    _leaving = true;
+    try {
+      final session = await ref
+          .read(sessionPreparationProvider.notifier)
+          .cancelAndWait();
+      if (!mounted) return;
+      if (session != null) {
+        _created(session);
+      } else {
+        widget.onBack();
+      }
+    } finally {
+      _leaving = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final access = ref.watch(galleryPermissionProvider);
+    final preparation = ref.watch(sessionPreparationProvider);
     final l10n = GalleryLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.filterTitle),
-        leading: BackButton(onPressed: onBack),
-      ),
-      body: SafeArea(
-        child: !access.canRead
-            ? Padding(
-                padding: EdgeInsets.all(GalleryLayout.inset),
-                child: GalleryNotice(message: l10n.permissionRevoked),
-              )
-            : _FilterBody(key: ValueKey(access.revision), onBack: onBack),
+    return PopScope(
+      canPop: !preparation.busy,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && preparation.busy) _back();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.filterTitle),
+          leading: BackButton(onPressed: _back),
+        ),
+        body: SafeArea(
+          child: !access.canRead
+              ? Padding(
+                  padding: EdgeInsets.all(GalleryLayout.inset),
+                  child: GalleryNotice(message: l10n.permissionRevoked),
+                )
+              : _FilterBody(
+                  key: ValueKey(access.revision),
+                  onBack: _back,
+                  onStart: _start,
+                  preparation: preparation,
+                ),
+        ),
       ),
     );
   }
 }
 
 class _FilterBody extends ConsumerStatefulWidget {
-  const _FilterBody({required this.onBack, super.key});
+  const _FilterBody({
+    required this.onBack,
+    required this.onStart,
+    required this.preparation,
+    super.key,
+  });
   final VoidCallback onBack;
+  final ValueChanged<GalleryFilter> onStart;
+  final SessionPreparationState preparation;
   @override
   ConsumerState<_FilterBody> createState() => _FilterBodyState();
 }
@@ -159,6 +228,39 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = GalleryLocalizations.of(context);
+    if (widget.preparation.busy) {
+      return SingleChildScrollView(
+        padding: EdgeInsets.all(GalleryLayout.inset),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: GalleryLoadingIndicator(label: l10n.sessionPreparing),
+            ),
+            SizedBox(height: GalleryLayout.gap),
+            Text(
+              l10n.sessionPreparing,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            SizedBox(height: GalleryLayout.gap),
+            Text(l10n.sessionPreparingBody),
+            SizedBox(height: GalleryLayout.gap),
+            GalleryAction(
+              label: l10n.commonCancel,
+              onPressed:
+                  widget.preparation.status ==
+                      SessionPreparationStatus.cancelling
+                  ? null
+                  : widget.onBack,
+              busy:
+                  widget.preparation.status ==
+                  SessionPreparationStatus.cancelling,
+              kind: GalleryActionKind.secondary,
+            ),
+          ],
+        ),
+      );
+    }
     final options = ref.watch(galleryAlbumsProvider);
     final gap = SizedBox(height: GalleryLayout.gap);
     Widget padded(Widget child) =>
@@ -232,6 +334,16 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
               ),
     };
     final controls = <Widget>[
+      if (widget.preparation.failure != null) ...[
+        GalleryNotice(
+          message: widget.preparation.failure == Failure.emptySelection
+              ? l10n.galleryEmpty
+              : l10n.sessionPreparationError,
+          kind: GalleryNoticeKind.error,
+          announce: true,
+        ),
+        gap,
+      ],
       if (ref.watch(galleryPermissionProvider).permission ==
           PermissionState.limited) ...[
         GalleryNotice(
@@ -398,7 +510,16 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
           if (page.nextCursor != null) Text(l10n.filterPreviewLimit),
           if (page.skipped > 0)
             Text(l10n.galleryWindow(page.skipped + 1, page.loaded)),
-          if (page.items.isNotEmpty) ...[gap, Text(l10n.filterSessionPending)],
+          if (page.items.isNotEmpty) ...[
+            gap,
+            GalleryAction(
+              label: l10n.commonContinue,
+              onPressed:
+                  widget.preparation.status == SessionPreparationStatus.created
+                  ? null
+                  : () => widget.onStart(filter),
+            ),
+          ],
         ],
       ],
     ];

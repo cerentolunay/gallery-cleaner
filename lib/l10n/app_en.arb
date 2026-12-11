@@ -125,6 +125,9 @@
   "filterRangeRequired": "Choose a start and end date to show photos.",
   "filterUnknownDate": "Date unknown",
   "filterSessionPending": "Photo review will be available in a later update.",
+  "sessionPreparing": "Preparing your library",
+  "sessionPreparingBody": "Checking which photos are available.",
+  "sessionPreparationError": "The session could not be prepared. Your photos have not changed. Try again.",
   "filterPreviewLimit": "More matching photos are available.",
   "filterMatchingPhotos": "{count, plural, =0{No matching photos} =1{1 matching photo} other{{count} matching photos}}",
   "@filterMatchingPhotos": {

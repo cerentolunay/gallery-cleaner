@@ -14,4 +14,13 @@ final class Failed<T> extends Result<T> {
   final Failure failure;
 }
 
-enum Failure { galleryUnavailable, invalidCursor }
+enum Failure {
+  galleryUnavailable,
+  invalidCursor,
+  cancelled,
+  busy,
+  emptySelection,
+  storageUnavailable,
+  invalidSessionState,
+  staleRevision,
+}

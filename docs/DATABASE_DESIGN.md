@@ -4,6 +4,10 @@ Aşağıdaki tekil tablo adları kanonik öneridir; eski rapordaki çoğul isiml
 
 ENG-12 bağlantı bootstrap'ı [ayrı sözleşmede](database-bootstrap.md) tanımlıdır. `eng12_bootstrap.sqlite` ürün şeması değildir; ENG-13'ün ilk ürün sürüm1 tabloları farklı sabit ürün DB adıyla oluşturulur. Boş bootstrap dosyasına sürüm değiştirmeden tablo eklenmez ve migration hatası dosya silerek gizlenmez.
 
+ENG-13'ün [uygulanan v1 sözleşmesi](database-schema.md), `gallery_cleaner.sqlite` ürün dosyası, epoch-ms UTC/converter seçimi, NULL karar/volume kuralları, RESTRICT davranışı ve frozen schema doğrulamasını açıklar. Ürün use case'leri bu şema tesliminden ayrı geliştirilir.
+
+ENG-14 [oturum sözleşmesi](cleaning-sessions.md), ayrı özel `session_snapshot_stage.sqlite` hazırlığını ve tek ürün transaction'ında tam snapshot yayınlamayı uygular. Ürün v1/frozen şema değişmez; galeri okumaları bu transaction'ın dışında kalır. Geçici hazırlık tabloları ürün DB'sine eklenmez.
+
 
 ### Veritabanı şeması
 

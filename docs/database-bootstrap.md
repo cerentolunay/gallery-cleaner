@@ -2,6 +2,8 @@
 
 Issue #13 · feature/eng-12 · main tabanı `05c40ad`. ADR-002/003 ve DATABASE_DESIGN esas alınır. Bu teslim bağlantı, kod üretimi, FK ve yaşam döngüsü altyapısıdır; ürünün yedi tablosu, DAO, migration zinciri ve kalıcı cleaning/onboarding davranışı ENG-13/14/23/25 kapsamında kalır.
 
+ENG-13 güncellemesi: aşağıdaki ENG-12 kabul/komut geçmişi korunur; boş şema artık `bootstrap_database.dart` / `BootstrapDatabase` içindedir. `app_database.dart` ürünün yedi v1 tablosunu içerir ve provider farklı ürün dosyasını açar. ENG-12 integration hedefi BootstrapDatabase kullanmaya devam eder. Güncel sınıf/dosya ve migration sözleşmesi [database-schema.md](database-schema.md) içindedir.
+
 ## Dosyalar ve sahiplik
 
 - `lib/infrastructure/database/app_database.dart` ve üretilmiş `app_database.g.dart`: executor enjeksiyonu, boş bootstrap şeması, bağlantı başına FK açma/doğrulama ve desteklenmeyen migration'ı reddetme.
