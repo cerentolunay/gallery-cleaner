@@ -1,3 +1,5 @@
+> Güncel SM-X610 tablet kabulü ve sağlamlaştırma: [ENG-19 Android kabul kaydı](eng-19-android-acceptance.md). Aşağıdaki kayıt önceki snapshot/telefon tarihçesidir.
+
 > Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
 
 # ENG-19 teslimi — Android native köprü

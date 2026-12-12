@@ -39,14 +39,32 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
     }
     init {
         channel.setMethodCallHandler { call, reply ->
-            if (call.method == "recreate") { reply.success(null); activity.recreate() }
+            if (call.method == "recreate") {
+                // Preparing 100 rows can outlive the second busy reply. Recreate
+                // only AFTER the actual launcher ran, never before dispatch.
+                val deadline = android.os.SystemClock.elapsedRealtime() + 15000
+                fun attempt() {
+                    if (closed) return
+                    if (runtime.confirmationOpen) {
+                        reply.success(null)
+                        activity.recreate()
+                    } else if (android.os.SystemClock.elapsedRealtime() >= deadline) {
+                        reply.error("fixtureUnavailable", "No live system confirmation", null)
+                    } else main.postDelayed({ attempt() }, 100)
+                }
+                attempt()
+            }
             else io.execute {
                 try {
                     check(Build.VERSION.SDK_INT >= 30)
                     val value: Any? = when (call.method) {
                         "prepare" -> {
-                            check(!runtime.busy && !runtime.legacyBusy())
-                            if (!file.exists()) create()
+                            // Existing catalog is read-only recovery, including UNKNOWN.
+                            // Only creating new media requires the mutation gate.
+                            if (!file.exists()) {
+                                check(!runtime.busy && !runtime.legacyBusy())
+                                create()
+                            }
                             catalog()
                         }
                         "catalog" -> if (file.exists()) catalog() else null

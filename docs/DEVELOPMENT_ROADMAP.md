@@ -648,13 +648,15 @@ Sayfalı aday listesi, atomik tek/toplu çıkarma, DB özeti, favori/erişim kon
 
 ## ENG-19 — Android native köprü
 
-**Planlanan gün:** 19 | **Bağımlılık:** ENG-18 | **Branch:** `feature/eng-19` | **Durum:** Kod hazır; 100 fixture native cihaz kabulü devam ediyor — #20
+**Planlanan gün:** 19 | **Bağımlılık:** ENG-18 | **Branch:** `feature/eng-19` | **Durum:** Android native köprü ve 100 fixture cihaz kabulü tamamlandı; PR teslimi — #20
 
-12 Aralık 2026: sürümlü kanal, native receipt/IO/lifecycle ve güvenli fixture
-probe hazır. [Sözleşme](android-trash-bridge.md), [teslim ve açık kabul adımları](eng-19-delivery.md).
-ENG-18 yerel kaynaklarına bağımlıdır; ürün sistem aksiyonu ENG-21/22'ye kadar
-kapalıdır. Cihaz doğrulaması bitmeden bu kayıt DONE/issue closed sayılmaz.
-
+12 Aralık 2026: PR #71 güncel main üzerine native callback kalıcılığı, fiziksel
+MediaStore kimliği, son izin/favori kontrolü ve lifecycle test düzeltmeleri eklendi.
+SM-X610 Android16/API36: 100 fixture iptal, busy, Activity recreation iptali,
+100 başarı ve process yeniden açılışında read-only makbuz doğrulandı.
+794 host / 35 Kotlin testi PASS. [Köprü kabulü](eng-19-android-acceptance.md),
+[sözleşme](android-trash-bridge.md). Ürün yürütme kapısı kapalı kalır;
+ENG-21/22 ürün orkestrasyonu ve iOS kabulü bu görevle kapanmaz.
 **Amaç:** Prototipi üretim sözleşmesine dönüştür.
 
 **Teknik bağlam:** MethodChannel, Activity lifecycle, typed result.
@@ -697,7 +699,7 @@ kapalıdır. Cihaz doğrulaması bitmeden bu kayıt DONE/issue closed sayılmaz.
 Dart unsupported adaptör, Android'i koruyan platform seçimi ve test planı
 hazırlandı. [Teslim](eng-20-delivery.md), [native kabul planı](ios-trash-validation.md).
 Bu kapsam PhotoKit implementasyonu veya iOS tamamlandı anlamına gelmez.
-ENG-19'un açık Android cihaz kabulü de kapanmış sayılmaz.
+ENG-19 Android köprü kabulü tamamlandı; iOS/PhotoKit kabulünün yerine geçmez.
 
 **Amaç:** PhotoKit için aynı domain portunun platforma uygun karşılığını oluştur.
 

@@ -64,6 +64,36 @@ ve ürün DB ile recovery politikası sonraki orkestrasyon/recovery işlerinde
 değerlendirilmelidir. Kurulum kaldırılır/veri temizlenirse native kayıt da
 kaybolur; bu işlemler testin parçası veya recovery çözümü değildir.
 
+## 12 Aralık 2026 Android kabulü için sağlamlaştırma
+
+Güncel taban PR #71 / `2466af8` esas alındı. Sistem callback'indeki onay/iptal,
+MediaStore sorgusundan **önce** aynı AtomicFile makbuzuna yazılır. İptal anında
+izin veya görünürlük kaybolursa sonuç UNKNOWN kalır; yeniden erişim verildiğinde
+salt okunur reconcile, kalıcı iptal + IS_TRASHED=0 ile CANCELLED doğrulayabilir.
+Çelişen geç callback önceki kararı değiştiremez. Canlı sistem penceresi varken
+reconcile durumu sonuçlandırmaz; UNKNOWN/busy döner.
+
+Yeni işlemlerde her öğenin fiziksel volume'u, `MediaStore.getVersion` değeri ve
+`GENERATION_ADDED` bilgisi sabitlenir. Aggregate `external` yalnız ilk referanstır;
+gerçek sistem isteği fiziksel Images URI'leriyle oluşturulur. Version sorgudan
+önce/sonra aynı olmalı; yeniden oluşturulan medya veritabanı veya yeniden
+kullanılan sayısal ID, eski fotoğrafın başarısı gibi yorumlanmaz. Sistem isteği
+oluşturulmadan hemen önce bütün öğelerde kimlik/izin/favori kontrolü tekrarlanır.
+Bu kontrolden geçmeyen istek hiç başlatılmadığı kesin olduğunda FAILED olur.
+Launcher çağrısı başladıktan sonraki belirsizlik UNKNOWN olarak korunur.
+
+Native v1 makbuzuna opsiyonel `approval` ve `identities` alanları eklendi.
+Eski terminal makbuzları değişmeden okunur ve yeniden taşıma başlatmadan döner.
+Kimlik kanıtı olmayan eski UNKNOWN makbuzları otomatik başarıya çevrilmez;
+veri/journal silme veya tekrar gönderme ile çözülmez. Ürün Drift şeması değişmedi.
+
+Testte Activity recreation, 100 öğenin hazırlanması sürerken başlatılmaz.
+Operation sahibiyle eşleşen launcher çalıştıktan sonra test Activity'si yeniden
+oluşturulur. Başlangıç ve son dispatch anında Activity görünür/RESUMED olmalı;
+kapanmış Activity için henüz çağrılmayan launcher, bilinen FAILED/busy makbuzu verir.
+
+Gerçek sonuçlar [Android kabul kaydında](eng-19-android-acceptance.md) tutulur.
+
 ## Fixture doğrulaması
 
 `flutter run --debug --target lib/main_android_trash_bridge_probe.dart -d DEVICE_ID`
@@ -93,6 +123,8 @@ diğer üretici, limited/revoked, gerçek process-death-during-prompt ve iOS ayr
 kabul kapsamlarıdır; fake test bunların gerçek cihaz karşılığı değildir.
 
 ## Kaynaklar
+
+- [MediaColumns generation ve MediaStore version ilişkisi](https://developer.android.com/reference/android/provider/MediaStore.MediaColumns#GENERATION_ADDED)
 
 - [MediaStore.createTrashRequest / SDK ve URI sınırları](https://developer.android.com/reference/android/provider/MediaStore#createTrashRequest(android.content.ContentResolver,%20java.util.Collection%3Candroid.net.Uri%3E,%20boolean))
 - [Activity Result: yeniden yaratılmada kayıt ve callback](https://developer.android.com/training/basics/intents/result)
