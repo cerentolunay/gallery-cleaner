@@ -25,8 +25,6 @@ class AndroidTrashRuntime private constructor(private val context: Context) {
     private val lease = TrashRequestLease()
     @Volatile private var blocked = true
     val busy get() = blocked || lease.held
-    val confirmationOpen get() = lease.launched
-    fun launched(id: String) = lease.markLaunched(id)
     init {
         io.execute {
             core = TrashCore(AndroidTrashJournal(File(context.noBackupFilesDir, "trash-v1")))

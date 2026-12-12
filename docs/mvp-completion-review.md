@@ -84,6 +84,11 @@ Normal uygulama cihaz testleri tamamlandıktan sonra yeniden kurulmalıdır.
 
 ## Issue değerlendirmesi
 
+ENG-19 için sonraki lifecycle/katalog düzeltmesi ve ayrı test UID'sindeki
+güncel fiziksel kabul kanıtları [ayrı kayıttadır](eng19-lifecycle-recovery.md).
+Aşağıdaki tablo ilk MVP tesliminin değerlendirmesidir; eski UNKNOWN receipt'ler
+ve ürün native kapısı bu follow-up ile silinmez veya açılmaz.
+
 | Görev | Kapanış değerlendirmesi |
 |---|---|
 | ENG-16–18 / #17–#19 | PR #70 ile zaten main'de ve CLOSED; kabul kanıtları korundu. |

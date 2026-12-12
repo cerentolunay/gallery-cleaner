@@ -19,6 +19,7 @@ final class AndroidTrashBridgeProbe {
   String? _operation;
   bool unresolved = false;
   bool completed = false;
+  bool _requestInFlight = false;
   int get count => _ids.length;
 
   Future<String> permission() async {
@@ -27,10 +28,14 @@ final class AndroidTrashBridgeProbe {
   }
 
   Future<void> load({bool prepare = false}) async {
+    if (_requestInFlight) throw StateError('Fixture request in progress');
+    // A failed catalog read must never leave a stale submission enabled.
+    _ids = const [];
     final catalog = await fixtures.load(prepare: prepare);
     if (catalog == null) return;
     _ids = catalog.ids;
     _operation = catalog.operationId;
+    completed = false;
     unresolved = _operation != null;
   }
 
@@ -48,32 +53,47 @@ final class AndroidTrashBridgeProbe {
   }
 
   Future<String> request({bool recreate = false}) async {
-    if (_ids.length != 100 || unresolved || completed) {
+    if (_ids.length != 100 || unresolved || completed || _requestInFlight) {
       return 'Request blocked.';
     }
-    final op = 'eng19-${DateTime.now().microsecondsSinceEpoch}';
-    _operation = op;
-    await fixtures.saveOperation(op);
+    _requestInFlight = true;
+    // Close the gate before the first await, including fixture validation.
     unresolved = true;
-    final first = gateway.requestTrash(operationId: op, assetIds: _ids);
-    // Intentional second request tests the native busy gate; it must not launch.
-    final second = gateway.requestTrash(
-      operationId: '$op-busy',
-      assetIds: _ids,
-    );
-    final busy = await second;
-    if (recreate) {
-      // Explicit test mode: destroy/recreate the hosting Activity during the prompt.
-      await fixtures.recreate();
+    try {
+      final checked = await fixtures.validate();
+      if (checked.ids.length != _ids.length ||
+          checked.operationId != _operation ||
+          List.generate(
+            _ids.length,
+            (i) => checked.ids[i] != _ids[i],
+          ).any((changed) => changed)) {
+        throw StateError('Fixture catalog changed');
+      }
+      final op = 'eng19-${DateTime.now().microsecondsSinceEpoch}';
+      _operation = op;
+      await fixtures.saveOperation(op);
+      if (recreate) await fixtures.armRecreation(op);
+      final first = gateway.requestTrash(operationId: op, assetIds: _ids);
+      // Intentional second request tests the native busy gate; it must not launch.
+      final second = gateway.requestTrash(
+        operationId: '$op-busy',
+        assetIds: _ids,
+      );
+      final busy = await second;
+      final value = await first;
+      final busyOk = busy.items.values.every(
+        (item) => item.errorCode == TrashErrorCode.busy,
+      );
+      return '${summary(value)}\nConcurrent request: ${busyOk ? 'busy' : 'unexpected result'}';
+    } finally {
+      _requestInFlight = false;
     }
-    final value = await first;
-    final busyOk = busy.items.values.every(
-      (item) => item.errorCode == TrashErrorCode.busy,
-    );
-    return '${summary(value)}\nConcurrent request: ${busyOk ? 'busy' : 'unexpected result'}';
   }
 
   Future<String> reconcile() async {
+    if (_requestInFlight || _ids.length != 100) {
+      return 'Load the existing catalog before reconciliation.';
+    }
     if (_operation == null) {
       return 'No operation submitted.';
     }

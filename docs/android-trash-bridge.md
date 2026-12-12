@@ -96,6 +96,11 @@ Gerçek sonuçlar [Android kabul kaydında](eng-19-android-acceptance.md) tutulu
 
 ## Fixture doğrulaması
 
+Güncel lifecycle düzeltmesi, salt okunur yeniden yükleme ve eski APK'ya
+dokunmadan kullanılan debug sandbox için [12 Aralık cihaz kaydı](eng19-lifecycle-recovery.md).
+Mevcut private katalog artık canlı medyaya bağlı olmadan okunabilir; yeni
+request öncesi orijinal-byte hash ve aynı snapshot kontrolü ayrıca zorunludur.
+
 `flutter run --debug --target lib/main_android_trash_bridge_probe.dart -d DEVICE_ID`
 
 Teknik ekran ürün UI'sinden ayrıdır. Debug-only yardımcı 100 adet 64×64 cyan/
@@ -109,7 +114,7 @@ hatasında otomatik medya temizliği veya kalıcı silme yoktur.
 3. Uygulama içi `Keep fixtures` sistem isteği başlatmamalı.
 4. Uygulama onayı sonrası Android'de önce İptal seç. 100 CANCELLED ve ikinci
    eşzamanlı çağrı için busy beklenir.
-5. Ayrı denemede Activity recreation seçeneğiyle yine iptal et; geri açılınca
+5. Ayrı denemede `Recreate Activity after native launch and pause` seçeneğiyle yine iptal et; geri açılınca
    katalog ve read-only reconcile kullan. Otomatik yeniden istek olmamalı.
 6. Ancak kullanıcının ayrıca verdiği fixture taşıma onayıyla yeni denemede
    Android sistem onayını ver. 100 SUCCESS, 0 UNKNOWN beklenir.

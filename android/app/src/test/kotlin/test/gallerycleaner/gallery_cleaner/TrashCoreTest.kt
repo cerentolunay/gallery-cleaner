@@ -188,20 +188,6 @@ class TrashCoreTest {
         assertFalse(core.healthy)
         assertNull(store.records["op-1"]!!.approval)
     }
-    @Test fun livePromptStartsOnlyAfterMatchingLaunch() {
-        val lease = TrashRequestLease(); lease.claim("a")
-        assertFalse(lease.launched)
-        lease.markLaunched("wrong"); assertFalse(lease.launched)
-        lease.markLaunched("a"); assertTrue(lease.launched)
-        lease.release("a"); assertFalse(lease.launched)
-    }
-    @Test fun staleLaunchAndReleaseCannotAffectNewOwner() {
-        val lease = TrashRequestLease(); lease.claim("a"); lease.markLaunched("a"); lease.release("a")
-        assertTrue(lease.claim("b"))
-        lease.markLaunched("a"); lease.release("a")
-        assertTrue(lease.held); assertFalse(lease.launched)
-        lease.markLaunched("b"); assertTrue(lease.launched)
-    }
     private val identity = TrashIdentity("external_primary", "store-version-a", 7)
     @Test fun physicalIdentityIsPinnedBeforeDispatchAndRetainedAfterRestart() {
         val store = MemoryJournal(); val core = TrashCore(store)
@@ -238,5 +224,18 @@ class TrashCoreTest {
         val replay = TrashCore(store).begin(request(), true) { error("must not query") } as TrashStart.Done
         assertEquals("failed", replay.record.outcomes.single().status)
         assertEquals(identity, replay.record.identities.single())
+    }
+    @Test fun missingHundredRowsAfterExternalGalleryActionRemainUnknownAcrossRestart() {
+        val store = MemoryJournal()
+        val req = request(refs = (1..100).map { TrashRef(it.toString(), "external_primary") })
+        TrashCore(store).begin(req, true) { null }
+        val restarted = TrashCore(store)
+        val result = restarted.reconcile(req) { null }
+        assertEquals(100, result.outcomes.count { it.status == "unknown" })
+        assertEquals(1, store.records.size)
+        assertTrue(TrashCore(store).busy)
+        val blocked = restarted.begin(request("new-request"), true) { error("must not query") } as TrashStart.Done
+        assertEquals("busy", blocked.record.outcomes.single().error)
+        assertEquals(result, store.records[req.operationId])
     }
 }

@@ -1108,3 +1108,47 @@ Güncel main a52f58e ve yerel dc11515 birleştirilirken mevcut ENG-18 API/cihaz 
   Gerçek prompt sırasında OS process kill, API<30 fiziksel cihaz, diğer üretici,
   iOS ve ürün DB/native orkestrasyonu bu kabulün yerine konulmadı.
 - Bağımsız temiz commit checkout ve GitHub CI teslim sonucu ayrıca eklenecek.
+
+## ENG-19 lifecycle / fixture kurtarma — 12 Aralık 2026
+
+`fix/eng19-lifecycle-recovery`, taban 2466af8. Katalog kurtarma canlı medyadan
+ayrıldı; her yeni istek tekrar hash ve sabit snapshot doğrular. Yenileme artık
+native launch + host pause sonrasında tek kullanımlık hook ile yapılır.
+Üç hedefli dosyada 16/16 PASS; tam `flutter test --no-pub --reporter expanded`
+802/802 PASS / 56 s; final analyze temiz / 7,8 s; format 250 dosya / 0 değişiklik.
+Normal/probe/sandbox debug APK'ları PASS; Kotlin 32/32 PASS / 50 s, sıfır failure,
+error ve skip. Sandbox yanlış hedefi reddetti, debug görevleri var ve release
+görevleri yok; normal applicationId/etiket korunur. Signing/release çalıştırılmadı.
+
+SM-A336E / Android 16 API 36: ayrı debug UID'de yalnız yeni 100 fixture kullanıldı;
+eski APK/journal kurulum öncesi/sonrası aynı. App Keep fixtures: 0 native kayıt;
+Android Reddet: 100 CANCELLED / 0 UNKNOWN, ikinci eşzamanlı istek busy. 60 s Dart
+timeout sonrasında geç Android iptali read-only reconcile ile 100 CANCELLED oldu.
+Sistem penceresi açık/100 pending iken Android Activity instance değişimi
+bellekte doğrulandı; süreç aynı kaldı. Yeni ekran sabit 100 referansı otomatik
+yükledi, switch sıfırlandı; son reconcile 100 CANCELLED / 0 UNKNOWN.
+
+İlk lifecycle log etiketi gözlemi FAIL (cihazda event log boş); sonraki yerel
+yardımcı stdout kodlaması hatası düzeltildi, açık istek Reddet ile sonuçlandı.
+Nihai doğrudan native instance kanıtı PASS. İlk braces lint'i ve ilk sandbox
+komutundaki PowerShell hedef tırnaklaması düzeltildi; ilk hatalar PASS sayılmadı.
+Eski 100 kimlik MATCH_INCLUDE ile de Images/Files'ta 0 satır; native sonuç UNKNOWN
+korunuyor, bu yokluk başarı/iptal kanıtı değildir. Mevcut eski APK değiştirilmedi.
+Kullanıcı yeni 100 fixture için iki onayı verdi: gerçek native kayıt ve UI
+100 SUCCESS / 0 UNKNOWN, eşzamanlı ikinci istek busy. Bütün sandbox kayıtları
+terminal olduktan sonra yalnız sandbox OS force-stop ile yeniden açıldı. Yeni
+süreç kataloğu otomatik yükledi; açık reconcile aynı 100 SUCCESS sonucunu verdi.
+Native kayıt sayısı 5 → 5, journal/katalog byte özeti ve eski uygulamanın journal'ı
+aynı; yeni sistem penceresi yok. İlk iki yerel yeniden açılış yardımcısı asenkron
+hazırlık assertion'ında durdu; bekleme düzeltilince bütün kontroller PASS oldu.
+Geçici stay-awake 0'a geri alınıp doğrulandı. Normal APK eski paket üzerine
+kurulmadı. Sistem penceresi sırasında process death, ürün DB/oturum kurtarma,
+iOS ve yayın kabulü bu sonuçtan çıkarılamaz. [Komutlar, sınırlar, risk ve sonuç](eng19-lifecycle-recovery.md).
+
+ENG-19 kaynak commit'i `5e0bb810d2d47e4602b7b9e867d6dea84fbb58aa` ayrı temiz
+checkout'ta da doğrulandı: kilitli offline pub get PASS; build_runner PASS / 66,2 s;
+gen-l10n PASS; format 250 dosya / 0 değişiklik; analyze No issues found / 17,2 s;
+tam host 802/802 PASS / 73 s (komut toplamı 92,2 s); token check exit 0.
+Generated/lockfile içerik farkı yok; eşit üç generated dosyanın LF/CRLF stat bilgisi
+yenilenip cached/uncached diff ve status boşluğu doğrulandı. Sonraki commit yalnız
+bu kanıtı kaydeder; CI sonucu GitHub'dan ayrıca okunur.

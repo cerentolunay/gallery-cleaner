@@ -4,25 +4,14 @@ import java.util.concurrent.atomic.AtomicReference
 
 /** A stale/null Activity callback cannot release another request's live lease. */
 class TrashRequestLease {
-    private data class Owner(val id: String, val launched: Boolean = false)
-    private val owner = AtomicReference<Owner?>(null)
+    private val owner = AtomicReference<String?>(null)
     val held get() = owner.get() != null
-    val launched get() = owner.get()?.launched == true
-    fun claim(operationId: String) = owner.compareAndSet(null, Owner(operationId))
+    fun claim(operationId: String) = owner.compareAndSet(null, operationId)
     fun release(operationId: String?) {
-        if (operationId == null) return
-        while (true) {
-            val old = owner.get() ?: return
-            if (old.id != operationId || owner.compareAndSet(old, null)) return
-        }
-    }
-    fun markLaunched(operationId: String) {
-        while (true) {
-            val old = owner.get() ?: return
-            if (old.id != operationId || old.launched || owner.compareAndSet(old, old.copy(launched = true))) return
-        }
+        if (operationId != null) owner.compareAndSet(operationId, null)
     }
 }
+
 /** Pure Kotlin protocol/state machine; accessed only on the serial IO executor. */
 data class TrashRef(val nativeId: String, val volume: String) {
     fun wire(): Map<String, String> = mapOf("platform" to "android", "nativeId" to nativeId, "volume" to volume)

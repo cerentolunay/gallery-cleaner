@@ -62,6 +62,8 @@ ve Activity Result lifecycle uygulanır. Ayrı teknik hedef:
 `flutter run --debug --target lib/main_android_trash_bridge_probe.dart -d DEVICE_ID`.
 Yalnız üretilmiş, içerik hash'i doğrulanan 100 test PNG'si kullanılır; sistem
 onayını kullanıcı verir. [Sözleşme ve cihaz adımları](docs/android-trash-bridge.md).
+Mevcut UNKNOWN kaydı varken APK değiştirilmez. Salt okunur katalog kurtarma ve
+ayrı debug test paketi [ENG-19 lifecycle doğrulamasında](docs/eng19-lifecycle-recovery.md) açıklanır.
 Ürün Review ekranındaki sistem aksiyonu kapalıdır; DB/native orkestrasyonu
 ENG-21/22 kapsamındadır. iOS native köprü bu görevde uygulanmaz.
 
