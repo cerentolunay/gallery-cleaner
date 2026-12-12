@@ -1,148 +1,109 @@
-import '../../../core/result.dart';
-import '../../gallery/domain/gallery_repository.dart';
-import '../../gallery/domain/media_id.dart';
 import '../../gallery/domain/media_ref.dart';
-import '../domain/decision_repository.dart';
+import '../../gallery/domain/media_id.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/database_providers.dart';
+import '../../../core/clock.dart';
+import '../../../core/result.dart';
+import '../../gallery/application/gallery_read_scope.dart';
+import '../../gallery/gallery_permission_providers.dart';
+import '../../gallery/gallery_repository_providers.dart';
+import '../data/drift_review_repository.dart';
 import '../domain/review_repository.dart';
 
-final class ReviewController {
-  const ReviewController({
-    required this.repository,
-    required this.gallery,
-    required this.gateway,
-    required this.newNonce,
-  });
-  final ReviewRepository repository;
-  final GalleryRepository gallery;
-  final ReviewGateway gateway;
-  final String Function() newNonce;
+final reviewRepositoryProvider = Provider<ReviewRepository>(
+  (ref) => DriftReviewRepository(
+    database: ref.watch(appDatabaseProvider),
+    gallery: ref.watch(galleryRepositoryProvider),
+    clock: const _Clock(),
+  ),
+);
 
-  ReviewCommand command(ReviewSummary summary, {MediaId? mediaId}) =>
-      ReviewCommand(
-        sessionId: summary.sessionId,
-        revision: summary.revision,
-        eventId: 'r1:${summary.revision}:${newNonce()}',
-        mediaId: mediaId,
-      );
-
-  Future<Result<ReviewPage>> load(
-    ReviewRequest request, {
-    DecisionGuard? isCurrent,
-  }) async {
-    try {
-      if (isCurrent != null && !isCurrent()) {
-        return const Failed(Failure.galleryUnavailable);
-      }
-      final result = await repository.page(request);
-      if (result is! Success<ReviewPage>) return result;
-      final page = result.value;
-      final items = <ReviewItem>[];
-      for (final item in page.items) {
-        if (isCurrent != null && !isCurrent()) {
-          return const Failed(Failure.galleryUnavailable);
-        }
-        final resolved = await gallery.resolve(item.stored.id);
-        if (isCurrent != null && !isCurrent()) {
-          return const Failed(Failure.galleryUnavailable);
-        }
-        final media = resolved is Success<MediaRef?> ? resolved.value : null;
-        items.add(
-          ReviewItem(
-            ordinal: item.ordinal,
-            stored: item.stored,
-            current: media?.id == item.stored.id ? media : null,
-          ),
-        );
-      }
-      return Success(
-        ReviewPage(summary: page.summary, items: items, hasMore: page.hasMore),
-      );
-    } catch (_) {
-      return const Failed(Failure.galleryUnavailable);
-    }
-  }
-
-  Future<Result<ReviewReceipt>> edit(
-    ReviewCommand command, {
-    required DecisionGuard isCurrent,
-  }) => repository.edit(command, isCurrent: isCurrent);
-
-  Future<Result<ReviewSnapshot>> prepare(
-    ReviewSummary summary, {
-    required DecisionGuard isCurrent,
-  }) async {
-    if (summary.count == 0) return const Failed(Failure.emptySelection);
-    try {
-      final media = <MediaId>[];
-      var after = -1, bytes = 0, unknown = 0;
-      while (true) {
-        if (!isCurrent()) return const Failed(Failure.galleryUnavailable);
-        final result = await repository.page((
-          sessionId: summary.sessionId,
-          after: after,
-          revision: summary.revision,
-        ));
-        if (result is Failed<ReviewPage>) return Failed(result.failure);
-        final page = (result as Success<ReviewPage>).value;
-        if (!page.summary.editable) return const Failed(Failure.busy);
-        for (final item in page.items) {
-          final resolved = await gallery.resolve(item.stored.id);
-          if (!isCurrent()) return const Failed(Failure.galleryUnavailable);
-          if (resolved is! Success<MediaRef?> ||
-              resolved.value == null ||
-              resolved.value!.id != item.stored.id) {
-            return const Failed(Failure.galleryUnavailable);
-          }
-          final value = resolved.value!;
-          if (value.isFavorite != false) {
-            return const Failed(Failure.favoriteProtected);
-          }
-          media.add(value.id);
-          if (value.bytes == null || value.bytes! < 0) {
-            unknown++;
-          } else {
-            bytes += value.bytes!;
-          }
-          after = item.ordinal;
-        }
-        if (!page.hasMore) break;
-        if (page.items.isEmpty) return const Failed(Failure.invalidCursor);
-      }
-      if (media.length != summary.count) {
-        return const Failed(Failure.staleRevision);
-      }
-      final checked = await repository.page((
-        sessionId: summary.sessionId,
-        after: -1,
-        revision: summary.revision,
-      ), limit: 1);
-      if (checked is Failed<ReviewPage>) return Failed(checked.failure);
-      if (!(checked as Success<ReviewPage>).value.summary.editable) {
-        return const Failed(Failure.busy);
-      }
-      if (!isCurrent()) return const Failed(Failure.galleryUnavailable);
-      final snapshot = ReviewSnapshot(
-        sessionId: summary.sessionId,
-        revision: summary.revision,
-        media: media,
-        knownBytes: bytes,
-        unknownSizes: unknown,
-      );
-      final result = await gateway.preview(snapshot);
-      if (!isCurrent()) return const Failed(Failure.galleryUnavailable);
-      return result is Success<void>
-          ? Success(snapshot)
-          : Failed((result as Failed<void>).failure);
-    } catch (_) {
-      return const Failed(Failure.galleryUnavailable);
-    }
-  }
+class ReviewEpoch extends Notifier<int> {
+  @override
+  int build() => 0;
+  void changed() => state++;
 }
 
-/// ENG-18 only prepares a read-only preview. No native execution capability.
-final class PreviewOnlyReviewGateway implements ReviewGateway {
+final reviewEpochProvider = NotifierProvider<ReviewEpoch, int>(ReviewEpoch.new);
+
+final reviewPageProvider = FutureProvider.autoDispose
+    .family<ReviewPage?, ReviewPageKey>((ref, key) async {
+      if (!ref.watch(galleryPermissionProvider).canRead) return null;
+      ref.watch(galleryReadScopeProvider);
+      ref.watch(reviewEpochProvider);
+      final result = await ref.watch(reviewRepositoryProvider).page(key);
+      if (result is Success<ReviewPage>) return result.value;
+      throw StateError('Review unavailable');
+    }, retry: (_, _) => null);
+
+/// Only metadata is frozen here; ENG-21 must revalidate before native dispatch.
+final reviewGatewayProvider = Provider<ReviewGateway>(
+  (ref) => const PreviewOnlyReviewGateway(),
+);
+
+class PreviewOnlyReviewGateway implements ReviewGateway {
   const PreviewOnlyReviewGateway();
   @override
   Future<Result<void>> preview(ReviewSnapshot snapshot) async =>
       const Success(null);
 }
+
+ReviewSnapshot executionSnapshot(ReviewSelection selection) => ReviewSnapshot(
+  sessionId: selection.sessionId,
+  revision: selection.revision,
+  media: selection.items.map((item) => item.id).toList(),
+  knownBytes: selection.items.fold(0, (sum, item) => sum + (item.bytes ?? 0)),
+  unknownSizes: selection.items.where((item) => item.bytes == null).length,
+);
+
+final reviewControllerProvider = Provider<ReviewController>(
+  (ref) => ReviewController(ref),
+);
+
+class ReviewController {
+  const ReviewController(this.ref);
+  final Ref ref;
+  Future<Result<ReviewSelection>> prepare(String id, int revision) async {
+    final access = ref.read(galleryPermissionProvider);
+    final scope = ref.read(galleryReadScopeProvider);
+    final epoch = ref.read(reviewEpochProvider);
+    bool current() =>
+        ref.mounted &&
+        access.canRead &&
+        ref.read(galleryPermissionProvider).canRead &&
+        ref.read(galleryPermissionProvider).revision == access.revision &&
+        identical(scope, ref.read(galleryReadScopeProvider)) &&
+        epoch == ref.read(reviewEpochProvider);
+    if (!current()) return const Failed(Failure.galleryUnavailable);
+    final result = await ref
+        .read(reviewRepositoryProvider)
+        .prepare(id, revision, isCurrent: current);
+    if (result is! Success<ReviewSelection>) return result;
+    final preview = await ref
+        .read(reviewGatewayProvider)
+        .preview(executionSnapshot(result.value));
+    if (!current()) return const Failed(Failure.galleryUnavailable);
+    return preview is Success<void>
+        ? result
+        : Failed((preview as Failed<void>).failure);
+  }
+}
+
+class _Clock implements Clock {
+  const _Clock();
+  @override
+  DateTime now() => DateTime.now().toUtc();
+}
+
+final reviewMediaProvider = FutureProvider.autoDispose
+    .family<MediaRef?, MediaId>((ref, id) async {
+      if (!ref.watch(galleryPermissionProvider).canRead) return null;
+      ref.watch(galleryReadScopeProvider);
+      final result = await ref.watch(galleryRepositoryProvider).resolve(id);
+      if (result is Success<MediaRef?> &&
+          (result.value == null || result.value!.id == id)) {
+        return result.value;
+      }
+      throw StateError('Photo unavailable');
+    }, retry: (_, _) => null);

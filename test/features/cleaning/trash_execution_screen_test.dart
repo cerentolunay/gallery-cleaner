@@ -8,8 +8,9 @@ import 'package:gallery_cleaner/features/cleaning/domain/trash_result.dart';
 import 'package:gallery_cleaner/features/cleaning/presentation/swipe_screen.dart';
 import 'package:gallery_cleaner/features/cleaning/presentation/widgets/photo_card.dart';
 import 'package:gallery_cleaner/l10n/gallery_localizations.dart';
-import 'package:gallery_cleaner/features/cleaning/review_providers.dart';
 import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
+import 'package:gallery_cleaner/features/gallery/domain/media_ref.dart';
+import 'package:gallery_cleaner/core/result.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
 import '../gallery/support/fake_gallery_permission_gateway.dart';
 import 'review_screen_integration_test.dart' show ReviewHarness;
@@ -18,6 +19,34 @@ import 'trash_execution_test.dart' show LostBeginAcknowledgement;
 import 'swipe_screen_test.dart' show Harness;
 
 void main() {
+  testWidgets(
+    'a preview with an excluded favorite cannot submit a partial candidate set',
+    (tester) async {
+      final h = ReviewHarness(), trash = RecordingTrashGateway();
+      await h.open(tester, trashEnabled: true, trash: trash);
+      final page = (await tester.runAsync(() => h.f.page()))!;
+      final protectedId = page.items.first.media.id;
+      h.f.gallery.onResolve = (id) async =>
+          Success(MediaRef(id: id, isFavorite: id == protectedId));
+      await h.tap(tester, h.l10n.reviewPrepare);
+      expect(
+        find.textContaining(h.l10n.reviewSelection(2, 1, 0)),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, h.l10n.reviewSystemAction),
+            )
+            .onPressed,
+        isNull,
+      );
+      await h.tap(tester, h.l10n.commonCancel);
+      expect(trash.requests, isEmpty);
+      expect(trash.checks, 0);
+      expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
+    },
+  );
   testWidgets('uncertainty disables swipe decisions while allowing exit', (
     tester,
   ) async {
@@ -44,7 +73,7 @@ void main() {
         trash: trash,
         operations: operations,
       );
-      await h.tap(tester, h.l10n.reviewContinueConfirmation);
+      await h.tap(tester, h.l10n.reviewPrepare);
       final snapshot = h.f.gateway.snapshots.single;
       await h.tap(tester, h.l10n.reviewSystemAction);
       expect(find.text(h.l10n.trashUncertain), findsOneWidget);
@@ -63,7 +92,7 @@ void main() {
   ) async {
     final h = ReviewHarness(), trash = RecordingTrashGateway();
     await h.open(tester, trashEnabled: true, trash: trash);
-    await h.tap(tester, h.l10n.reviewContinueConfirmation);
+    await h.tap(tester, h.l10n.reviewPrepare);
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(trash.requests, isEmpty);
     await h.tap(tester, h.l10n.commonCancel);
@@ -75,7 +104,7 @@ void main() {
     (tester) async {
       final h = ReviewHarness(), trash = RecordingTrashGateway();
       await h.open(tester, trashEnabled: true, trash: trash);
-      await h.tap(tester, h.l10n.reviewContinueConfirmation);
+      await h.tap(tester, h.l10n.reviewPrepare);
       h.permissions.access = accessFor(PermissionState.denied);
       await h.container.read(galleryPermissionProvider.notifier).refresh();
       await tester.pumpAndSettle();
@@ -115,11 +144,8 @@ void main() {
           undoTargetProvider('decision-fixture-session').future,
         ),
       );
-      final summary = (await tester.runAsync(() => h.f.page()))!.summary;
-      final command = h.container
-          .read(reviewControllerProvider)
-          .command(summary);
-      await h.tap(tester, h.l10n.reviewContinueConfirmation);
+      final page = (await tester.runAsync(() => h.f.page()))!;
+      await h.tap(tester, h.l10n.reviewPrepare);
       final snapshot = h.f.gateway.snapshots.single;
       await tester.ensureVisible(find.text(h.l10n.reviewSystemAction));
       await tester.tap(find.text(h.l10n.reviewSystemAction));
@@ -131,7 +157,7 @@ void main() {
       }
       expect(trash.requests.length, 1);
       final controller = h.container.read(swipeControllerProvider.notifier);
-      expect(await controller.editReview(command), isFalse);
+      expect(await controller.editReview(page), isFalse);
       expect(target, isNotNull);
       expect(await controller.undo(target!), isFalse);
       await controller.executeTrash(snapshot);
@@ -172,7 +198,7 @@ void main() {
             trashEnabled: true,
             trash: trash,
           );
-          await h.tap(tester, h.l10n.reviewContinueConfirmation);
+          await h.tap(tester, h.l10n.reviewPrepare);
           await h.tap(tester, h.l10n.reviewSystemAction);
           final state = h.container.read(swipeControllerProvider);
           expect(
@@ -203,6 +229,17 @@ void main() {
               h.container.read(swipeControllerProvider).trashInDoubt,
               isTrue,
             );
+            expect(trash.requests.length, 1);
+            await tester.tap(find.byTooltip(h.l10n.commonBack));
+            await h.idle(tester);
+            expect(h.backs, 1);
+            expect(
+              h.container.read(swipeControllerProvider).trashInDoubt,
+              isTrue,
+            );
+            await h.container
+                .read(swipeControllerProvider.notifier)
+                .executeTrash(h.f.gateway.snapshots.single);
             expect(trash.requests.length, 1);
           }
           expect(find.byType(Image), findsNothing);

@@ -372,7 +372,7 @@ final class _MvpApp {
   }
 
   Future<void> confirm(WidgetTester tester) async {
-    await tap(tester, strings(tester).reviewContinueConfirmation);
+    await tap(tester, strings(tester).reviewPrepare);
     await _until(
       tester,
       () => find.byType(AlertDialog).evaluate().isNotEmpty,
@@ -458,7 +458,7 @@ void main() {
           ))!.where((row) => row.decision == 'candidate'),
           hasLength(2),
         );
-        await app.tap(tester, app.strings(tester).reviewContinueConfirmation);
+        await app.tap(tester, app.strings(tester).reviewPrepare);
         await _until(
           tester,
           () => find.byType(AlertDialog).evaluate().isNotEmpty,

@@ -1,3 +1,5 @@
+> Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
+
 # ENG-29 — CI ve beta hazırlığı
 
 `.github/workflows/ci.yml` PR/main/manual tetikleyicisi, `contents: read`, tam

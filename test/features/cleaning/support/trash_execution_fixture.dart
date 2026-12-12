@@ -82,11 +82,23 @@ class TrashExecutionFixture extends ReviewFixture {
         );
       }
     });
-    return (await controller.prepare(
-              (await page()).summary,
-              isCurrent: () => true,
-            )
-            as Success<ReviewSnapshot>)
-        .value;
+    final selection =
+        (await review.prepare(
+                  'decision-fixture-session',
+                  (await page()).revision,
+                  isCurrent: () => true,
+                )
+                as Success<ReviewSelection>)
+            .value;
+    return ReviewSnapshot(
+      sessionId: selection.sessionId,
+      revision: selection.revision,
+      media: selection.items.map((item) => item.id).toList(),
+      knownBytes: selection.items.fold(
+        0,
+        (sum, item) => sum + (item.bytes ?? 0),
+      ),
+      unknownSizes: selection.items.where((item) => item.bytes == null).length,
+    );
   }
 }

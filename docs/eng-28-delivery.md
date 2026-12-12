@@ -1,3 +1,5 @@
+> Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
+
 # ENG-28 — Host performans senaryosu teslimi
 
 12 Aralık 2026. Yerel kaynak hazırlığı; **issue tamamlandı/yayın hazır** beyanı

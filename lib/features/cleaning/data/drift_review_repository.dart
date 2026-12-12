@@ -3,62 +3,28 @@ import 'package:drift/drift.dart';
 import '../../../core/clock.dart';
 import '../../../core/result.dart';
 import '../../../infrastructure/database/app_database.dart';
+import '../../gallery/domain/gallery_repository.dart';
 import '../../gallery/domain/media_id.dart';
 import '../../gallery/domain/media_ref.dart';
 import '../domain/decision_repository.dart';
 import '../domain/review_repository.dart';
 
+/// Bounded reads and append-only edits. No native trash capability is held here.
 final class DriftReviewRepository implements ReviewRepository {
-  const DriftReviewRepository({required this.database, required this.clock});
+  const DriftReviewRepository({
+    required this.database,
+    required this.gallery,
+    required this.clock,
+  });
   final AppDatabase database;
+  final GalleryRepository gallery;
   final Clock clock;
+  static const pageSize = 50;
 
   @override
-  Future<Result<ReviewPage>> page(
-    ReviewRequest request, {
-    int limit = 50,
-  }) async {
-    if (limit < 1 ||
-        limit > 50 ||
-        request.after < -1 ||
-        (request.after >= 0 && request.revision == null)) {
-      return const Failed(Failure.invalidCursor);
-    }
+  Future<Result<ReviewPage>> page(ReviewPageKey key) async {
     try {
-      return Success(
-        await database.transaction(() async {
-          final summary = await _summary(request.sessionId);
-          if (request.revision != null &&
-              request.revision != summary.revision) {
-            throw const _ReviewFailure(Failure.staleRevision);
-          }
-          final rows = await database
-              .customSelect(
-                'SELECT m.*, s.ordinal FROM session_item s '
-                'JOIN media_ref m ON m.id=s.media_id WHERE s.session_id=? '
-                "AND s.decision='candidate' AND s.ordinal>? ORDER BY s.ordinal LIMIT ?",
-                variables: [
-                  Variable<String>(request.sessionId),
-                  Variable<int>(request.after),
-                  Variable<int>(limit + 1),
-                ],
-              )
-              .get();
-          return ReviewPage(
-            summary: summary,
-            hasMore: rows.length > limit,
-            items: rows
-                .take(limit)
-                .map(
-                  (r) => ReviewItem(
-                    ordinal: r.read<int>('ordinal'),
-                    stored: _media(r),
-                  ),
-                )
-                .toList(),
-          );
-        }),
-      );
+      return Success(await database.transaction(() => _page(key)));
     } on _ReviewFailure catch (e) {
       return Failed(e.failure);
     } catch (_) {
@@ -66,35 +32,86 @@ final class DriftReviewRepository implements ReviewRepository {
     }
   }
 
-  Future<ReviewSummary> _summary(String id) async {
+  Future<bool> _blocked(String id) async =>
+      (await database
+              .customSelect(
+                'SELECT 1 FROM trash_operation WHERE session_id = ? OR finished_at IS NULL LIMIT 1',
+                variables: [Variable(id)],
+              )
+              .get())
+          .isNotEmpty;
+
+  Future<CleaningSessionRow> _session(String id, [int? revision]) async {
     final session = await (database.select(
       database.cleaningSessions,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (session == null || session.status != 'review') {
       throw const _ReviewFailure(Failure.invalidSessionState);
     }
-    final blocked = await database
+    if (revision != null && session.revision != revision) {
+      throw const _ReviewFailure(Failure.staleRevision);
+    }
+    return session;
+  }
+
+  Future<ReviewPage> _page(ReviewPageKey key) async {
+    if ((key.after ?? -1) < -1) {
+      throw const _ReviewFailure(Failure.invalidCursor);
+    }
+    final session = await _session(key.sessionId, key.revision);
+    final summary = await database
         .customSelect(
-          'SELECT 1 FROM trash_operation WHERE session_id=? OR finished_at IS NULL LIMIT 1',
-          variables: [Variable<String>(id)],
-        )
-        .get();
-    final row = await database
-        .customSelect(
-          'SELECT COUNT(*) AS n, COALESCE(SUM(m.bytes),0) AS b, '
-          'COALESCE(SUM(m.bytes IS NULL),0) AS u FROM session_item s '
-          'JOIN media_ref m ON m.id=s.media_id '
-          "WHERE s.session_id=? AND s.decision='candidate'",
-          variables: [Variable<String>(id)],
+          "SELECT COUNT(*) AS n, COALESCE(SUM(m.bytes), 0) AS bytes, "
+          "COUNT(*) - COUNT(m.bytes) AS unknown FROM session_item s "
+          "JOIN media_ref m ON m.id = s.media_id WHERE s.session_id = ? "
+          "AND s.decision = 'candidate'",
+          variables: [Variable(key.sessionId)],
         )
         .getSingle();
-    return ReviewSummary(
-      sessionId: id,
+    final rows = await _items(key.sessionId, key.after ?? -1, pageSize + 1);
+    return ReviewPage(
+      sessionId: key.sessionId,
       revision: session.revision,
-      count: row.read<int>('n'),
-      knownBytes: row.read<int>('b'),
-      unknownSizes: row.read<int>('u'),
-      editable: blocked.isEmpty,
+      count: summary.read<int>('n'),
+      knownBytes: summary.read<int>('bytes'),
+      unknownSizes: summary.read<int>('unknown'),
+      items: rows.take(pageSize).map(_item),
+      nextAfter: rows.length > pageSize
+          ? rows[pageSize - 1].read<int>('ordinal')
+          : null,
+      blocked: await _blocked(key.sessionId),
+      hasRemainingPhotos: session.cursor != null,
+    );
+  }
+
+  Future<List<QueryRow>> _items(String id, int after, int limit) => database
+      .customSelect(
+        'SELECT s.ordinal, s.media_id AS canonical_id, m.* FROM session_item s '
+        'JOIN media_ref m ON m.id = s.media_id WHERE s.session_id = ? '
+        "AND s.decision = 'candidate' AND s.ordinal > ? ORDER BY s.ordinal LIMIT ?",
+        variables: [Variable(id), Variable(after), Variable(limit)],
+      )
+      .get();
+
+  static ReviewItem _item(QueryRow row) {
+    final captured = row.readNullable<int>('captured_at');
+    final favorite = row.readNullable<int>('favorite');
+    return ReviewItem(
+      row.read<int>('ordinal'),
+      MediaRef(
+        id: MediaId(
+          platform: MediaPlatform.values.byName(row.read<String>('platform')),
+          nativeId: row.read<String>('native_id'),
+          volume: row.read<String>('volume'),
+        ),
+        capturedAt: captured == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(captured, isUtc: true),
+        width: row.readNullable<int>('width'),
+        height: row.readNullable<int>('height'),
+        bytes: row.readNullable<int>('bytes'),
+        isFavorite: favorite == null ? null : favorite == 1,
+      ),
     );
   }
 
@@ -107,107 +124,53 @@ final class DriftReviewRepository implements ReviewRepository {
     try {
       return Success(
         await database.transaction(() async {
-          final existing = await database
-              .customSelect(
-                'SELECT e.*, m.platform,m.native_id,m.volume FROM decision_event e '
-                'JOIN media_ref m ON m.id=e.media_id WHERE e.event_id LIKE ?',
-                variables: [Variable<String>('${command.eventId}:%')],
-              )
-              .get();
-          final kind = command.mediaId == null ? 'all' : 'one';
-          if (existing.isNotEmpty) {
-            if (existing.any(
-                  (r) =>
-                      r.read<String>('session_id') != command.sessionId ||
-                      !r
-                          .read<String>('event_id')
-                          .startsWith('${command.eventId}:$kind:') ||
-                      r.readNullable<String>('previous_decision') !=
-                          'candidate' ||
-                      r.readNullable<String>('new_decision') != 'keep' ||
-                      r.readNullable<String>('undo_target') != null ||
-                      (command.mediaId != null &&
-                          _identity(r) != command.mediaId),
-                ) ||
-                (command.mediaId != null && existing.length != 1)) {
-              throw const _ReviewFailure(Failure.eventConflict);
-            }
-            return ReviewReceipt(
-              eventId: command.eventId,
-              changed: existing.length,
-            );
-          }
+          final replay = await _replay(command);
+          if (replay != null) return replay;
           _fence(isCurrent);
-          final summary = await _summary(command.sessionId);
-          if (!summary.editable) throw const _ReviewFailure(Failure.busy);
-          if (summary.revision != command.revision) {
-            throw const _ReviewFailure(Failure.staleRevision);
+          await _session(command.sessionId, command.revision);
+          if (await _blocked(command.sessionId)) {
+            throw const _ReviewFailure(Failure.busy);
           }
-          final variables = <Variable<Object>>[
-            Variable<String>(command.sessionId),
-          ];
-          var predicate = '';
-          if (command.mediaId case final media?) {
-            predicate = ' AND m.platform=? AND m.native_id=? AND m.volume=?';
-            variables.addAll([
-              Variable<String>(media.platform.name),
-              Variable<String>(media.nativeId),
-              Variable<String>(media.volume),
-            ]);
-          }
-          final countRow = await database
-              .customSelect(
-                'SELECT COUNT(*) AS n FROM session_item s JOIN media_ref m ON m.id=s.media_id '
-                "WHERE s.session_id=? AND s.decision='candidate'$predicate",
-                variables: variables,
-              )
-              .getSingle();
-          final count = countRow.read<int>('n');
-          if (count == 0) throw const _ReviewFailure(Failure.emptySelection);
-          final next =
+          final sequence =
               (await database
                       .customSelect(
-                        'SELECT COALESCE(MAX(sequence),-1)+1 AS n FROM decision_event WHERE session_id=?',
-                        variables: [Variable<String>(command.sessionId)],
+                        'SELECT COALESCE(MAX(sequence), -1) + 1 AS n FROM decision_event WHERE session_id = ?',
+                        variables: [Variable(command.sessionId)],
                       )
                       .getSingle())
                   .read<int>('n');
+          var affected = 0;
+          var after = -1;
           final now = clock.now().toUtc();
-          // Bounded metadata pages; all event/item changes still share one TX.
-          var after = -1, sequence = next, written = 0;
           while (true) {
-            final rows = await database
-                .customSelect(
-                  'SELECT s.media_id,s.ordinal FROM session_item s JOIN media_ref m ON m.id=s.media_id '
-                  "WHERE s.session_id=? AND s.decision='candidate'$predicate "
-                  'AND s.ordinal>? ORDER BY s.ordinal LIMIT 50',
-                  variables: [...variables, Variable<int>(after)],
-                )
-                .get();
+            final rows = await _items(command.sessionId, after, pageSize);
             if (rows.isEmpty) break;
             for (final row in rows) {
+              after = row.read<int>('ordinal');
+              if (command.edit == ReviewEdit.remove &&
+                  _item(row).media.id != command.mediaId) {
+                continue;
+              }
               _fence(isCurrent);
-              final ordinal = row.read<int>('ordinal');
-              final media = row.read<String>('media_id');
+              final canonical = row.read<String>('canonical_id');
               await database
                   .into(database.decisionEvents)
                   .insert(
                     DecisionEventsCompanion.insert(
-                      eventId: '${command.eventId}:$kind:$ordinal',
+                      eventId: '${command.eventId}:${command.edit.name}:$after',
                       sessionId: command.sessionId,
-                      mediaId: media,
+                      mediaId: canonical,
                       previousDecision: const Value('candidate'),
                       newDecision: const Value('keep'),
-                      sequence: sequence++,
+                      sequence: sequence + affected,
                       createdAt: now,
                     ),
                   );
-              _fence(isCurrent);
               final changed =
                   await (database.update(database.sessionItems)..where(
                         (t) =>
                             t.sessionId.equals(command.sessionId) &
-                            t.mediaId.equals(media) &
+                            t.mediaId.equals(canonical) &
                             t.decision.equals('candidate'),
                       ))
                       .write(
@@ -216,14 +179,15 @@ final class DriftReviewRepository implements ReviewRepository {
               if (changed != 1) {
                 throw const _ReviewFailure(Failure.staleRevision);
               }
-              after = ordinal;
-              written++;
+              affected++;
+              _fence(isCurrent);
+            }
+            if (rows.length < pageSize ||
+                (command.edit == ReviewEdit.remove && affected == 1)) {
+              break;
             }
           }
-          if (written != count) {
-            throw const _ReviewFailure(Failure.staleRevision);
-          }
-          _fence(isCurrent);
+          if (affected == 0) throw const _ReviewFailure(Failure.emptySelection);
           final changed =
               await (database.update(database.cleaningSessions)..where(
                     (t) =>
@@ -239,7 +203,7 @@ final class DriftReviewRepository implements ReviewRepository {
                   );
           if (changed != 1) throw const _ReviewFailure(Failure.staleRevision);
           _fence(isCurrent);
-          return ReviewReceipt(eventId: command.eventId, changed: count);
+          return ReviewReceipt(command.eventId, affected);
         }),
       );
     } on _ReviewFailure catch (e) {
@@ -249,21 +213,98 @@ final class DriftReviewRepository implements ReviewRepository {
     }
   }
 
-  static MediaId _identity(QueryRow r) => MediaId(
-    platform: MediaPlatform.values.byName(r.read<String>('platform')),
-    nativeId: r.read<String>('native_id'),
-    volume: r.read<String>('volume'),
-  );
-  static MediaRef _media(QueryRow r) => MediaRef(
-    id: _identity(r),
-    width: r.readNullable<int>('width'),
-    height: r.readNullable<int>('height'),
-    bytes: r.readNullable<int>('bytes'),
-    isFavorite: switch (r.readNullable<int>('favorite')) {
-      null => null,
-      final value => value != 0,
-    },
-  );
+  Future<ReviewReceipt?> _replay(ReviewCommand command) async {
+    // Aggregate in SQLite: a clear receipt never loads the entire event batch.
+    final target = command.mediaId;
+    final identity = target == null
+        ? ''
+        : ' AND m.platform = ? AND m.native_id = ? AND m.volume = ?';
+    final row = await database
+        .customSelect(
+          'SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN e.session_id = ? '
+          "AND e.previous_decision = 'candidate' AND e.new_decision = 'keep' "
+          'AND e.undo_target IS NULL AND e.event_id GLOB ?$identity '
+          'THEN 0 ELSE 1 END), 0) AS invalid FROM decision_event e '
+          'JOIN media_ref m ON m.id = e.media_id WHERE e.event_id GLOB ?',
+          variables: [
+            Variable(command.sessionId),
+            Variable('${command.eventId}:${command.edit.name}:[0-9]*'),
+            if (target != null) ...[
+              Variable(target.platform.name),
+              Variable(target.nativeId),
+              Variable(target.volume),
+            ],
+            Variable('${command.eventId}:*'),
+          ],
+        )
+        .getSingle();
+    final count = row.read<int>('n');
+    if (count == 0) return null;
+    if (row.read<int>('invalid') != 0 ||
+        (command.edit == ReviewEdit.remove && count != 1)) {
+      throw const _ReviewFailure(Failure.eventConflict);
+    }
+    return ReviewReceipt(command.eventId, count);
+  }
+
+  @override
+  Future<Result<ReviewSelection>> prepare(
+    String sessionId,
+    int revision, {
+    required DecisionGuard isCurrent,
+  }) async {
+    try {
+      final eligible = <MediaRef>[];
+      var protected = 0;
+      var missing = 0;
+      int? after;
+      do {
+        _fence(isCurrent);
+        final page = await database.transaction(
+          () => _page((sessionId: sessionId, after: after, revision: revision)),
+        );
+        if (page.blocked) throw const _ReviewFailure(Failure.busy);
+        for (final item in page.items) {
+          _fence(isCurrent);
+          final fresh = await gallery.resolve(item.media.id);
+          _fence(isCurrent);
+          if (fresh is! Success<MediaRef?>) {
+            throw const _ReviewFailure(Failure.galleryUnavailable);
+          }
+          if (fresh.value == null) {
+            missing++;
+          } else if (fresh.value!.id != item.media.id) {
+            throw const _ReviewFailure(Failure.galleryUnavailable);
+          } else if (fresh.value!.isFavorite != false) {
+            protected++;
+          } else {
+            eligible.add(fresh.value!);
+          }
+        }
+        after = page.nextAfter;
+      } while (after != null);
+      await database.transaction(() async {
+        _fence(isCurrent);
+        await _session(sessionId, revision);
+        if (await _blocked(sessionId)) throw const _ReviewFailure(Failure.busy);
+        _fence(isCurrent);
+      });
+      return Success(
+        ReviewSelection(
+          sessionId: sessionId,
+          revision: revision,
+          items: eligible,
+          protectedCount: protected,
+          missingCount: missing,
+        ),
+      );
+    } on _ReviewFailure catch (e) {
+      return Failed(e.failure);
+    } catch (_) {
+      return const Failed(Failure.galleryUnavailable);
+    }
+  }
+
   static void _fence(DecisionGuard guard) {
     if (!guard()) throw const _ReviewFailure(Failure.galleryUnavailable);
   }

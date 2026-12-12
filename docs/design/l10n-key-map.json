@@ -561,7 +561,7 @@
     },
     "reviewEmpty": {
       "copyKey": null,
-      "origin": "ENG-18 review states; docs/design/copy.md"
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
     },
     "reviewLoadError": {
       "copyKey": null,
@@ -569,19 +569,19 @@
     },
     "reviewRemove": {
       "copyKey": null,
-      "origin": "ENG-18 review states; docs/design/copy.md"
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
     },
     "reviewClear": {
       "copyKey": null,
-      "origin": "ENG-18 review states; docs/design/copy.md"
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
     },
     "reviewClearTitle": {
       "copyKey": null,
-      "origin": "ENG-18 review states; docs/design/copy.md"
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
     },
     "reviewClearBody": {
       "copyKey": null,
-      "origin": "ENG-18 review states; docs/design/copy.md"
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
     },
     "reviewBytesSummary": {
       "copyKey": null,
@@ -593,19 +593,19 @@
     },
     "reviewNext": {
       "copyKey": null,
-      "origin": "ENG-18 review states; docs/design/copy.md"
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
     },
     "reviewPrevious": {
       "copyKey": null,
-      "origin": "ENG-18 review states; docs/design/copy.md"
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
     },
     "reviewProtected": {
       "copyKey": null,
-      "origin": "ENG-18 review states; docs/design/copy.md"
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
     },
     "reviewMissing": {
       "copyKey": null,
-      "origin": "ENG-18 review states; docs/design/copy.md"
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
     },
     "reviewLocked": {
       "copyKey": null,
@@ -842,6 +842,42 @@
     "welcomeControls": {
       "copyKey": null,
       "origin": "ENG-25; docs/design/copy.md"
+    },
+    "reviewSummary": {
+      "copyKey": null,
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
+    },
+    "reviewSizeHelp": {
+      "copyKey": null,
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
+    },
+    "reviewPhoto": {
+      "copyKey": null,
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
+    },
+    "reviewPrepare": {
+      "copyKey": null,
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
+    },
+    "reviewSelection": {
+      "copyKey": null,
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
+    },
+    "reviewError": {
+      "copyKey": null,
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
+    },
+    "reviewBlocked": {
+      "copyKey": null,
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
+    },
+    "reviewPreviewError": {
+      "copyKey": null,
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
+    },
+    "reviewFinish": {
+      "copyKey": null,
+      "origin": "ENG-18 review, spec 0.8 / token 0.2"
     }
   },
   "adaptations": {

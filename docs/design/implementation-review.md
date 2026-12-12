@@ -14,3 +14,7 @@
 | TalkBack / VoiceOver / iOS | TalkBack kullanıcı isteğiyle kapalı; ekran okuyucu/VoiceOver/iOS native bu oturumda NOT RUN. |
 
 Bundan dolayı #50 ve #37 kapanmaz. ENG-10/#11 zaten kod kabulüyle kapalıdır; tablet filtre takip maddeleri kanıtla güncellenir. ENG-08/#9 için Android kabulü genişletilir, iOS adaptör/gerçek cihaz kapsamı açık kalır. Gerçek albüm kaybolması, donanım klavyesi/focus ve tüm MVP ekranlarının son matrisi bu beş-fixture cihaz testinde yapılmış gibi sunulmaz.
+
+## 12 Aralık MVP entegrasyonu
+
+Yukarıdaki tablo 11 Aralık kısmi kabulüdür. Kalıcı ONB/SET, cold-start HOM, RES/HIS ve recovery ekranları artık uygulanmıştır. Güncel Review main sözleşmesi ve gerçek cihaz önizleme düzeltmesi korunmuştur. 792 host regresyon ve Android16/API36 üzerinde sentetik uygulama/SQLite ile sekiz test PASS. Bunlar gerçek native onay/force-stop, TalkBack/VoiceOver veya tüm fiziksel UI matrisi değildir; #50/#37 açık kalır. [Güncel kapsam ve kalan kapılar](../mvp-completion-review.md).

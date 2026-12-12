@@ -1,3 +1,5 @@
+> Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
+
 # ENG-27 — Uçtan uca güvenlik
 
 Gerçek uygulama/router/controller ve dosya SQLite ile iki sentetik E2E eklendi.

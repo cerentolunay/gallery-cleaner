@@ -132,7 +132,11 @@ void main() {
           "UPDATE cleaning_session SET status='review',cursor=NULL,revision=revision+1",
         );
       });
-      final review = DriftReviewRepository(database: database, clock: clock);
+      final review = DriftReviewRepository(
+        database: database,
+        gallery: gallery,
+        clock: clock,
+      );
       var after = -1, total = 0, reviewPages = 0, maxReviewPage = 0;
       int? revision;
       final pagingWatch = Stopwatch()..start();
@@ -144,20 +148,20 @@ void main() {
             revision: revision,
           )),
         );
-        revision ??= page.summary.revision;
-        expect(page.summary.revision, revision);
-        expect(page.summary.count, _count);
+        revision ??= page.revision;
+        expect(page.revision, revision);
+        expect(page.count, _count);
         expect(page.items.length, lessThanOrEqualTo(50));
         maxReviewPage = page.items.length > maxReviewPage
             ? page.items.length
             : maxReviewPage;
         for (final item in page.items) {
           expect(item.ordinal, total);
-          expect(item.stored.id, sessionFixturePhoto(total).id);
+          expect(item.media.id, sessionFixturePhoto(total).id);
           total++;
         }
         reviewPages++;
-        if (!page.hasMore) break;
+        if (page.nextAfter == null) break;
         expect(page.items, isNotEmpty);
         after = page.items.last.ordinal;
       }

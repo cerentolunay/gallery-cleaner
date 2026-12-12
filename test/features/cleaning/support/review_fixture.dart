@@ -1,5 +1,4 @@
 import 'package:gallery_cleaner/core/result.dart';
-import 'package:gallery_cleaner/features/cleaning/application/review_controller.dart';
 import 'package:gallery_cleaner/features/cleaning/data/drift_review_repository.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/review_repository.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/swipe_decision.dart';
@@ -18,12 +17,10 @@ class RecordingReviewGateway implements ReviewGateway {
 class ReviewFixture extends DecisionFixture {
   ReviewFixture({super.executor});
   final gateway = RecordingReviewGateway();
-  late final review = DriftReviewRepository(database: db, clock: clock);
-  late final controller = ReviewController(
-    repository: review,
+  late final review = DriftReviewRepository(
+    database: db,
+    clock: clock,
     gallery: gallery,
-    gateway: gateway,
-    newNonce: () => 'a' * 32,
   );
   Future<void> startReview() async {
     await start();
@@ -51,9 +48,9 @@ class ReviewFixture extends DecisionFixture {
   }) async =>
       (await review.page((
                 sessionId: 'decision-fixture-session',
-                after: after,
+                after: after < 0 ? null : after,
                 revision: revision,
-              ), limit: limit)
+              ))
               as Success<ReviewPage>)
           .value;
   Future<Result<ReviewReceipt>> edit(ReviewCommand command) =>

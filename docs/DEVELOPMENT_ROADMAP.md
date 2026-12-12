@@ -5,7 +5,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-01 — Ortam doğrulama ve ilk çalışma
 
-**Planlanan gün:** 1 | **Bağımlılık:** Yok | **Branch:** `feature/eng-01` | **Durum:** TODO
+**Planlanan gün:** 1 | **Bağımlılık:** Yok | **Branch:** `feature/eng-01` | **Durum:** DONE — #2 kapalı
 
 **Amaç:** Hazır ortamın gerçekten derleme yapabildiğini kanıtla; kurulum tekrarı yapma.
 
@@ -38,7 +38,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-02 — Repository ve başlangıç uygulaması
 
-**Planlanan gün:** 2 | **Bağımlılık:** ENG-01 | **Branch:** `feature/eng-02` | **Durum:** TODO
+**Planlanan gün:** 2 | **Bağımlılık:** ENG-01 | **Branch:** `feature/eng-02` | **Durum:** DONE — #3 kapalı
 
 **Amaç:** Tekrarlanabilir proje ve Git geçmişi oluştur.
 
@@ -70,7 +70,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-03 — Katmanlar ve bağımlılık yönetimi
 
-**Planlanan gün:** 3 | **Bağımlılık:** ENG-02 | **Branch:** `feature/eng-03` | **Durum:** TODO
+**Planlanan gün:** 3 | **Bağımlılık:** ENG-02 | **Branch:** `feature/eng-03` | **Durum:** DONE — #4 kapalı
 
 **Amaç:** UI ile işletim sistemi arasındaki bağımlılıkları ayır.
 
@@ -106,7 +106,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-04 — Domain modelleri ve portlar
 
-**Planlanan gün:** 4 | **Bağımlılık:** ENG-03 | **Branch:** `feature/eng-04` | **Durum:** TODO
+**Planlanan gün:** 4 | **Bağımlılık:** ENG-03 | **Branch:** `feature/eng-04` | **Durum:** DONE — #5 kapalı
 
 **Amaç:** Uygulamanın ortak dilini ve kurallarını kodla.
 
@@ -142,7 +142,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-05 — Android galeri erişim prototipi
 
-**Planlanan gün:** 5 | **Bağımlılık:** ENG-04 | **Branch:** `feature/eng-05` | **Durum:** TODO
+**Planlanan gün:** 5 | **Bağımlılık:** ENG-04 | **Branch:** `feature/eng-05` | **Durum:** DONE — #6 kapalı
 
 **Amaç:** İzin ve gerçek fotoğraf listeleme riskini erken doğrula.
 
@@ -176,7 +176,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-06 — Android güvenli çöp kutusu prototipi
 
-**Planlanan gün:** 6 | **Bağımlılık:** ENG-05 | **Branch:** `feature/eng-06` | **Durum:** TODO
+**Planlanan gün:** 6 | **Bağımlılık:** ENG-05 | **Branch:** `feature/eng-06` | **Durum:** DONE — #7 kapalı
 
 **Amaç:** Sistem onayının gerçekten çalıştığını kanıtla.
 
@@ -213,7 +213,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-07 — iOS fizibilitesi ve platform kapısı
 
-**Planlanan gün:** 7 | **Bağımlılık:** ENG-06 | **Branch:** `feature/eng-07` | **Durum:** TODO
+**Planlanan gün:** 7 | **Bağımlılık:** ENG-06 | **Branch:** `feature/eng-07` | **Durum:** BLOCKED — #8; Mac/Xcode/iOS kabulü bekleniyor
 
 **Amaç:** iOS davranışını Android ile karıştırmadan doğrula.
 
@@ -248,7 +248,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-08 — İzin yönetimi
 
-**Planlanan gün:** 8 | **Bağımlılık:** ENG-07 | **Branch:** `feature/eng-08` | **Durum:** TODO
+**Planlanan gün:** 8 | **Bağımlılık:** ENG-07 | **Branch:** `feature/eng-08` | **Durum:** Android kabulü tamam; iOS adaptör/kabulü #9 altında açık
 
 **Amaç:** Kullanıcıya izin istemeden önce nedenini anlat.
 
@@ -283,7 +283,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-09 — Galeri repository ve metadata
 
-**Planlanan gün:** 9 | **Bağımlılık:** ENG-08 | **Branch:** `feature/eng-09` | **Durum:** TODO
+**Planlanan gün:** 9 | **Bağımlılık:** ENG-08 | **Branch:** `feature/eng-09` | **Durum:** DONE — #10 kapalı
 
 **Amaç:** Gerçek fotoğraf verisini domain modeline dönüştür.
 
@@ -535,7 +535,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-16 — Karar motoru ve animasyon
 
-**Planlanan gün:** 16 | **Bağımlılık:** ENG-15 | **Branch:** `feature/eng-16` | **Durum:** IN PROGRESS — yerel implementasyon / doğrulama
+**Planlanan gün:** 16 | **Bağımlılık:** ENG-15 | **Branch:** `feature/eng-16` | **Durum:** DONE — #17; PR #70 Android kabulü main içinde
 
 [Karar sözleşmesi](decision-engine.md), [gerçek test kanıtı](test-evidence.md), [teslim taslağı](eng-16-delivery.md). İmplementasyon, cihaz kabulü veya issue'nun kapandığı anlamına gelmez.
 
@@ -573,7 +573,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-17 — Undo
 
-**Planlanan gün:** 17 | **Bağımlılık:** ENG-16 | **Branch:** `feature/eng-17` | **Durum:** IN PROGRESS — yerel uygulama/test; Android cihaz kabulü ertelendi
+**Planlanan gün:** 17 | **Bağımlılık:** ENG-16 | **Branch:** `feature/eng-17` | **Durum:** DONE — #18; PR #70 Android kabulü main içinde
 
 ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya issue kapanışı değildir. LIFO telafi, rollback/idempotency, ortak yazım kilidi ve incelemeden dönüş uygulanmıştır. [Sözleşme](undo-decisions.md), [teslim/PR taslağı](eng-17-delivery.md), [test kanıtı](test-evidence.md). Android **NOT RUN**, iOS **BLOCKED**; tam kabul tamamlanmış sayılmaz.
 
@@ -610,7 +610,7 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-18 — Review ve aday listesi
 
-**Planlanan gün:** 18 | **Bağımlılık:** ENG-17 | **Branch:** `feature/eng-18` | **Durum:** IN PROGRESS — yerel uygulama; Android cihaz kabulü PM kararıyla ertelendi
+**Planlanan gün:** 18 | **Bağımlılık:** ENG-17 | **Branch:** `feature/eng-18` | **Durum:** DONE — #19; PR #69/#70 main içinde
 
 Sayfalı aday listesi, atomik tek/toplu çıkarma, DB özeti, favori/erişim kontrolü ve yürütme yapmayan onay önizlemesi uygulanmıştır. [Sözleşme](review-candidates.md), [teslim/PR taslağı](eng-18-delivery.md), [test kanıtı](test-evidence.md). ENG-17 bağımlılığı ve Android **NOT RUN** / iOS **BLOCKED** sınırları açıktır; issue kapanışı veya merge yoktur.
 
@@ -648,7 +648,7 @@ Sayfalı aday listesi, atomik tek/toplu çıkarma, DB özeti, favori/erişim kon
 
 ## ENG-19 — Android native köprü
 
-**Planlanan gün:** 19 | **Bağımlılık:** ENG-18 | **Branch:** `feature/eng-19` | **Durum:** IN PROGRESS — Android cihaz kabulü sürüyor
+**Planlanan gün:** 19 | **Bağımlılık:** ENG-18 | **Branch:** `feature/eng-19` | **Durum:** Kod hazır; 100 fixture native cihaz kabulü devam ediyor — #20
 
 12 Aralık 2026: sürümlü kanal, native receipt/IO/lifecycle ve güvenli fixture
 probe hazır. [Sözleşme](android-trash-bridge.md), [teslim ve açık kabul adımları](eng-19-delivery.md).
@@ -735,7 +735,7 @@ ENG-19'un açık Android cihaz kabulü de kapanmış sayılmaz.
 
 ## ENG-21 — Toplu onay ve silme orkestrasyonu
 
-**Planlanan gün:** 21 | **Bağımlılık:** ENG-20 | **Branch:** `feature/eng-21` | **Durum:** TODO
+**Planlanan gün:** 21 | **Bağımlılık:** ENG-20 | **Branch:** `feature/eng-21` | **Durum:** Kod/test hazır; gerçek ürün native orkestrasyonu kabulü açık — #22
 
 Yerel implementasyon: `ExecuteTrash`, v1 aggregate/parti journal'ı, tek kullanımlık
 claim, ortak yazma kilidi ve Review bağlantısı hazırlandı. Ürün kapısı false;
@@ -779,7 +779,7 @@ Bu kayıt issue'nun veya bağımlılıklarının tamamlandığı anlamına gelme
 
 ## ENG-22 — Hata kurtarma ve doğrulama
 
-**Planlanan gün:** 22 | **Bağımlılık:** ENG-21 | **Branch:** `feature/eng-22` | **Durum:** Yerel uygulama hazır — 681/681 host test, temiz analiz ve normal Android debug APK PASS; gerçek Android kabulü NOT RUN, iOS BLOCKED. Commit/push/PR/issue kapanışı yapılmadı.
+**Planlanan gün:** 22 | **Bağımlılık:** ENG-21 | **Branch:** `feature/eng-22` | **Durum:** Kod/test hazır; Android sentetik recovery PASS, gerçek native lifecycle kabulü açık — #23
 
 Startup/resume ve açık kontrol salt okunurdur; canlı executor ortak kilitle
 korunur, kalıcı lease eski yanıtı reddeder. İzin ekranında da belirsizlik paneli
@@ -821,7 +821,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-23 — Kaldığı yerden devam
 
-**Planlanan gün:** 23 | **Bağımlılık:** ENG-22 | **Branch:** `feature/eng-23` | **Durum:** YEREL KOD/TEST PASS; Android manuel NOT RUN, iOS BLOCKED
+**Planlanan gün:** 23 | **Bağımlılık:** ENG-22 | **Branch:** `feature/eng-23` | **Durum:** Kod/test hazır; gerçek OS force-stop kabulü açık — #24
 
 **Amaç:** Oturumu kapatıp açınca doğru fotoğraftan devam et.
 
@@ -856,7 +856,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-24 — Sonuç ve geçmiş
 
-**Planlanan gün:** 24 | **Bağımlılık:** ENG-23 | **Branch:** `feature/eng-24` | **Durum:** YEREL KOD/TEST PASS; cihaz kabulü NOT RUN
+**Planlanan gün:** 24 | **Bağımlılık:** ENG-23 | **Branch:** `feature/eng-24` | **Durum:** Özellik/test ve Android sentetik Result/History PASS; PR tesliminde kapanış adayı — #25
 
 **Amaç:** Kullanıcının yaptığı temizliği dürüst biçimde özetle.
 
@@ -892,7 +892,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-25 — Onboarding, ayarlar ve yerelleştirme
 
-**Planlanan gün:** 25 | **Bağımlılık:** ENG-24 | **Branch:** `feature/eng-25` | **Durum:** YEREL KOD/TEST PASS; cihaz kalıcılık/TalkBack NOT RUN
+**Planlanan gün:** 25 | **Bağımlılık:** ENG-24 | **Branch:** `feature/eng-25` | **Durum:** Kalıcı tercihler/ONB ve Android SQLite/UI PASS; PR tesliminde özellik kapanış adayı — #26; son TalkBack/VoiceOver kabulü #50
 
 **Amaç:** Uygulamayı ilk kez gören kişinin yardım almadan kullanmasını sağla.
 
@@ -926,7 +926,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-26 — Unit ve widget testleri
 
-**Planlanan gün:** 26 | **Bağımlılık:** ENG-25 | **Branch:** `feature/eng26` | **Durum:** 776 HOST TEST + COVERAGE PASS; native kabul ayrı
+**Planlanan gün:** 26 | **Bağımlılık:** ENG-25 | **Branch:** `feature/eng26` | **Durum:** 792/792 HOST + COVERAGE PASS; PR tesliminde kapanış adayı — #27
 
 **Amaç:** İş kurallarını cihazdan bağımsız güvenceye al.
 
@@ -961,7 +961,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-27 — Integration ve güvenlik testleri
 
-**Planlanan gün:** 27 | **Bağımlılık:** ENG-26 | **Branch:** `feature/eng27` | **Durum:** SENTETİK E2E PASS; fiziksel matris NOT RUN
+**Planlanan gün:** 27 | **Bağımlılık:** ENG-26 | **Branch:** `feature/eng27` | **Durum:** HOST ve Android sentetik E2E PASS; gerçek OS/privacy matrisi açık — #28
 
 **Amaç:** Gerçek işletim sistemi davranışlarını doğrula.
 
@@ -996,7 +996,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-28 — Performans optimizasyonu
 
-**Planlanan gün:** 28 | **Bağımlılık:** ENG-27 | **Branch:** `feature/eng28` | **Durum:** HOST 50K ÖLÇÜMÜ; gerçek profile NOT RUN
+**Planlanan gün:** 28 | **Bağımlılık:** ENG-27 | **Branch:** `feature/eng28` | **Durum:** HOST 50K ölçümü PASS; gerçek cihaz profile/frame/memory açık — #29
 
 **Amaç:** Büyük galeride akıcı ve düşük kaynak tüketimli deneyim sağla.
 
@@ -1032,7 +1032,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-29 — CI ve beta paketleri
 
-**Planlanan gün:** 29 | **Bağımlılık:** ENG-28 | **Branch:** `feature/eng29` | **Durum:** CI KAYNAĞI HAZIR; uzak CI NOT RUN / signing BLOCKED
+**Planlanan gün:** 29 | **Bağımlılık:** ENG-28 | **Branch:** `feature/eng29` | **Durum:** Workflow hazır; gerçek GitHub CI ve beta blocker raporu bekleniyor — #30
 
 **Amaç:** Tekrarlanabilir derleme ve mağaza hazırlığı oluştur.
 
@@ -1070,7 +1070,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-30 — Son kabul ve teslim
 
-**Planlanan gün:** 30 | **Bağımlılık:** ENG-29 | **Branch:** `feature/eng30` | **Durum:** YEREL TESLİM; YAYIN NO-GO — açık kapılar var
+**Planlanan gün:** 30 | **Bağımlılık:** ENG-29 | **Branch:** `feature/eng30` | **Durum:** Kod teslimi hazırlanıyor; native/cihaz/politika/signing kapıları nedeniyle yayın NO-GO — #31
 
 **Amaç:** Yayınlanabilir beta için kanıta dayalı go/no-go kararı ver.
 

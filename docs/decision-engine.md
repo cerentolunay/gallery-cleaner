@@ -1,5 +1,8 @@
 # ENG-16 · Atomik karar kaydı
 
+**Son Android kabul güncellemesi · 12 Aralık 2026:** Ürün/test kaynağı23ec0d4,544 host test ve normal/%200 yazı-yatay konfigürasyonlarında üçer cihaz senaryosu PASS. Gerçek Samsung favorisi, Android izin iptali ve yalnız5 fixture ile sınırlı regrant doğrulandı. [Güncel rapor](android-eng16-18-acceptance.md). Aşağıdaki ertelendi/NOT RUN ifadeleri önceki teslimin tarihsel durumudur; güncel Android sonucu PASS. iOS, sesli erişilebilirlik ve UI-04 tamamlandı sayılmaz.
+
+
 Issue #17, taban `927425f` (ENG-15 / PR #66). ADR-003/004/005/006; spec0.8/token0.2 ve mevcut Drift v1 şeması korunur. Yeni paket, tablo, migration veya native taşıma API'si yoktur.
 
 ## Akış ve sahiplik

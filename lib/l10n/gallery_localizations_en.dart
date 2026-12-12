@@ -533,17 +533,17 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get reviewLoadError => 'Candidates could not be loaded. Try again.';
 
   @override
-  String get reviewRemove => 'Remove from list';
+  String get reviewRemove => 'Remove candidate';
 
   @override
-  String get reviewClear => 'Cancel candidate list';
+  String get reviewClear => 'Cancel all candidates';
 
   @override
-  String get reviewClearTitle => 'Cancel the candidate list?';
+  String get reviewClearTitle => 'Remove all candidates?';
 
   @override
   String get reviewClearBody =>
-      'The candidate list will be cleared. Photos in your library will be kept.';
+      'Photos stay in your gallery and are saved as Keep. Undo applies only to remaining eligible swipes.';
 
   @override
   String reviewBytesSummary(int bytes, int unknown) {
@@ -556,17 +556,18 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   }
 
   @override
-  String get reviewNext => 'Next page';
+  String get reviewNext => 'Next candidates';
 
   @override
-  String get reviewPrevious => 'Previous page';
+  String get reviewPrevious => 'Previous candidates';
 
   @override
   String get reviewProtected =>
-      'Favorite or favorite status unavailable. Remove it before continuing.';
+      'Favorite or unknown favorite status: excluded from trash selection.';
 
   @override
-  String get reviewMissing => 'Photo unavailable. Remove it before continuing.';
+  String get reviewMissing =>
+      'Photo unavailable. You can remove it from candidates.';
 
   @override
   String get reviewLocked =>
@@ -788,4 +789,39 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   @override
   String get welcomeControls =>
       'Swipe right or choose Keep to keep a photo. Swipe left or choose Candidate to add it to your review list. Use Undo to change your choice before moving photos.';
+
+  @override
+  String reviewSummary(int count, int bytes, int unknown) {
+    return '$count candidates · $bytes B known size · $unknown unknown sizes';
+  }
+
+  @override
+  String get reviewSizeHelp =>
+      'Sizes are cached estimates. No photos have been moved to trash.';
+
+  @override
+  String reviewPhoto(int number) {
+    return 'Photo $number';
+  }
+
+  @override
+  String get reviewPrepare => 'Check selection';
+
+  @override
+  String reviewSelection(int count, int protected, int missing) {
+    return '$count eligible · $protected protected · $missing unavailable. System trash is not available yet.';
+  }
+
+  @override
+  String get reviewError => 'Candidates could not be updated. You can retry.';
+
+  @override
+  String get reviewBlocked =>
+      'This session has an operation record. Candidates cannot be changed and no new operation can start.';
+
+  @override
+  String get reviewPreviewError => 'Preview unavailable.';
+
+  @override
+  String get reviewFinish => 'Prepare selection';
 }

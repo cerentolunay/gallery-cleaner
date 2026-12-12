@@ -536,17 +536,17 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
       'Aday listesi yüklenemedi. Tekrar deneyebilirsin.';
 
   @override
-  String get reviewRemove => 'Listeden çıkar';
+  String get reviewRemove => 'Adaydan çıkar';
 
   @override
-  String get reviewClear => 'Aday listesini iptal et';
+  String get reviewClear => 'Tüm adayları iptal et';
 
   @override
-  String get reviewClearTitle => 'Aday listesini iptal et?';
+  String get reviewClearTitle => 'Tüm adaylar çıkarılsın mı?';
 
   @override
   String get reviewClearBody =>
-      'Aday listesi temizlenecek. Galerideki fotoğraflar korunur.';
+      'Fotoğraflar galeride kalır ve Tut olarak kaydedilir. Geri al, yalnız kalan uygun kaydırmalar için kullanılabilir.';
 
   @override
   String reviewBytesSummary(int bytes, int unknown) {
@@ -559,18 +559,18 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   }
 
   @override
-  String get reviewNext => 'Sonraki sayfa';
+  String get reviewNext => 'Sonraki adaylar';
 
   @override
-  String get reviewPrevious => 'Önceki sayfa';
+  String get reviewPrevious => 'Önceki adaylar';
 
   @override
   String get reviewProtected =>
-      'Favori veya favori durumu belirsiz. Devam etmeden önce listeden çıkar.';
+      'Favori veya favori bilgisi bilinmiyor: çöp kutusu seçimine alınmaz.';
 
   @override
   String get reviewMissing =>
-      'Fotoğrafa erişilemiyor. Devam etmeden önce listeden çıkar.';
+      'Fotoğrafa erişilemiyor. İstersen adaydan çıkarabilirsin.';
 
   @override
   String get reviewLocked =>
@@ -791,4 +791,39 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   @override
   String get welcomeControls =>
       'Sağa kaydırarak veya Tut düğmesiyle fotoğrafı sakla. Sola kaydırarak veya Aday düğmesiyle inceleme listesine ekle. Taşıma öncesinde Geri al ile kararını değiştirebilirsin.';
+
+  @override
+  String reviewSummary(int count, int bytes, int unknown) {
+    return '$count aday · $bytes B bilinen boyut · $unknown boyutu bilinmiyor';
+  }
+
+  @override
+  String get reviewSizeHelp =>
+      'Boyutlar kayıtlı tahminlerdir. Henüz hiçbir fotoğraf çöp kutusuna taşınmadı.';
+
+  @override
+  String reviewPhoto(int number) {
+    return 'Fotoğraf $number';
+  }
+
+  @override
+  String get reviewPrepare => 'Seçimi kontrol et';
+
+  @override
+  String reviewSelection(int count, int protected, int missing) {
+    return '$count uygun · $protected korunan · $missing erişilemiyor. Sistem çöp kutusuna taşıma henüz kullanılamıyor.';
+  }
+
+  @override
+  String get reviewError => 'Adaylar güncellenemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get reviewBlocked =>
+      'Bu oturumda işlem kaydı var. Adaylar değiştirilemez ve yeni işlem başlatılamaz.';
+
+  @override
+  String get reviewPreviewError => 'Önizleme yüklenemedi.';
+
+  @override
+  String get reviewFinish => 'Seçimi hazırla';
 }

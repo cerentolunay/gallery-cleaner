@@ -1,3 +1,5 @@
+> Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
+
 # ENG-22 teslimi — Hata kurtarma ve doğrulama
 
 12 Aralık 2026. Yerel çalışma `feature/eng-22` dalındadır; önceki ENG-21

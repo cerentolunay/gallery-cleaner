@@ -35,6 +35,7 @@ void main() {
     sessionId: 'fixture-session',
     eventId: 'r1:3:${'a' * 32}',
     revision: 3,
+    edit: ReviewEdit.clear,
   );
   setUp(() async {
     reviews = ControlledReviewRepository();
@@ -45,14 +46,7 @@ void main() {
       ..access = accessFor(PermissionState.authorized);
     container = ProviderContainer(
       overrides: [
-        reviewControllerProvider.overrideWithValue(
-          ReviewController(
-            repository: reviews,
-            gallery: gallery,
-            gateway: const PreviewOnlyReviewGateway(),
-            newNonce: () => 'a' * 32,
-          ),
-        ),
+        reviewRepositoryProvider.overrideWithValue(reviews),
         recordDecisionProvider.overrideWithValue(
           RecordDecision(decisions, () => 'b' * 32),
         ),
@@ -77,7 +71,7 @@ void main() {
       undo.onUndo = (_) async => const Failed(Failure.storageUnavailable);
       await controller.undo(undoFixtureTarget());
       expect(container.read(swipeControllerProvider).undoRetry, isNotNull);
-      expect(await controller.editReview(command()), isFalse);
+      expect(await controller.editReviewCommand(command()), isFalse);
       expect(reviews.commands, isEmpty);
     },
   );
@@ -86,14 +80,14 @@ void main() {
     () async {
       final pending = Completer<Result<ReviewReceipt>>();
       reviews.onEdit = (_) => pending.future;
-      final write = controller.editReview(command());
+      final write = controller.editReviewCommand(command());
       expect(await controller.decide(position(), SwipeDecision.keep), isFalse);
       expect(await controller.undo(undoFixtureTarget()), isFalse);
       permissions.access = accessFor(PermissionState.denied);
       await container.read(galleryPermissionProvider.notifier).refresh();
       permissions.access = accessFor(PermissionState.authorized);
       await container.read(galleryPermissionProvider.notifier).refresh();
-      expect(await controller.editReview(command()), isFalse);
+      expect(await controller.editReviewCommand(command()), isFalse);
       expect(reviews.commands.length, 1);
       expect(reviews.guards.single(), isFalse);
       pending.complete(const Failed(Failure.galleryUnavailable));
@@ -105,7 +99,7 @@ void main() {
     final pending = Completer<Result<DecisionReceipt>>();
     decisions.onRecord = (_) => pending.future;
     final write = controller.decide(position(), SwipeDecision.keep);
-    expect(await controller.editReview(command()), isFalse);
+    expect(await controller.editReviewCommand(command()), isFalse);
     expect(reviews.commands, isEmpty);
     pending.complete(const Failed(Failure.galleryUnavailable));
     await write;
@@ -114,7 +108,7 @@ void main() {
     final pending = Completer<Result<UndoReceipt>>();
     undo.onUndo = (_) => pending.future;
     final write = controller.undo(undoFixtureTarget());
-    expect(await controller.editReview(command()), isFalse);
+    expect(await controller.editReviewCommand(command()), isFalse);
     expect(reviews.commands, isEmpty);
     pending.complete(const Failed(Failure.galleryUnavailable));
     await write;
@@ -124,12 +118,12 @@ void main() {
     () async {
       reviews.onEdit = (_) async => const Failed(Failure.storageUnavailable);
       final c = command();
-      expect(await controller.editReview(c), isFalse);
+      expect(await controller.editReviewCommand(c), isFalse);
       await Future<void>.delayed(Duration.zero);
       expect(reviews.commands.length, 1);
       expect(await controller.decide(position(), SwipeDecision.keep), isFalse);
       expect(await controller.undo(undoFixtureTarget()), isFalse);
-      expect(await controller.editReview(command()), isFalse);
+      expect(await controller.editReviewCommand(command()), isFalse);
       reviews.onEdit = null;
       expect(await controller.retry(), isTrue);
       expect(reviews.commands.last, same(c));
@@ -142,16 +136,15 @@ void main() {
       decisions.onRecord = (_) async =>
           const Failed(Failure.storageUnavailable);
       await controller.decide(position(), SwipeDecision.keep);
-      expect(await controller.editReview(command()), isFalse);
+      expect(await controller.editReviewCommand(command()), isFalse);
       expect(reviews.commands, isEmpty);
     },
   );
   test(
     'mismatched receipt stays uncertain and denied access never submits',
     () async {
-      reviews.onEdit = (_) async =>
-          const Success(ReviewReceipt(eventId: 'wrong', changed: 1));
-      expect(await controller.editReview(command()), isFalse);
+      reviews.onEdit = (_) async => const Success(ReviewReceipt('wrong', 1));
+      expect(await controller.editReviewCommand(command()), isFalse);
       expect(container.read(swipeControllerProvider).reviewRetry, isNotNull);
       permissions.access = accessFor(PermissionState.denied);
       await container.read(galleryPermissionProvider.notifier).refresh();

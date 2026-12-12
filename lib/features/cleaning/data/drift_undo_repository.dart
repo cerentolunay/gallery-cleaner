@@ -171,6 +171,9 @@ final class DriftUndoRepository implements UndoRepository {
           'JOIN media_ref m ON m.id = e.media_id '
           'WHERE e.session_id = ? AND e.undo_target IS NULL AND e.new_decision IS NOT NULL '
           'AND NOT EXISTS (SELECT 1 FROM decision_event u WHERE u.undo_target = e.event_id) '
+          "AND e.event_id NOT GLOB 'r1:*' "
+          'AND NOT EXISTS (SELECT 1 FROM decision_event r WHERE r.session_id = e.session_id '
+          "AND r.media_id = e.media_id AND r.event_id GLOB 'r1:*' AND r.sequence > e.sequence) "
           'ORDER BY e.sequence DESC LIMIT 1',
           variables: [Variable<String>(sessionId)],
         )

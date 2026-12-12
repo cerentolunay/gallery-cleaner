@@ -1,3 +1,5 @@
+> Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
+
 # ENG-24 teslimi — Sonuç ve geçmiş
 
 12 Aralık 2026. Yerel çalışma `feature/eng-24` dalındadır; ENG-23 ve önceki

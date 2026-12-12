@@ -111,9 +111,6 @@ void main() {
   ]) {
     testWidgets('$path is reachable and back returns home', (tester) async {
       await h.open(tester);
-      await tester.scrollUntilVisible(find.text(label), 200);
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(h.path, path);
@@ -132,7 +129,6 @@ void main() {
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Photo access'));
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Photo access'));
       await tester.pumpAndSettle();
       expect(h.path, '/permission');
@@ -248,14 +244,14 @@ void main() {
     },
   );
 
-  testWidgets('review back returns to its session without pausing it', (
+  testWidgets('finished review back returns home without pausing it', (
     tester,
   ) async {
     h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
     await h.open(tester, initial: '/session/a/review');
     await tester.tap(find.byTooltip('Back').last);
     await tester.pumpAndSettle();
-    expect(h.path, '/session/a');
+    expect(h.path, '/home');
     expect(h.repository.pauseCalls, 0);
   });
 
@@ -420,12 +416,11 @@ void main() {
     (tester) async {
       h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
       await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
-      await tester.ensureVisible(find.text('Continue to confirmation'));
-      await tester.tap(find.text('Continue to confirmation'));
+      await tester.tap(find.text('Check selection'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(
-        find.textContaining('This app never permanently deletes your photos.'),
+        find.textContaining('System trash is not available yet.'),
         findsOneWidget,
       );
       final button = tester.widget<FilledButton>(
@@ -575,8 +570,7 @@ void main() {
   ) async {
     h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
     await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
-    await tester.ensureVisible(find.text('Continue to confirmation'));
-    await tester.tap(find.text('Continue to confirmation'));
+    await tester.tap(find.text('Check selection'));
     await tester.pumpAndSettle();
     h.permissions.access = accessFor(PermissionState.denied);
     await h.container.read(galleryPermissionProvider.notifier).refresh();

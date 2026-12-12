@@ -1,3 +1,5 @@
+> Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
+
 # ENG-21 teslimi — Toplu onay orkestrasyonu
 
 12 Aralık 2026. Yerel dal `feature/eng-21`, taban ENG-17 `ae4dbe2` ve

@@ -162,16 +162,16 @@
   "swipeReviewUnavailable": "Adayları inceleme şu anda kullanılamıyor.",
   "reviewEmpty": "İncelenecek aday yok.",
   "reviewLoadError": "Aday listesi yüklenemedi. Tekrar deneyebilirsin.",
-  "reviewRemove": "Listeden çıkar",
-  "reviewClear": "Aday listesini iptal et",
-  "reviewClearTitle": "Aday listesini iptal et?",
-  "reviewClearBody": "Aday listesi temizlenecek. Galerideki fotoğraflar korunur.",
+  "reviewRemove": "Adaydan çıkar",
+  "reviewClear": "Tüm adayları iptal et",
+  "reviewClearTitle": "Tüm adaylar çıkarılsın mı?",
+  "reviewClearBody": "Fotoğraflar galeride kalır ve Tut olarak kaydedilir. Geri al, yalnız kalan uygun kaydırmalar için kullanılabilir.",
   "reviewBytesSummary": "Bilinen boyut (tahmini): {bytes} bayt. Boyutu bilinmeyen: {unknown}.",
   "reviewPhotoLabel": "Fotoğraf {number}",
-  "reviewNext": "Sonraki sayfa",
-  "reviewPrevious": "Önceki sayfa",
-  "reviewProtected": "Favori veya favori durumu belirsiz. Devam etmeden önce listeden çıkar.",
-  "reviewMissing": "Fotoğrafa erişilemiyor. Devam etmeden önce listeden çıkar.",
+  "reviewNext": "Sonraki adaylar",
+  "reviewPrevious": "Önceki adaylar",
+  "reviewProtected": "Favori veya favori bilgisi bilinmiyor: çöp kutusu seçimine alınmaz.",
+  "reviewMissing": "Fotoğrafa erişilemiyor. İstersen adaydan çıkarabilirsin.",
   "reviewLocked": "Bu oturum sistem işlemi nedeniyle düzenlenemiyor.",
   "reviewSaving": "Aday listesi kaydediliyor. Lütfen bekle.",
   "reviewUnconfirmed": "Liste güncellemesi doğrulanamadı. Devam etmeden önce yeniden dene.",
@@ -316,5 +316,47 @@
   "settingsHistoryRetention": "Oturum geçmişi bu cihazda saklanır. Tamamlanmış yerel kayıtları Geçmiş ekranından temizleyebilirsin; bu işlem fotoğrafları değiştirmez.",
   "settingsPrivacy": "Fotoğraflar cihazda işlenir. Hesap veya sunucuya yükleme yoktur. Fotoğraf erişimini sistem ayarlarından yönetebilirsin.",
   "welcomePrivacy": "Fotoğrafların cihazında kalır. Hesap veya sunucuya yükleme yoktur. Fotoğraf iznini daha sonra sistem ayarlarından değiştirebilirsin.",
-  "welcomeControls": "Sağa kaydırarak veya Tut düğmesiyle fotoğrafı sakla. Sola kaydırarak veya Aday düğmesiyle inceleme listesine ekle. Taşıma öncesinde Geri al ile kararını değiştirebilirsin."
+  "welcomeControls": "Sağa kaydırarak veya Tut düğmesiyle fotoğrafı sakla. Sola kaydırarak veya Aday düğmesiyle inceleme listesine ekle. Taşıma öncesinde Geri al ile kararını değiştirebilirsin.",
+  "reviewSummary": "{count} aday · {bytes} B bilinen boyut · {unknown} boyutu bilinmiyor",
+  "@reviewSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "bytes": {
+        "type": "int"
+      },
+      "unknown": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSizeHelp": "Boyutlar kayıtlı tahminlerdir. Henüz hiçbir fotoğraf çöp kutusuna taşınmadı.",
+  "reviewPhoto": "Fotoğraf {number}",
+  "@reviewPhoto": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewPrepare": "Seçimi kontrol et",
+  "reviewSelection": "{count} uygun · {protected} korunan · {missing} erişilemiyor. Sistem çöp kutusuna taşıma henüz kullanılamıyor.",
+  "@reviewSelection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "protected": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewError": "Adaylar güncellenemedi. Tekrar deneyebilirsin.",
+  "reviewBlocked": "Bu oturumda işlem kaydı var. Adaylar değiştirilemez ve yeni işlem başlatılamaz.",
+  "reviewPreviewError": "Önizleme yüklenemedi.",
+  "reviewFinish": "Seçimi hazırla"
 }

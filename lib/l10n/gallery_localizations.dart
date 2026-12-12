@@ -974,25 +974,25 @@ abstract class GalleryLocalizations {
   /// No description provided for @reviewRemove.
   ///
   /// In en, this message translates to:
-  /// **'Remove from list'**
+  /// **'Remove candidate'**
   String get reviewRemove;
 
   /// No description provided for @reviewClear.
   ///
   /// In en, this message translates to:
-  /// **'Cancel candidate list'**
+  /// **'Cancel all candidates'**
   String get reviewClear;
 
   /// No description provided for @reviewClearTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cancel the candidate list?'**
+  /// **'Remove all candidates?'**
   String get reviewClearTitle;
 
   /// No description provided for @reviewClearBody.
   ///
   /// In en, this message translates to:
-  /// **'The candidate list will be cleared. Photos in your library will be kept.'**
+  /// **'Photos stay in your gallery and are saved as Keep. Undo applies only to remaining eligible swipes.'**
   String get reviewClearBody;
 
   /// No description provided for @reviewBytesSummary.
@@ -1010,25 +1010,25 @@ abstract class GalleryLocalizations {
   /// No description provided for @reviewNext.
   ///
   /// In en, this message translates to:
-  /// **'Next page'**
+  /// **'Next candidates'**
   String get reviewNext;
 
   /// No description provided for @reviewPrevious.
   ///
   /// In en, this message translates to:
-  /// **'Previous page'**
+  /// **'Previous candidates'**
   String get reviewPrevious;
 
   /// No description provided for @reviewProtected.
   ///
   /// In en, this message translates to:
-  /// **'Favorite or favorite status unavailable. Remove it before continuing.'**
+  /// **'Favorite or unknown favorite status: excluded from trash selection.'**
   String get reviewProtected;
 
   /// No description provided for @reviewMissing.
   ///
   /// In en, this message translates to:
-  /// **'Photo unavailable. Remove it before continuing.'**
+  /// **'Photo unavailable. You can remove it from candidates.'**
   String get reviewMissing;
 
   /// No description provided for @reviewLocked.
@@ -1372,6 +1372,60 @@ abstract class GalleryLocalizations {
   /// In en, this message translates to:
   /// **'Swipe right or choose Keep to keep a photo. Swipe left or choose Candidate to add it to your review list. Use Undo to change your choice before moving photos.'**
   String get welcomeControls;
+
+  /// No description provided for @reviewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} candidates · {bytes} B known size · {unknown} unknown sizes'**
+  String reviewSummary(int count, int bytes, int unknown);
+
+  /// No description provided for @reviewSizeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes are cached estimates. No photos have been moved to trash.'**
+  String get reviewSizeHelp;
+
+  /// No description provided for @reviewPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number}'**
+  String reviewPhoto(int number);
+
+  /// No description provided for @reviewPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Check selection'**
+  String get reviewPrepare;
+
+  /// No description provided for @reviewSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} eligible · {protected} protected · {missing} unavailable. System trash is not available yet.'**
+  String reviewSelection(int count, int protected, int missing);
+
+  /// No description provided for @reviewError.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidates could not be updated. You can retry.'**
+  String get reviewError;
+
+  /// No description provided for @reviewBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This session has an operation record. Candidates cannot be changed and no new operation can start.'**
+  String get reviewBlocked;
+
+  /// No description provided for @reviewPreviewError.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview unavailable.'**
+  String get reviewPreviewError;
+
+  /// No description provided for @reviewFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare selection'**
+  String get reviewFinish;
 }
 
 class _GalleryLocalizationsDelegate

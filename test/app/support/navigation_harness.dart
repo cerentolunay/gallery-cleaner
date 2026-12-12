@@ -1,3 +1,5 @@
+import 'package:gallery_cleaner/features/cleaning/application/session_controller.dart';
+import 'package:gallery_cleaner/features/cleaning/session_providers.dart';
 import 'package:gallery_cleaner/features/cleaning/application/swipe_controller.dart';
 import 'package:gallery_cleaner/features/cleaning/application/undo_decision.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/undo_repository.dart';
@@ -213,15 +215,11 @@ class NavigationHarness {
             hasCandidate: reviewCandidate,
           ),
         ),
-        reviewControllerProvider.overrideWithValue(
-          ReviewController(
-            repository: NavigationReviewRepository(
-              hasCandidate: reviewCandidate,
-            ),
-            gallery: FakeGalleryRepository(),
-            gateway: const PreviewOnlyReviewGateway(),
-            newNonce: () => '0' * 32,
-          ),
+        sessionControllerProvider.overrideWithValue(
+          SessionController(_NavigationSessions(repository)),
+        ),
+        reviewRepositoryProvider.overrideWithValue(
+          NavigationReviewRepository(hasCandidate: reviewCandidate),
         ),
         undoTargetProvider.overrideWith((ref, id) async => undoTarget),
         if (undoRepository != null)
@@ -292,18 +290,15 @@ ReviewPage navigationReviewPage(String id, {required bool hasCandidate}) {
     isFavorite: false,
   );
   return ReviewPage(
-    summary: ReviewSummary(
-      sessionId: id,
-      revision: 1,
-      count: hasCandidate ? 1 : 0,
-      knownBytes: hasCandidate ? 2048 : 0,
-      unknownSizes: 0,
-      editable: true,
-    ),
-    items: hasCandidate
-        ? [ReviewItem(ordinal: 0, stored: media, current: media)]
-        : [],
-    hasMore: false,
+    sessionId: id,
+    revision: 1,
+    count: hasCandidate ? 1 : 0,
+    knownBytes: hasCandidate ? 2048 : 0,
+    unknownSizes: 0,
+    items: hasCandidate ? [ReviewItem(0, media)] : [],
+    nextAfter: null,
+    blocked: false,
+    hasRemainingPhotos: false,
   );
 }
 
@@ -311,10 +306,26 @@ class NavigationReviewRepository implements ReviewRepository {
   NavigationReviewRepository({required this.hasCandidate});
   final bool hasCandidate;
   @override
-  Future<Result<ReviewPage>> page(
-    ReviewRequest request, {
-    int limit = 50,
-  }) async => Success(
+  Future<Result<ReviewSelection>> prepare(
+    String id,
+    int revision, {
+    required DecisionGuard isCurrent,
+  }) async => isCurrent()
+      ? Success(
+          ReviewSelection(
+            sessionId: id,
+            revision: revision,
+            items: navigationReviewPage(
+              id,
+              hasCandidate: hasCandidate,
+            ).items.map((item) => item.media),
+            protectedCount: 0,
+            missingCount: 0,
+          ),
+        )
+      : const Failed(Failure.galleryUnavailable);
+  @override
+  Future<Result<ReviewPage>> page(ReviewPageKey request) async => Success(
     navigationReviewPage(request.sessionId, hasCandidate: hasCandidate),
   );
   @override
@@ -322,4 +333,46 @@ class NavigationReviewRepository implements ReviewRepository {
     ReviewCommand command, {
     required DecisionGuard isCurrent,
   }) async => const Failed(Failure.busy);
+}
+
+class _NavigationSessions implements SessionRepository {
+  const _NavigationSessions(this.repository);
+  final FakeNavigationRepository repository;
+  @override
+  Future<Result<CleaningSession?>> load(String id) => repository.load(id);
+  @override
+  Future<Result<CleaningSession>> transition(
+    String id,
+    SessionTransition command, {
+    required int expectedRevision,
+  }) async {
+    final before = repository.sessions[id];
+    final next = before == null
+        ? null
+        : SessionTransitionPolicy.next(before.status, command);
+    if (before == null || next == null || before.revision != expectedRevision) {
+      return const Failed(Failure.staleRevision);
+    }
+    final after = CleaningSession(
+      id: id,
+      filter: before.filter,
+      status: next,
+      revision: before.revision + 1,
+      createdAt: before.createdAt,
+      updatedAt: before.updatedAt,
+      cursor: before.cursor,
+    );
+    repository.sessions[id] = after;
+    return Success(after);
+  }
+
+  @override
+  Future<Result<SessionPosition?>> position(String id) async =>
+      repository.forbidden();
+  @override
+  Future<Result<CleaningSession>> start(
+    GalleryFilter filter, {
+    SnapshotCancellation? cancellation,
+    void Function(int)? onProgress,
+  }) async => repository.forbidden();
 }

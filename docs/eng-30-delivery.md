@@ -1,3 +1,5 @@
+> Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
+
 # MVP 1 yerel geliştirme teslimi
 
 12 Aralık 2026. Birleşik kaynak `feature/eng30` dalında, `.worktrees/eng-30`

@@ -12,7 +12,7 @@ DB'den keşfedilir; tema ve TR/EN dil tercihi kalıcıdır. [Resume](docs/resume
 Swipe yalnız karar kaydeder. Android sistem taşıma orkestrasyonu ve salt okunur
 kurtarma kodu vardır; ürün taşıma kapısı gerçek sistem kabulüne kadar kapalıdır.
 iOS native desteği BLOCKED'dır. Yerel geliştirme ile mağaza yayını farklı
-aşamalardır: [son teslim](docs/eng-30-delivery.md), [açık kapılar](docs/known-issues.md),
+aşamalardır: [güncel teslim](docs/mvp-completion-review.md), [açık kapılar](docs/known-issues.md),
 [gereksinim–test matrisi](docs/traceability.md).
 
 Projeyi Flutter 3.44.0 ve Dart 3.12.0 ile doğrulayın. Depo kökünde şu komutları çalıştırın.
@@ -127,4 +127,4 @@ Yedi tablo, ilişkiler, transaction bütünlüğü ve v1 snapshot doğrulaması 
 
 ## ENG-14 temizlik oturumu
 
-Filtre önizlemesinden Devam, metadata listesini sayfalı hazırlayıp sabit sıra ve cursor ile tek transaction'da kaydeder. Hazırlık iptal edilebilir; yarım ACTIVE oturum bırakılmaz. [Oturum, geçişler ve doğrulama sınırları](docs/cleaning-sessions.md). Home #49, fotoğraf kartı/swipe ENG-15 ve açılışta oturumu otomatik bulma ENG-23 henüz tamamlanmadı; session route'u geliştirme yer tutucusudur.
+Filtre önizlemesinden Devam, metadata listesini sayfalı hazırlayıp sabit sıra ve cursor ile tek transaction'da kaydeder. Hazırlık iptal edilebilir; yarım ACTIVE oturum bırakılmaz. [Oturum, geçişler ve doğrulama sınırları](docs/cleaning-sessions.md). Home ve gerçek swipe/karar/undo/Review akışı mevcuttur; cold-start discovery ve kalıcı tercihler sonraki teslimle bağlandı. [Güncel teslim ve açık kapılar](docs/mvp-completion-review.md).

@@ -133,7 +133,11 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
         widget.screen == AppScreen.review &&
         ref.watch(swipeControllerProvider).busy;
     if (widget.screen == AppScreen.session) {
-      return SwipeScreen(sessionId: widget.session!.id, onBack: _back);
+      return SwipeScreen(
+        sessionId: widget.session!.id,
+        onBack: _back,
+        onReview: (session) => context.go(AppRoutes.review(session.id)),
+      );
     }
     if (widget.screen == AppScreen.result) {
       return PopScope(
@@ -164,7 +168,19 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
     if (widget.screen == AppScreen.review) {
       return ReviewScreen(
         sessionId: widget.session!.id,
-        onBack: _back,
+        onBack: (session) => context.go(
+          ref.read(swipeControllerProvider).trashInDoubt ||
+                  {
+                    CleaningSessionStatus.completed,
+                    CleaningSessionStatus.partial,
+                    CleaningSessionStatus.executing,
+                    CleaningSessionStatus.recoveryRequired,
+                  }.contains(session.status)
+              ? AppRoutes.result(session.id)
+              : session.cursor == null
+              ? AppRoutes.home
+              : AppRoutes.session(session.id),
+        ),
         onUndone: () {
           if (mounted &&
               GoRouter.of(context).state.uri.path ==

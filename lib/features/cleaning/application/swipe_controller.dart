@@ -1,3 +1,5 @@
+import '../session_providers.dart';
+import '../domain/cleaning_session.dart';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -121,6 +123,8 @@ final class SwipeWriteState {
   final String? trashSessionId;
   final TrashExecutionReport? trashReport;
   final bool trashInDoubt;
+  bool get unresolved =>
+      retry != null || undoRetry != null || reviewRetry != null || trashInDoubt;
 }
 
 // Application lifetime, not card/provider-read lifetime: access changes, route
@@ -144,6 +148,7 @@ class SwipeController extends Notifier<SwipeWriteState> {
         );
         ref.invalidate(swipeSnapshotProvider);
         ref.invalidate(reviewPageProvider);
+        ref.read(reviewEpochProvider.notifier).changed();
         ref.invalidate(undoTargetProvider);
       }
     });
@@ -180,7 +185,10 @@ class SwipeController extends Notifier<SwipeWriteState> {
   Future<bool> retry() async {
     if (state.trashInDoubt || _recoveryBlocked) return false;
     if (state.reviewRetry case final command?) {
-      return editReview(command);
+      if (state.busy || !ref.read(galleryPermissionProvider).canRead) {
+        return false;
+      }
+      return _reviewWrite(command);
     }
     if (state.undoRetry != null) {
       if (state.busy || !ref.read(galleryPermissionProvider).canRead) {
@@ -223,6 +231,7 @@ class SwipeController extends Notifier<SwipeWriteState> {
       ref.invalidate(swipeSnapshotProvider(command.sessionId));
       ref.invalidate(undoTargetProvider(command.sessionId));
       ref.invalidate(reviewPageProvider);
+      ref.read(reviewEpochProvider.notifier).changed();
       ref.read(recentSessionProvider.notifier).remember(command.sessionId);
       return true;
     }
@@ -293,6 +302,7 @@ class SwipeController extends Notifier<SwipeWriteState> {
       ref.invalidate(swipeSnapshotProvider(command.sessionId));
       ref.invalidate(undoTargetProvider(command.sessionId));
       ref.invalidate(reviewPageProvider);
+      ref.read(reviewEpochProvider.notifier).changed();
       ref.read(recentSessionProvider.notifier).remember(command.sessionId);
       return true;
     }
@@ -313,16 +323,36 @@ class SwipeController extends Notifier<SwipeWriteState> {
     return false;
   }
 
-  Future<bool> editReview(ReviewCommand command) async {
+  Future<bool> editReview(ReviewPage page, {MediaId? remove}) async {
     if (state.busy ||
-        state.trashInDoubt ||
+        state.unresolved ||
         _recoveryBlocked ||
-        state.retry != null ||
-        state.undoRetry != null ||
-        (state.reviewRetry != null && !identical(state.reviewRetry, command)) ||
+        !ref.read(galleryPermissionProvider).canRead ||
+        page.blocked) {
+      return false;
+    }
+    return _reviewWrite(
+      ReviewCommand(
+        sessionId: page.sessionId,
+        revision: page.revision,
+        eventId: 'r1:${page.revision}:${ref.read(decisionNonceProvider)()}',
+        edit: remove == null ? ReviewEdit.clear : ReviewEdit.remove,
+        mediaId: remove,
+      ),
+    );
+  }
+
+  Future<bool> editReviewCommand(ReviewCommand command) async {
+    if (state.busy ||
+        state.unresolved ||
+        _recoveryBlocked ||
         !ref.read(galleryPermissionProvider).canRead) {
       return false;
     }
+    return _reviewWrite(command);
+  }
+
+  Future<bool> _reviewWrite(ReviewCommand command) async {
     final access = ref.read(galleryPermissionProvider);
     final scope = ref.read(galleryReadScopeProvider);
     bool current() =>
@@ -332,42 +362,130 @@ class SwipeController extends Notifier<SwipeWriteState> {
         identical(ref.read(galleryReadScopeProvider), scope);
     state = SwipeWriteState(
       busy: true,
-      reviewSessionId: command.sessionId,
       reviewRetry: state.reviewRetry,
-      committed: state.committed,
+      reviewSessionId: command.sessionId,
     );
     Result<ReviewReceipt> result;
     try {
       result = await ref
-          .read(reviewControllerProvider)
+          .read(reviewRepositoryProvider)
           .edit(command, isCurrent: current);
     } catch (_) {
       result = const Failed(Failure.storageUnavailable);
     }
     if (!ref.mounted) return result is Success<ReviewReceipt>;
-    if (result is Success<ReviewReceipt> &&
-        result.value.eventId == command.eventId &&
-        result.value.changed > 0) {
-      state = const SwipeWriteState();
-      ref.invalidate(reviewPageProvider);
-      ref.invalidate(swipeSnapshotProvider(command.sessionId));
-      ref.invalidate(undoTargetProvider(command.sessionId));
-      ref.read(recentSessionProvider.notifier).remember(command.sessionId);
-      return true;
-    }
+    final saved =
+        result is Success<ReviewReceipt> &&
+        result.value.eventId == command.eventId;
     final failure = result is Failed<ReviewReceipt>
         ? result.failure
         : Failure.storageUnavailable;
-    state = SwipeWriteState(
-      reviewSessionId: command.sessionId,
-      reviewRetry: failure == Failure.storageUnavailable ? command : null,
-      failure: failure,
-      committed: state.committed,
-    );
-    if (failure != Failure.storageUnavailable) {
-      ref.invalidate(reviewPageProvider);
+    state = saved
+        ? const SwipeWriteState()
+        : SwipeWriteState(
+            reviewSessionId: command.sessionId,
+            failure: failure,
+            reviewRetry: failure == Failure.storageUnavailable ? command : null,
+          );
+    ref.invalidate(swipeSnapshotProvider(command.sessionId));
+    ref.invalidate(undoTargetProvider(command.sessionId));
+    ref.invalidate(reviewPageProvider);
+    ref.read(reviewEpochProvider.notifier).changed();
+    if (saved) {
+      ref.read(recentSessionProvider.notifier).remember(command.sessionId);
     }
-    return false;
+    return saved;
+  }
+
+  Future<CleaningSession?> openReview(String id) async {
+    if (state.busy ||
+        state.unresolved ||
+        _recoveryBlocked ||
+        !ref.read(galleryPermissionProvider).canRead) {
+      return null;
+    }
+    state = const SwipeWriteState(busy: true);
+    Result<CleaningSession> result;
+    try {
+      result = await ref.read(sessionControllerProvider).review(id);
+    } catch (_) {
+      result = const Failed(Failure.storageUnavailable);
+    }
+    if (!ref.mounted) return null;
+    state = result is Success<CleaningSession>
+        ? const SwipeWriteState()
+        : SwipeWriteState(failure: (result as Failed<CleaningSession>).failure);
+    ref.invalidate(swipeSnapshotProvider(id));
+    ref.invalidate(reviewPageProvider);
+    ref.read(reviewEpochProvider.notifier).changed();
+    return result is Success<CleaningSession> ? result.value : null;
+  }
+
+  Future<CleaningSession?> leaveReview(String id) async {
+    final recovery = ref.read(trashRecoveryControllerProvider);
+    if (state.busy ||
+        state.retry != null ||
+        state.undoRetry != null ||
+        state.reviewRetry != null ||
+        recovery.busy ||
+        !ref.read(galleryPermissionProvider).canRead) {
+      return null;
+    }
+    if (state.trashInDoubt || recovery.blocked) {
+      // A read-only exit must preserve uncertainty and must not reactivate the
+      // session, clear the global gate or send another native operation.
+      try {
+        final loaded = await ref.read(sessionControllerProvider).load(id);
+        return loaded is Success<CleaningSession?> ? loaded.value : null;
+      } catch (_) {
+        return null;
+      }
+    }
+    state = const SwipeWriteState(busy: true);
+    CleaningSession? session;
+    try {
+      final controller = ref.read(sessionControllerProvider);
+      final loaded = await controller.load(id);
+      if (loaded is Success<CleaningSession?> &&
+          loaded.value?.status == CleaningSessionStatus.review) {
+        session = loaded.value;
+        final review = await ref.read(reviewRepositoryProvider).page((
+          sessionId: id,
+          after: null,
+          revision: session!.revision,
+        ));
+        if (review is! Success<ReviewPage>) {
+          session = null;
+        } else if (!review.value.blocked && session.cursor != null) {
+          final active = await controller.returnToActive(id);
+          session = active is Success<CleaningSession> ? active.value : null;
+        }
+      } else if (loaded is Success<CleaningSession?> &&
+          loaded.value != null &&
+          {
+            CleaningSessionStatus.completed,
+            CleaningSessionStatus.partial,
+            CleaningSessionStatus.executing,
+            CleaningSessionStatus.recoveryRequired,
+          }.contains(loaded.value!.status)) {
+        session = loaded.value;
+      } else if (loaded is Success<CleaningSession?> &&
+          loaded.value?.status == CleaningSessionStatus.active &&
+          loaded.value!.cursor != null) {
+        // A lost transition acknowledgement may already have committed ACTIVE.
+        session = loaded.value;
+      }
+    } catch (_) {
+      session = null;
+    }
+    if (!ref.mounted) return null;
+    state = session == null
+        ? const SwipeWriteState(failure: Failure.storageUnavailable)
+        : const SwipeWriteState();
+    ref.invalidate(swipeSnapshotProvider(id));
+    ref.invalidate(reviewPageProvider);
+    ref.read(reviewEpochProvider.notifier).changed();
+    return session;
   }
 
   /// The dialog calls this only on its explicit confirm action. It shares the
@@ -420,6 +538,7 @@ class SwipeController extends Notifier<SwipeWriteState> {
       ref.read(trashRecoveryControllerProvider.notifier).markPending();
     }
     ref.invalidate(reviewPageProvider);
+    ref.read(reviewEpochProvider.notifier).changed();
     ref.invalidate(swipeSnapshotProvider(snapshot.sessionId));
     ref.invalidate(undoTargetProvider(snapshot.sessionId));
     ref.read(recentSessionProvider.notifier).remember(snapshot.sessionId);
@@ -471,6 +590,7 @@ class SwipeController extends Notifier<SwipeWriteState> {
     ref.invalidate(swipeSnapshotProvider(id));
     ref.invalidate(undoTargetProvider(id));
     ref.invalidate(reviewPageProvider);
+    ref.read(reviewEpochProvider.notifier).changed();
     ref.invalidate(savedSessionsPageProvider);
     if (result is Success<ResumeOutcome>) {
       ref.read(recentSessionProvider.notifier).remember(id);

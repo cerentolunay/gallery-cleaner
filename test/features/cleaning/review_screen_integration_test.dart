@@ -72,7 +72,7 @@ class ReviewHarness {
           ),
           home: ReviewScreen(
             sessionId: 'decision-fixture-session',
-            onBack: () => backs++,
+            onBack: (_) => backs++,
             onUndone: () => backs++,
           ),
         ),
@@ -97,7 +97,7 @@ class ReviewHarness {
       final page = container.read(
         reviewPageProvider((
           sessionId: 'decision-fixture-session',
-          after: -1,
+          after: null,
           revision: null,
         )),
       );
@@ -129,11 +129,11 @@ void main() {
         final h = ReviewHarness();
         await h.open(tester, language: language);
         final l = h.l10n;
-        expect(find.text(l.reviewCount(3)), findsOneWidget);
-        expect(find.text(l.reviewBytesSummary(300, 1)), findsOneWidget);
+        expect(find.text(l.reviewSummary(3, 300, 1)), findsOneWidget);
+        expect(find.text(l.reviewSizeHelp), findsOneWidget);
         await h.tap(tester, l.reviewRemove);
-        expect(find.text(l.reviewCount(2)), findsOneWidget);
-        await h.tap(tester, l.reviewContinueConfirmation);
+        expect(find.text(l.reviewSummary(2, 200, 1)), findsOneWidget);
+        await h.tap(tester, l.reviewPrepare);
         for (
           var i = 0;
           i < 100 && find.byType(AlertDialog).evaluate().isEmpty;
@@ -166,7 +166,7 @@ void main() {
           isNotNull,
         );
         expect(await tester.runAsync(() => h.f.count('decision_event')), 4);
-        expect(find.text(l.reviewCount(2)), findsOneWidget);
+        expect(find.text(l.reviewSummary(2, 200, 1)), findsOneWidget);
         await tester.runAsync(
           () => h.f.db.customStatement('DROP TRIGGER fixture_abort'),
         );
@@ -175,7 +175,7 @@ void main() {
         expect(
           tester
               .widget<FilledButton>(
-                find.widgetWithText(FilledButton, l.reviewContinueConfirmation),
+                find.widgetWithText(FilledButton, l.reviewPrepare),
               )
               .onPressed,
           isNull,
@@ -193,21 +193,24 @@ void main() {
       (tester) async {
         final h = ReviewHarness();
         await h.open(tester, favorite: favorite);
-        expect(find.text(h.l10n.reviewProtected), findsNWidgets(3));
+        expect(find.text(h.l10n.reviewProtected), findsWidgets);
+        await h.tap(tester, h.l10n.reviewPrepare);
+        expect(
+          find.textContaining(h.l10n.reviewSelection(0, 3, 0)),
+          findsOneWidget,
+        );
         expect(
           tester
               .widget<FilledButton>(
-                find.widgetWithText(
-                  FilledButton,
-                  h.l10n.reviewContinueConfirmation,
-                ),
+                find.widgetWithText(FilledButton, h.l10n.reviewPrepare),
               )
               .onPressed,
           isNull,
         );
+        await h.tap(tester, h.l10n.commonCancel);
         await h.tap(tester, h.l10n.reviewRemove);
-        expect(find.text(h.l10n.reviewCount(2)), findsOneWidget);
-        expect(h.f.gateway.snapshots, isEmpty);
+        expect(find.text(h.l10n.reviewSummary(2, 200, 1)), findsOneWidget);
+        expect(h.f.gateway.snapshots.single.media, isEmpty);
       },
     );
   }
@@ -218,7 +221,7 @@ void main() {
       final pending = Completer<Result<void>>();
       h.f.gateway.onPreview = () => pending.future;
       await h.open(tester);
-      await h.tap(tester, h.l10n.reviewContinueConfirmation);
+      await h.tap(tester, h.l10n.reviewPrepare);
       for (var i = 0; i < 100 && h.f.gateway.snapshots.isEmpty; i++) {
         await h.idle(tester);
       }
@@ -226,10 +229,7 @@ void main() {
       expect(
         tester
             .widget<FilledButton>(
-              find.widgetWithText(
-                FilledButton,
-                h.l10n.reviewContinueConfirmation,
-              ),
+              find.widgetWithText(FilledButton, h.l10n.reviewPrepare),
             )
             .onPressed,
         isNull,
@@ -258,7 +258,7 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         final h = ReviewHarness();
         await h.open(tester, language: language, dark: dark, scale: 2);
-        expect(find.text(h.l10n.reviewCount(3)), findsOneWidget);
+        expect(find.text(h.l10n.reviewSummary(3, 300, 1)), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

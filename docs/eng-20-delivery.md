@@ -1,3 +1,5 @@
+> Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
+
 # ENG-20 teslimi — iOS unsupported kapsamı
 
 12 Aralık 2026. Ayrı `feature/eng-20` dalı, ENG-17 `ae4dbe2` tabanı + ENG-18/19'un

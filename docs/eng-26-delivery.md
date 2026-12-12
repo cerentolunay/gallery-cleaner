@@ -1,3 +1,5 @@
+> Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
+
 # ENG-26 teslimi — Unit/widget regresyonları ve izlenebilirlik
 
 12 Aralık 2026. Yerel dal `feature/eng26`; ENG-25'in son snapshot'ı bu
