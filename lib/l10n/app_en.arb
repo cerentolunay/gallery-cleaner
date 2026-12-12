@@ -1,4 +1,9 @@
 {
+  "undoSaving": "Undoing your choice. Please wait.",
+  "undoError": "Your choice could not be undone. Try again.",
+  "undoLoadError": "Undo availability could not be checked. Try again.",
+  "undoUnconfirmed": "The undo result could not be confirmed. Retry undo before continuing.",
+  "undoUnavailable": "There is no eligible choice to undo right now.",
   "swipeSaving": "Saving your choice. Please wait.",
   "swipeUnconfirmed": "The save result could not be confirmed. Retry your last choice before continuing.",
   "@@locale": "en",

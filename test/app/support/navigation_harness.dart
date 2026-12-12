@@ -1,3 +1,6 @@
+import 'package:gallery_cleaner/features/cleaning/application/swipe_controller.dart';
+import 'package:gallery_cleaner/features/cleaning/application/undo_decision.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/undo_repository.dart';
 import 'dart:collection';
 import 'package:gallery_cleaner/features/cleaning/application/swipe_snapshot.dart';
 import 'package:gallery_cleaner/features/home/application/home_overview.dart';
@@ -143,12 +146,19 @@ class NavigationHarness {
     String initial = '/home',
     String locale = 'en',
     bool settle = true,
+    UndoRepository? undoRepository,
+    UndoTarget? undoTarget,
   }) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     container = ProviderContainer(
       overrides: [
+        undoTargetProvider.overrideWith((ref, id) async => undoTarget),
+        if (undoRepository != null)
+          undoDecisionProvider.overrideWithValue(
+            UndoDecision(undoRepository, () => '0' * 32),
+          ),
         launchStateSourceProvider.overrideWithValue(launch),
         galleryPermissionGatewayProvider.overrideWithValue(permissions),
         galleryRepositoryProvider.overrideWithValue(FakeGalleryRepository()),

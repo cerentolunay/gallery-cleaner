@@ -101,6 +101,36 @@ abstract class GalleryLocalizations {
     Locale('tr'),
   ];
 
+  /// No description provided for @undoSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Undoing your choice. Please wait.'**
+  String get undoSaving;
+
+  /// No description provided for @undoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice could not be undone. Try again.'**
+  String get undoError;
+
+  /// No description provided for @undoLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo availability could not be checked. Try again.'**
+  String get undoLoadError;
+
+  /// No description provided for @undoUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The undo result could not be confirmed. Retry undo before continuing.'**
+  String get undoUnconfirmed;
+
+  /// No description provided for @undoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no eligible choice to undo right now.'**
+  String get undoUnavailable;
+
   /// No description provided for @swipeSaving.
   ///
   /// In en, this message translates to:

@@ -1,3 +1,4 @@
+import 'package:gallery_cleaner/features/cleaning/application/swipe_controller.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -92,6 +93,7 @@ class Harness {
   }) async {
     container = ProviderContainer(
       overrides: [
+        undoTargetProvider.overrideWith((ref, id) async => null),
         if (staleResumeProblem)
           navigationActionsProvider.overrideWith(StaleResumeProblem.new),
         swipePositionLookupProvider.overrideWithValue((id) {

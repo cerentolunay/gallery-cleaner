@@ -1,4 +1,9 @@
 {
+  "undoSaving": "Seçimin geri alınıyor. Lütfen bekle.",
+  "undoError": "Seçimin geri alınamadı. Tekrar deneyebilirsin.",
+  "undoLoadError": "Geri alma durumu kontrol edilemedi. Tekrar deneyebilirsin.",
+  "undoUnconfirmed": "Geri alma sonucu doğrulanamadı. Devam etmeden önce geri almayı yeniden dene.",
+  "undoUnavailable": "Şu anda geri alınabilecek uygun bir seçim yok.",
   "swipeSaving": "Seçimin kaydediliyor. Lütfen bekle.",
   "swipeUnconfirmed": "Kaydetme sonucu doğrulanamadı. Devam etmeden önce son seçimini yeniden dene.",
   "@@locale": "tr",

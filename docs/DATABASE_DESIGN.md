@@ -10,6 +10,8 @@ ENG-14 [oturum sözleşmesi](cleaning-sessions.md), ayrı özel `session_snapsho
 
 ENG-16 [karar motoru](decision-engine.md), aynı v1 şeması üzerinde event/decision/cursor/revision atomikliğini, payload kontrollü idempotent receipt'i ve belirsiz commit yanıtında açık aynı-command retry'ı uygular. Native taşıma ve undo bu yazımın parçası değildir.
 
+ENG-17 [geri alma](undo-decisions.md), mevcut `decision_event.undo_target` alanıyla telafi olayı ekler; item kararını ve cursor/revision'ı aynı transaction'da geri yükler. Telafi olayları tekrar undo hedefi seçilmez. Şema/migration değişmez. Native işlem geçmişi olan oturumlar ve bitmemiş native işlem varlığı geri almayı engeller.
+
 
 ### Veritabanı şeması
 

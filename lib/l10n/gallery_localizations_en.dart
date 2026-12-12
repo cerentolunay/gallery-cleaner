@@ -9,6 +9,24 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   GalleryLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get undoSaving => 'Undoing your choice. Please wait.';
+
+  @override
+  String get undoError => 'Your choice could not be undone. Try again.';
+
+  @override
+  String get undoLoadError =>
+      'Undo availability could not be checked. Try again.';
+
+  @override
+  String get undoUnconfirmed =>
+      'The undo result could not be confirmed. Retry undo before continuing.';
+
+  @override
+  String get undoUnavailable =>
+      'There is no eligible choice to undo right now.';
+
+  @override
   String get swipeSaving => 'Saving your choice. Please wait.';
 
   @override

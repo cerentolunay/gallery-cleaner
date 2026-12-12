@@ -9,6 +9,24 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   GalleryLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get undoSaving => 'Seçimin geri alınıyor. Lütfen bekle.';
+
+  @override
+  String get undoError => 'Seçimin geri alınamadı. Tekrar deneyebilirsin.';
+
+  @override
+  String get undoLoadError =>
+      'Geri alma durumu kontrol edilemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get undoUnconfirmed =>
+      'Geri alma sonucu doğrulanamadı. Devam etmeden önce geri almayı yeniden dene.';
+
+  @override
+  String get undoUnavailable =>
+      'Şu anda geri alınabilecek uygun bir seçim yok.';
+
+  @override
   String get swipeSaving => 'Seçimin kaydediliyor. Lütfen bekle.';
 
   @override

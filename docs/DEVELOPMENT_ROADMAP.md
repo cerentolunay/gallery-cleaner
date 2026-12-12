@@ -573,7 +573,9 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-17 — Undo
 
-**Planlanan gün:** 17 | **Bağımlılık:** ENG-16 | **Branch:** `feature/eng-17` | **Durum:** TODO
+**Planlanan gün:** 17 | **Bağımlılık:** ENG-16 | **Branch:** `feature/eng-17` | **Durum:** IN PROGRESS — yerel uygulama/test; Android cihaz kabulü ertelendi
+
+ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya issue kapanışı değildir. LIFO telafi, rollback/idempotency, ortak yazım kilidi ve incelemeden dönüş uygulanmıştır. [Sözleşme](undo-decisions.md), [teslim/PR taslağı](eng-17-delivery.md), [test kanıtı](test-evidence.md). Android **NOT RUN**, iOS **BLOCKED**; tam kabul tamamlanmış sayılmaz.
 
 **Amaç:** Yanlış kaydırmayı güvenle geri al.
 

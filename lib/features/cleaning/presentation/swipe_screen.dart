@@ -14,6 +14,7 @@ import '../domain/cleaning_session.dart';
 import '../domain/session_repository.dart';
 import '../domain/swipe_decision.dart';
 import 'widgets/photo_card.dart';
+import 'widgets/undo_action.dart';
 
 typedef SessionPhotoDecision =
     Future<bool> Function(SessionPosition position, SwipeDecision decision);
@@ -172,6 +173,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
             enabled:
                 !busy &&
                 write.retry == null &&
+                write.undoRetry == null &&
                 value.position.session.status == CleaningSessionStatus.active &&
                 _accepted != decisionKey(value.position) &&
                 write.committed != decisionKey(value.position),
@@ -203,12 +205,6 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
             ),
           Text(l10n.candidateHelp),
           GalleryAction(
-            label: l10n.swpAction3,
-            onPressed: null,
-            disabledReason: l10n.swipeUndoUnavailable,
-            kind: GalleryActionKind.secondary,
-          ),
-          GalleryAction(
             label: l10n.reviewTitle,
             onPressed: null,
             disabledReason: l10n.swipeReviewUnavailable,
@@ -217,6 +213,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
         ]);
       }
     }
+    children.add(UndoAction(sessionId: sessionId, disabled: _pending));
     if (write.retry != null && access.canRead) {
       children.addAll([
         GalleryNotice(
@@ -232,7 +229,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
         ),
       ]);
     }
-    if (busy) {
+    if (busy && !write.undoing) {
       children.add(GalleryNotice(message: l10n.swipeSaving, announce: true));
     }
     if (problem == NavigationProblem.pauseFailed) {

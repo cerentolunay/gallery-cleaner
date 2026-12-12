@@ -538,6 +538,26 @@
     "swipeUnconfirmed": {
       "copyKey": null,
       "origin": "ENG-16 atomic decision busy / unconfirmed commit; docs/design/copy.md"
+    },
+    "undoSaving": {
+      "copyKey": null,
+      "origin": "ENG-17 undo states; docs/design/copy.md"
+    },
+    "undoError": {
+      "copyKey": null,
+      "origin": "ENG-17 undo states; docs/design/copy.md"
+    },
+    "undoLoadError": {
+      "copyKey": null,
+      "origin": "ENG-17 undo states; docs/design/copy.md"
+    },
+    "undoUnconfirmed": {
+      "copyKey": null,
+      "origin": "ENG-17 undo states; docs/design/copy.md"
+    },
+    "undoUnavailable": {
+      "copyKey": null,
+      "origin": "ENG-17 undo states; docs/design/copy.md"
     }
   },
   "adaptations": {

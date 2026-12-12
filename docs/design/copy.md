@@ -322,4 +322,16 @@ Spec0.8/token0.2; SWP-LOCKED / SWP-DB. Mevcut `swipeDecisionError`, yalnız yaz�
 | swipeSaving | Seçimin kaydediliyor. Lütfen bekle. | Saving your choice. Please wait. |
 | swipeUnconfirmed | Kaydetme sonucu doğrulanamadı. Devam etmeden önce son seçimini yeniden dene. | The save result could not be confirmed. Retry your last choice before continuing. |
 
-`commonRetry` açık kullanıcı girişidir, otomatik tekrar değildir. Tut/Aday kontrolleri belirsiz command çözülene kadar kapalıdır. Undo/review için mevcut unavailable metinleri korunur. Fotoğraf galeride kalır; native taşıma sonucu veya kazanılan alan iddiası yoktur.
+`commonRetry` açık kullanıcı girişidir, otomatik tekrar değildir. Tut/Aday kontrolleri belirsiz command çözülene kadar kapalıdır. Bu ENG-16 kapsamındaki undo/review unavailable metinleri ENG-17'de geri alma için aşağıdaki durumlarla genişletilir. Fotoğraf galeride kalır; native taşıma sonucu veya kazanılan alan iddiası yoktur.
+
+## ENG-17 · Geri alma
+
+Spec0.8/token0.2 korunur. `swpAction3` uygun son kararı geri alır; `commonRetry` yalnız açık girişle aynı command'ı yeniden dener. Belirsiz sonuçta diğer kararlar kapalıdır. Sistem çöp kutusundan geri getirme vaadi yoktur. `l10n-key-map.json` eşlemesi günceldir.
+
+| ARB key | TR | EN |
+|---|---|---|
+| `undoSaving` | Seçimin geri alınıyor. Lütfen bekle. | Undoing your choice. Please wait. |
+| `undoError` | Seçimin geri alınamadı. Tekrar deneyebilirsin. | Your choice could not be undone. Try again. |
+| `undoLoadError` | Geri alma durumu kontrol edilemedi. Tekrar deneyebilirsin. | Undo availability could not be checked. Try again. |
+| `undoUnconfirmed` | Geri alma sonucu doğrulanamadı. Devam etmeden önce geri almayı yeniden dene. | The undo result could not be confirmed. Retry undo before continuing. |
+| `undoUnavailable` | Şu anda geri alınabilecek uygun bir seçim yok. | There is no eligible choice to undo right now. |
