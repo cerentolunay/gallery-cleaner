@@ -1113,3 +1113,11 @@ hazırlık assertion'ında durdu; bekleme düzeltilince bütün kontroller PASS 
 Geçici stay-awake 0'a geri alınıp doğrulandı. Normal APK eski paket üzerine
 kurulmadı. Sistem penceresi sırasında process death, ürün DB/oturum kurtarma,
 iOS ve yayın kabulü bu sonuçtan çıkarılamaz. [Komutlar, sınırlar, risk ve sonuç](eng19-lifecycle-recovery.md).
+
+ENG-19 kaynak commit'i `5e0bb810d2d47e4602b7b9e867d6dea84fbb58aa` ayrı temiz
+checkout'ta da doğrulandı: kilitli offline pub get PASS; build_runner PASS / 66,2 s;
+gen-l10n PASS; format 250 dosya / 0 değişiklik; analyze No issues found / 17,2 s;
+tam host 802/802 PASS / 73 s (komut toplamı 92,2 s); token check exit 0.
+Generated/lockfile içerik farkı yok; eşit üç generated dosyanın LF/CRLF stat bilgisi
+yenilenip cached/uncached diff ve status boşluğu doğrulandı. Sonraki commit yalnız
+bu kanıtı kaydeder; CI sonucu GitHub'dan ayrıca okunur.

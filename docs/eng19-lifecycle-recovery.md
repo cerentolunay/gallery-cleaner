@@ -138,6 +138,18 @@ Normal APK eski paketin üzerine kurulmadı. Ayrı test uygulaması ve kendi ter
 kanıtları cihazda korundu. ENG-21/22 ürün orkestrasyonu/kurtarma, iOS ve yayın
 kapıları bu kabul ile kapanmaz. CI ve PR sonucu GitHub üzerinde ayrıca kaydedilir.
 
+### Bağımsız temiz checkout
+
+Ürün/test commit'i `5e0bb810d2d47e4602b7b9e867d6dea84fbb58aa` ayrı detached
+worktree'de CONTRIBUTING sırasıyla doğrulandı: kilitli offline pub get PASS;
+`dart run build_runner build` PASS (66,2 s); `flutter gen-l10n` PASS; format
+250 dosya / 0 değişiklik; analyze **No issues found** (17,2 s); tam host
+**802/802 PASS** (test sayacı 73 s, komut toplamı 92,2 s); design token
+`--check` exit 0. Generated kaynak/lockfile içerik farkı yok; üç generated
+dosyanın yalnız LF/CRLF stat bilgisi yenilendi ve cached/uncached diff ile
+status boşluğu doğrulandı. Loglar `build/eng19-clean/` altında korundu.
+Sonraki teslim commit'i yalnız bu doğrulama kaydını günceller.
+
 ## Kaynaklar ve sınırlar
 
 - [Activity Result: yeniden yaratılmada callback ve ek durum](https://developer.android.com/training/basics/intents/result)
