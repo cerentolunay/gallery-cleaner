@@ -8,6 +8,8 @@ ENG-13'ün [uygulanan v1 sözleşmesi](database-schema.md), `gallery_cleaner.sql
 
 ENG-14 [oturum sözleşmesi](cleaning-sessions.md), ayrı özel `session_snapshot_stage.sqlite` hazırlığını ve tek ürün transaction'ında tam snapshot yayınlamayı uygular. Ürün v1/frozen şema değişmez; galeri okumaları bu transaction'ın dışında kalır. Geçici hazırlık tabloları ürün DB'sine eklenmez.
 
+ENG-16 [karar motoru](decision-engine.md), aynı v1 şeması üzerinde event/decision/cursor/revision atomikliğini, payload kontrollü idempotent receipt'i ve belirsiz commit yanıtında açık aynı-command retry'ı uygular. Native taşıma ve undo bu yazımın parçası değildir.
+
 
 ### Veritabanı şeması
 

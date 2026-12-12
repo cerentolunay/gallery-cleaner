@@ -1,4 +1,6 @@
 {
+  "swipeSaving": "Seçimin kaydediliyor. Lütfen bekle.",
+  "swipeUnconfirmed": "Kaydetme sonucu doğrulanamadı. Devam etmeden önce son seçimini yeniden dene.",
   "@@locale": "tr",
   "appTitle": "Gallery Cleaner",
   "commonContinue": "Devam",

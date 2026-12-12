@@ -1,4 +1,6 @@
 {
+  "swipeSaving": "Saving your choice. Please wait.",
+  "swipeUnconfirmed": "The save result could not be confirmed. Retry your last choice before continuing.",
   "@@locale": "en",
   "appTitle": "Gallery Cleaner",
   "commonContinue": "Continue",

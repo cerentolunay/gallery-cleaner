@@ -9,6 +9,7 @@ import '../../gallery/application/gallery_thumbnail_provider.dart';
 import '../../gallery/domain/permission_state.dart';
 import '../../gallery/gallery_permission_providers.dart';
 import '../application/swipe_snapshot.dart';
+import '../application/swipe_controller.dart';
 import '../domain/cleaning_session.dart';
 import '../domain/session_repository.dart';
 import '../domain/swipe_decision.dart';
@@ -17,7 +18,7 @@ import 'widgets/photo_card.dart';
 typedef SessionPhotoDecision =
     Future<bool> Function(SessionPosition position, SwipeDecision decision);
 
-class SwipeScreen extends ConsumerWidget {
+class SwipeScreen extends ConsumerStatefulWidget {
   const SwipeScreen({
     required this.sessionId,
     required this.onBack,
@@ -26,11 +27,52 @@ class SwipeScreen extends ConsumerWidget {
   });
   final String sessionId;
   final VoidCallback onBack;
-  // ENG-16 supplies persistence. Production deliberately has no fake callback.
+  // Optional isolated presentation-test callback; production uses the controller.
   final SessionPhotoDecision? onDecision;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SwipeScreen> createState() => _SwipeScreenState();
+}
+
+class _SwipeScreenState extends ConsumerState<SwipeScreen> {
+  bool _pending = false;
+  DecisionKey? _accepted;
+  DecisionKey? _failedFor;
+
+  Future<bool> _decide(SessionPosition position, SwipeDecision decision) async {
+    final key = decisionKey(position);
+    if (_pending || key == null || _accepted == key) return false;
+    setState(() {
+      _pending = true;
+      _failedFor = null;
+    });
+    var saved = false;
+    try {
+      saved =
+          await (widget.onDecision?.call(position, decision) ??
+              ref
+                  .read(swipeControllerProvider.notifier)
+                  .decide(position, decision));
+      return saved;
+    } catch (_) {
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _pending = false;
+          if (saved) _accepted = key;
+          _failedFor = saved ? null : key;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sessionId = widget.sessionId;
+    final write = ref.watch(swipeControllerProvider);
+    final busy = _pending || write.busy;
+    final onBack = busy ? null : widget.onBack;
     final l10n = GalleryLocalizations.of(context);
     final access = ref.watch(galleryPermissionProvider);
     final snapshot = ref.watch(swipeSnapshotProvider(sessionId));
@@ -119,10 +161,20 @@ class SwipeScreen extends ConsumerWidget {
               message: l10n.swipeFavoriteUnknown,
               kind: GalleryNoticeKind.warning,
             ),
-          if (onDecision == null)
-            GalleryNotice(message: l10n.swipeDecisionUnavailable),
+
           PhotoCard(
-            identity: (value, access.revision),
+            identity: (
+              sessionId,
+              photo.id,
+              value.position.session.revision,
+              access.revision,
+            ),
+            enabled:
+                !busy &&
+                write.retry == null &&
+                value.position.session.status == CleaningSessionStatus.active &&
+                _accepted != decisionKey(value.position) &&
+                write.committed != decisionKey(value.position),
             bytes: preview.isLoading || preview.hasError
                 ? null
                 : preview.asData?.value,
@@ -141,10 +193,14 @@ class SwipeScreen extends ConsumerWidget {
               ref.read(thumbnailLoaderProvider).evictCached(request);
               ref.invalidate(sizedGalleryThumbnailProvider(request));
             },
-            onDecision: onDecision == null
-                ? null
-                : (decision) => onDecision!(value.position, decision),
+            onDecision: (decision) => _decide(value.position, decision),
           ),
+          if (_failedFor == decisionKey(value.position) && write.retry == null)
+            GalleryNotice(
+              message: l10n.swipeDecisionError,
+              kind: GalleryNoticeKind.error,
+              announce: true,
+            ),
           Text(l10n.candidateHelp),
           GalleryAction(
             label: l10n.swpAction3,
@@ -160,6 +216,24 @@ class SwipeScreen extends ConsumerWidget {
           ),
         ]);
       }
+    }
+    if (write.retry != null && access.canRead) {
+      children.addAll([
+        GalleryNotice(
+          message: l10n.swipeUnconfirmed,
+          announce: true,
+          kind: GalleryNoticeKind.error,
+        ),
+        GalleryAction(
+          label: l10n.commonRetry,
+          onPressed: busy
+              ? null
+              : () => ref.read(swipeControllerProvider.notifier).retry(),
+        ),
+      ]);
+    }
+    if (busy) {
+      children.add(GalleryNotice(message: l10n.swipeSaving, announce: true));
     }
     if (problem == NavigationProblem.pauseFailed) {
       children.add(
@@ -179,7 +253,7 @@ class SwipeScreen extends ConsumerWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) onBack();
+        if (!didPop) onBack?.call();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -195,11 +269,17 @@ class SwipeScreen extends ConsumerWidget {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 608),
-              child: ListView.separated(
+              child: SingleChildScrollView(
                 padding: EdgeInsets.all(GalleryLayout.inset),
-                itemCount: children.length,
-                separatorBuilder: (_, _) => SizedBox(height: GalleryLayout.gap),
-                itemBuilder: (_, i) => children[i],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < children.length; i++) ...[
+                      if (i > 0) SizedBox(height: GalleryLayout.gap),
+                      children[i],
+                    ],
+                  ],
+                ),
               ),
             ),
           ),

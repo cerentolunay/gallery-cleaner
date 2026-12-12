@@ -535,7 +535,9 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-16 — Karar motoru ve animasyon
 
-**Planlanan gün:** 16 | **Bağımlılık:** ENG-15 | **Branch:** `feature/eng-16` | **Durum:** TODO
+**Planlanan gün:** 16 | **Bağımlılık:** ENG-15 | **Branch:** `feature/eng-16` | **Durum:** IN PROGRESS — yerel implementasyon / doğrulama
+
+[Karar sözleşmesi](decision-engine.md), [gerçek test kanıtı](test-evidence.md), [teslim taslağı](eng-16-delivery.md). İmplementasyon, cihaz kabulü veya issue'nun kapandığı anlamına gelmez.
 
 **Amaç:** Her kaydırmanın tek, atomik karar üretmesini sağla.
 

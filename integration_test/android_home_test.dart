@@ -83,7 +83,7 @@ void main() {
           expect(tester.widget<Image>(find.byType(Image)).fit, BoxFit.contain);
           expect(
             tester.widget<PhotoCard>(find.byType(PhotoCard)).onDecision,
-            isNull,
+            isNotNull,
           );
           final goHome = filterCopy.goHome;
           await fixtures.reveal(tester, find.text(goHome));
