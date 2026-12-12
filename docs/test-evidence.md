@@ -1078,6 +1078,48 @@ Gerçek Android kabulü NOT RUN, iOS BLOCKED; yayın NO-GO. Ayrıntı ve açık 
 
 Güncel main a52f58e ve yerel dc11515 birleştirilirken mevcut ENG-18 API/cihaz düzeltmeleri korundu. İlk birleşik koşu 779 PASS/12 FAIL; izin retry, route ve fixture uyarlamaları düzeltildi. Son coverage koşusu 792/792 PASS; analiz temiz; Kotlin 25/25 PASS. SM-A336E Android16/API36 üzerinde yalnız sentetik galeri ve ayrı SQLite DB ile sekiz uygulama/tercih integration testi PASS. Gerçek OS force-stop/native taşıma, TalkBack/VoiceOver/iOS ve yayın kabulü yerine geçmez. [Komutlar, kapsam, inceleme ve kapanış değerlendirmesi](mvp-completion-review.md).
 
+## ENG-19 Android köprü kabulü — 12 Aralık 2026
+
+- GitHub main PR #71 / 2466af8 indirildi. Bağımsız eski ENG-19 çalışması yerel
+  01dadd8 snapshot'ıyla korundu; paralel köprü main'e uygulanmadı. Kabul/düzeltme
+  dalı güncel main üzerine açıldı. Yalnız ENG-19 kapsamında çalışıldı.
+- Native onay/iptal callback'i sorgudan önce kalıcı kaydedildi; çelişen geç
+  callback, canlı prompt sırasında reconcile, fiziksel volume/version/generation,
+  son favori/izin kontrolü ve henüz dispatch edilmeyen Activity kapanışı düzeltildi.
+  Debug Activity recreation gerçek launcher sonrasına alındı; mevcut katalog
+  belirsizlik kilidinde salt okunur yüklenebilir, yeni medya üretimi kilitli kalır.
+- Kilitli offline pub get, codegen (63 s), l10n PASS; format 248 dosya/0 fark;
+  analyze No issues found; son host **794/794 PASS**, Kotlin **35/35 PASS**.
+  Tasarım token kontrolü exit0; normal ve probe APK son kaynakla PASS.
+  Yeni double-version testi önce 17 PASS/1 FAIL, düzeltme sonrası 18/18 PASS.
+- Samsung SM-X610 / Android16 API36: uygulama içi vazgeçme sıfır native kayıt;
+  ilk sistem iptali 100 CANCELLED; ikinci istek busy; gerçek Dart timeout sonrası
+  otomatik retry olmadan read-only reconcile PASS. Activity recreation + yeni
+  ekran/aynı süreç sonrasında ikinci iptal **100 CANCELLED/0 UNKNOWN**.
+- Kullanıcı yalnız 100 yeni sentetik görsele ayrı onay verdi ve Android sistem
+  düğmelerine kendisi dokundu. Onaydan sonra **100 SUCCESS/0 UNKNOWN**, concurrent
+  busy; aynı makbuz reconcile ve terminal sonrası gerçek process yeniden açılışında
+  korundu. Kalıcı silme, kişisel galeri enumeration veya otomatik temizleme yok.
+- Normal APK adb install -r ile geri kuruldu; üç terminal receipt/0 unresolved,
+  eski journal hash'i ve tüm ayarlar korundu. Limited=true/full=false; önceki
+  beş fotoğraflık oturum Home'da korundu. TalkBack kapalı. APK değiştirmeden önce
+  hem eski hem yeni journal kontrol edildi; unknown gizlemek için veri silinmedi.
+- [Detay, artefact hash'leri ve kapsam sınırları](eng-19-android-acceptance.md).
+  Gerçek prompt sırasında OS process kill, API<30 fiziksel cihaz, diğer üretici,
+  iOS ve ürün DB/native orkestrasyonu bu kabulün yerine konulmadı.
+- Son main PR #72 / 0f13a4c dört çakışma çözülerek alındı; upstream lifecycle
+  gate, salt okunur katalog ve sandbox korundu. 6689d26 temiz checkout: 804 host/
+  40 Kotlin PASS. Final c739459 temiz checkout: kilitli pub/codegen/l10n/format/
+  analyze/token/iki APK PASS, **805 host/40 Kotlin PASS**. Kaynak/lockfile farkı0.
+  Son kanal-yok reconcile regresyonu önce 18 PASS/1 FAIL, düzeltme sonrası
+  19/19 PASS; UNKNOWN korunur. İlk wrapper-yok komutu NOT RUN düzeltmesi
+  ve tüm son süreler/artefact sınırları kabul belgesinde açıklandı.
+- Tablet ayrıldığı için final birleşik APK kurulmadı; önceki test sonunda normal
+  APK/limited izin/5 fotoğraflık oturum/ayarlar korunarak bırakılmıştı. Final APK
+  package ve hash doğrulamasıyla yerelde hazır. Source sınırları karıştırılmadı.
+- #20 PR #72 ile zaten CLOSED; ek güvenlik [PR #73](https://github.com/cerentolunay/gallery-cleaner/pull/73)
+  ile Refs #20 olarak sunulur. Gerçek CI/merge durumu PR kontrollerinden okunur.
+
 ## ENG-19 lifecycle / fixture kurtarma — 12 Aralık 2026
 
 `fix/eng19-lifecycle-recovery`, taban 2466af8. Katalog kurtarma canlı medyadan

@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class AndroidTrashBridge(
     messenger: BinaryMessenger,
     private val runtime: AndroidTrashRuntime,
+    private val canLaunch: () -> Boolean,
     private val launch: (String, PendingIntent) -> Unit
 ) {
     private val channel = MethodChannel(messenger, "app.gallery/platform.v1")
@@ -33,10 +34,12 @@ class AndroidTrashBridge(
                     "requestTrash", "reconcile" -> {
                         val request = parse(requireNotNull(args))
                         if (call.method == "reconcile") runtime.reconcile(request) { reply.send(it.wire()) }
+                        else if (!canLaunch()) reply.send(TrashProtocol.uniform(request, "failed", "busy").wire())
                         else runtime.request(request, { intent ->
-                            if (closed) {
-                                runtime.abandoned(request.operationId)
-                                reply.send(TrashProtocol.uniform(request, "unknown", "unknown").wire())
+                            if (closed || !canLaunch() || runtime.legacyBusy()) {
+                                runtime.notLaunched(request.operationId) { record ->
+                                    reply.send((record ?: TrashProtocol.uniform(request, "unknown", "unknown")).wire())
+                                }
                             } else {
                                 pendingRequest = request
                                 pendingReply = reply

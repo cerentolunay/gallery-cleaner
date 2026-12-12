@@ -3,6 +3,7 @@ package test.gallerycleaner.gallery_cleaner
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
+import androidx.lifecycle.Lifecycle
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -34,7 +35,9 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val runtime = AndroidTrashRuntime.get(this)
-        trashBridge = AndroidTrashBridge(flutterEngine.dartExecutor.binaryMessenger, runtime) { id, intent ->
+        trashBridge = AndroidTrashBridge(flutterEngine.dartExecutor.binaryMessenger, runtime, canLaunch = {
+            !isFinishing && !isDestroyed && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && hasWindowFocus()
+        }) { id, intent ->
             trashOperation = id
             try {
                 trashLauncher.launch(IntentSenderRequest.Builder(intent.intentSender).build())

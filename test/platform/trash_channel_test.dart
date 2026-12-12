@@ -208,4 +208,55 @@ void main() {
     expect((calls.single.arguments as Map)['refs'], hasLength(1));
     expect(() => result.items.clear(), throwsUnsupportedError);
   });
+  test('wire version must be an integer rather than a numeric alias', () async {
+    payload = {'version': 1.0, 'supported': true, 'maxBatchSize': 100};
+    expect(await gateway.capabilities(), TrashCapability.unsupported);
+    payload = {
+      ...response([item()]),
+      'version': 1.0,
+    };
+    expect((await request()).items[id]!.status, TrashItemStatus.unknown);
+  });
+  test(
+    'operation and media references reject trailing control characters',
+    () async {
+      for (final suffix in ['\n', '\r', '\r\n']) {
+        expect(TrashChannel.validOperation('op-1$suffix'), isFalse);
+        expect(
+          TrashChannel.validRef(
+            MediaId(
+              platform: MediaPlatform.android,
+              nativeId: '7$suffix',
+              volume: 'external',
+            ),
+          ),
+          isFalse,
+        );
+        expect(
+          TrashChannel.validRef(
+            MediaId(
+              platform: MediaPlatform.android,
+              nativeId: '7',
+              volume: 'ab12-34cd$suffix',
+            ),
+          ),
+          isFalse,
+        );
+      }
+      expect(calls, isEmpty);
+    },
+  );
+  test(
+    'missing plugin during reconcile cannot resolve a pending operation',
+    () async {
+      failure = MissingPluginException();
+      final value = await gateway.reconcile(
+        operationId: 'op-1',
+        assetIds: [id],
+      );
+      expect(value.items[id]!.status, TrashItemStatus.unknown);
+      expect(value.items[id]!.errorCode, TrashErrorCode.unsupported);
+      expect(calls.single.method, 'reconcile');
+    },
+  );
 }

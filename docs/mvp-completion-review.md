@@ -92,7 +92,7 @@ ve ürün native kapısı bu follow-up ile silinmez veya açılmaz.
 | Görev | Kapanış değerlendirmesi |
 |---|---|
 | ENG-16–18 / #17–#19 | PR #70 ile zaten main'de ve CLOSED; kabul kanıtları korundu. |
-| ENG-19 / #20 | Native köprü uygulanmış; gerçek 100 fixture iptal/onay/lifecycle kabulü tamamlanmadan açık. |
+| ENG-19 / #20 | Güncel main üzerine sağlamlaştırma ve SM-X610 Android16 100 fixture iptal/onay/busy/lifecycle kabulü tamamlandı; [yeni kabul kaydı](eng-19-android-acceptance.md). Ürün orkestrasyonu kapısı açılmaz. |
 | ENG-20 / #21; iOS #8/#9 | Mac/Xcode/PhotoKit ve gerçek iPhone kabulü BLOCKED; açık. |
 | ENG-21–23 / #22–#24 | Kod/test hazır; gerçek ürün native akışı, lifecycle/recovery ve OS force-stop kabulü açık. |
 | ENG-24 / #25 | Son item kararları, partial/cancel/UNKNOWN/null boyut, yerel geçmiş ve güvenli clear otomatik testlerle; Android sentetik Result/History akışıyla doğrulandı. PR teslimi sonrası kod kapsamı kapanabilir. |

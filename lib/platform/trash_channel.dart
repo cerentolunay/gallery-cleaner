@@ -18,15 +18,16 @@ final class TrashChannel implements TrashGateway {
   static const maxBatchSize = 100;
 
   static bool validOperation(String value) =>
-      RegExp(r'^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$').hasMatch(value);
+      RegExp(r'^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$').stringMatch(value) == value;
 
   static bool validRef(MediaId id) =>
       id.platform == MediaPlatform.android &&
-      RegExp(r'^[1-9][0-9]{0,18}$').hasMatch(id.nativeId) &&
+      RegExp(r'^[1-9][0-9]{0,18}$').stringMatch(id.nativeId) == id.nativeId &&
       BigInt.parse(id.nativeId) <= BigInt.from(9223372036854775807) &&
       (id.volume == 'external' ||
           id.volume == 'external_primary' ||
-          RegExp(r'^[0-9a-f]{4}-[0-9a-f]{4}$').hasMatch(id.volume));
+          RegExp(r'^[0-9a-f]{4}-[0-9a-f]{4}$').stringMatch(id.volume) ==
+              id.volume);
 
   static Map<String, String> encodeRef(MediaId id) => {
     'platform': id.platform.name,
@@ -41,6 +42,7 @@ final class TrashChannel implements TrashGateway {
           .invokeMethod<Object?>('capabilities', {'version': 1})
           .timeout(timeout);
       return raw is Map &&
+              raw['version'] is int &&
               raw['version'] == 1 &&
               raw['supported'] == true &&
               raw['maxBatchSize'] == maxBatchSize
@@ -94,6 +96,7 @@ final class TrashChannel implements TrashGateway {
           })
           .timeout(timeout);
       if (raw is! Map ||
+          raw['version'] is! int ||
           raw['version'] != 1 ||
           raw['operationId'] != operationId ||
           raw['items'] is! List) {
@@ -138,7 +141,12 @@ final class TrashChannel implements TrashGateway {
       }
       return TrashResult(operationId: operationId, items: outcomes);
     } on MissingPluginException {
-      return result(TrashItemStatus.failed, TrashErrorCode.unsupported);
+      return result(
+        method == 'reconcile'
+            ? TrashItemStatus.unknown
+            : TrashItemStatus.failed,
+        TrashErrorCode.unsupported,
+      );
     } catch (_) {
       // Transport loss/timeout does not cancel Android's system request.
       return result(TrashItemStatus.unknown, TrashErrorCode.unknown);

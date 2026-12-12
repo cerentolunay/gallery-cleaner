@@ -153,6 +153,78 @@ class TrashCoreTest {
         assertEquals("unknown", core.reconcile(request()) { error("query") }.outcomes.single().status)
         assertTrue(store.records.isEmpty())
     }
+    @Test fun cancellationCallbackSurvivesMissingRowAndProcessRestart() {
+        val store = MemoryJournal(); val core = TrashCore(store)
+        core.begin(request(), true) { null }
+        assertEquals("unknown", core.complete("op-1", false) { null }!!.outcomes.single().status)
+        assertEquals(false, store.records["op-1"]!!.approval)
+        val restarted = TrashCore(store)
+        assertEquals("cancelled", restarted.reconcile(request()) { false }.outcomes.single().status)
+        assertFalse(restarted.busy)
+    }
+    @Test fun callbackIsDurableBeforeAnObservationThrows() {
+        val store = MemoryJournal(); val core = TrashCore(store)
+        core.begin(request(), true) { null }
+        val unknown = core.complete("op-1", false) {
+            assertEquals(false, store.records["op-1"]!!.approval)
+            error("read permission lost")
+        }!!
+        assertTrue(unknown.unresolved)
+        assertEquals("cancelled", TrashCore(store).reconcile(request()) { false }.outcomes.single().status)
+    }
+    @Test fun conflictingCallbackCannotReplaceKnownCancellation() {
+        val store = MemoryJournal(); val core = TrashCore(store)
+        core.begin(request(), true) { null }
+        core.complete("op-1", false) { null }
+        val conflict = core.complete("op-1", true) { error("must not observe") }!!
+        assertTrue(conflict.unresolved)
+        assertEquals(false, conflict.approval)
+        assertEquals("cancelled", core.reconcile(request()) { false }.outcomes.single().status)
+    }
+    @Test fun callbackWriteFailureDoesNotQueryAndKeepsDurablePending() {
+        val store = MemoryJournal(); val core = TrashCore(store)
+        core.begin(request(), true) { null }; store.failWrite = true
+        assertTrue(core.complete("op-1", false) { error("must not query") }!!.unresolved)
+        assertFalse(core.healthy)
+        assertNull(store.records["op-1"]!!.approval)
+    }
+    private val identity = TrashIdentity("external_primary", "store-version-a", 7)
+    @Test fun physicalIdentityIsPinnedBeforeDispatchAndRetainedAfterRestart() {
+        val store = MemoryJournal(); val core = TrashCore(store)
+        assertTrue(core.begin(request(), true, identity = { identity }) { null } is TrashStart.Launch)
+        assertEquals(identity, store.records["op-1"]!!.identities.single())
+        val restarted = TrashCore(store)
+        assertEquals(identity, restarted.identity("op-1", ref))
+        assertNull(restarted.identity("op-1", TrashRef("8", "external")))
+    }
+    @Test fun missingOrInvalidPhysicalPinPreventsDispatch() {
+        for (pin in listOf(null, identity.copy(volume = "external"), identity.copy(version = ""), identity.copy(generation = -1))) {
+            val store = MemoryJournal(); val core = TrashCore(store)
+            assertTrue(core.begin(request(), true, identity = { pin }) { null } is TrashStart.Done)
+            assertTrue(store.records.isEmpty())
+        }
+    }
+    @Test fun recycledIdOrVolumeAndMissingIdentityCannotProveSuccess() {
+        val current = TrashPhoto(TrashRef("7", "external_primary"), identity, true, false)
+        assertEquals(true, TrashProtocol.observeIdentity(ref, identity, current))
+        for (changed in listOf(current.copy(identity = identity.copy(version = "reset")),
+            current.copy(identity = identity.copy(generation = 8)),
+            current.copy(ref = TrashRef("8", "external_primary")),
+            current.copy(ref = TrashRef("7", "ab12-34cd")))) {
+            assertNull(TrashProtocol.observeIdentity(ref, identity, changed))
+        }
+        assertNull(TrashProtocol.observeIdentity(ref, null, current))
+        assertNull(TrashProtocol.observeIdentity(ref, identity, null))
+    }
+    @Test fun failedFinalFenceProducesDurableNonDispatchedReceipt() {
+        val store = MemoryJournal(); val core = TrashCore(store)
+        core.begin(request(), true, identity = { identity }) { null }
+        assertEquals("failed", core.notDispatched("op-1", "platformFailure")!!.outcomes.single().status)
+        assertFalse(core.busy)
+        val replay = TrashCore(store).begin(request(), true) { error("must not query") } as TrashStart.Done
+        assertEquals("failed", replay.record.outcomes.single().status)
+        assertEquals(identity, replay.record.identities.single())
+    }
     @Test fun missingHundredRowsAfterExternalGalleryActionRemainUnknownAcrossRestart() {
         val store = MemoryJournal()
         val req = request(refs = (1..100).map { TrashRef(it.toString(), "external_primary") })
