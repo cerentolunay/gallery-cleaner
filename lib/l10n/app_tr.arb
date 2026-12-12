@@ -155,5 +155,56 @@
   "swipeDecisionError": "Seçimin kaydedilemedi. Sonraki fotoğrafa geçilmedi. Yeniden deneyebilirsin.",
   "swipeDecisionUnavailable": "Fotoğraflar için karar verme şu anda kullanılamıyor.",
   "swipeUndoUnavailable": "Geri alma şu anda kullanılamıyor.",
-  "swipeReviewUnavailable": "Adayları inceleme şu anda kullanılamıyor."
+  "swipeReviewUnavailable": "Adayları inceleme şu anda kullanılamıyor.",
+  "reviewSummary": "{count} aday · {bytes} B bilinen boyut · {unknown} boyutu bilinmiyor",
+  "@reviewSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "bytes": {
+        "type": "int"
+      },
+      "unknown": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSizeHelp": "Boyutlar kayıtlı tahminlerdir. Henüz hiçbir fotoğraf çöp kutusuna taşınmadı.",
+  "reviewRemove": "Adaydan çıkar",
+  "reviewClear": "Tüm adayları iptal et",
+  "reviewClearTitle": "Tüm adaylar çıkarılsın mı?",
+  "reviewClearBody": "Fotoğraflar galeride kalır ve Tut olarak kaydedilir. Geri al, yalnız kalan uygun kaydırmalar için kullanılabilir.",
+  "reviewEmpty": "İncelenecek aday yok.",
+  "reviewNext": "Sonraki adaylar",
+  "reviewPrevious": "Önceki adaylar",
+  "reviewPhoto": "Fotoğraf {number}",
+  "@reviewPhoto": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewPrepare": "Seçimi kontrol et",
+  "reviewSelection": "{count} uygun · {protected} korunan · {missing} erişilemiyor. Sistem çöp kutusuna taşıma henüz kullanılamıyor.",
+  "@reviewSelection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "protected": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewError": "Adaylar güncellenemedi. Tekrar deneyebilirsin.",
+  "reviewBlocked": "Bu oturumda işlem kaydı var. Adaylar değiştirilemez ve yeni işlem başlatılamaz.",
+  "reviewMissing": "Fotoğrafa erişilemiyor. İstersen adaydan çıkarabilirsin.",
+  "reviewProtected": "Favori veya favori bilgisi bilinmiyor: çöp kutusu seçimine alınmaz.",
+  "reviewPreviewError": "Önizleme yüklenemedi.",
+  "reviewFinish": "Seçimi hazırla"
 }

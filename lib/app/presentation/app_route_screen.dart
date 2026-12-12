@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/cleaning/domain/cleaning_session.dart';
 import '../../features/cleaning/presentation/swipe_screen.dart';
-import '../../features/cleaning/presentation/widgets/undo_action.dart';
+import '../../features/cleaning/presentation/review_screen.dart';
 import '../../features/cleaning/application/swipe_controller.dart';
 import '../../features/home/application/home_overview.dart';
 import '../../features/home/presentation/home_screen.dart';
@@ -107,7 +107,34 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
         widget.screen == AppScreen.review &&
         ref.watch(swipeControllerProvider).busy;
     if (widget.screen == AppScreen.session) {
-      return SwipeScreen(sessionId: widget.session!.id, onBack: _back);
+      return SwipeScreen(
+        sessionId: widget.session!.id,
+        onBack: _back,
+        onReview: (session) {
+          if (mounted &&
+              GoRouter.of(context).state.uri.path ==
+                  AppRoutes.session(session.id)) {
+            context.go(AppRoutes.review(session.id));
+          }
+        },
+      );
+    }
+    if (widget.screen == AppScreen.review) {
+      return ReviewScreen(
+        sessionId: widget.session!.id,
+        onBack: (session) => context.go(
+          session.status == CleaningSessionStatus.active
+              ? AppRoutes.session(session.id)
+              : AppRoutes.home,
+        ),
+        onUndone: () {
+          if (mounted &&
+              GoRouter.of(context).state.uri.path ==
+                  AppRoutes.review(widget.session!.id)) {
+            context.go(AppRoutes.session(widget.session!.id));
+          }
+        },
+      );
     }
     if (widget.screen == AppScreen.home) {
       return HomeScreen(
@@ -274,42 +301,7 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
             action(l10n.goHome, _back, secondary: true),
           ]);
         case AppScreen.review:
-          children.addAll([
-            stub(),
-            UndoAction(
-              sessionId: widget.session!.id,
-              onUndone: () {
-                if (mounted &&
-                    GoRouter.of(context).state.uri.path ==
-                        AppRoutes.review(widget.session!.id)) {
-                  context.go(AppRoutes.session(widget.session!.id));
-                }
-              },
-            ),
-            action(
-              l10n.previewConfirmationAction,
-              () => showDialog<void>(
-                context: context,
-                barrierDismissible: true,
-                animationStyle: MediaQuery.disableAnimationsOf(context)
-                    ? AnimationStyle.noAnimation
-                    : AnimationStyle(
-                        duration: GalleryMotion.duration(context, 'overlayMs'),
-                      ),
-                builder: (dialogContext) => GalleryConfirmation(
-                  title: l10n.reviewTitle,
-                  message: [
-                    l10n.trashPolicy,
-                    l10n.featurePendingBody,
-                  ].join('\n\n'),
-                  confirmLabel: l10n.reviewContinueConfirmation,
-                  onConfirm: null,
-                  onCancel: () => Navigator.of(dialogContext).pop(),
-                ),
-              ),
-            ),
-            action(l10n.commonBack, _back, secondary: true),
-          ]);
+          break;
         case AppScreen.result:
           final status = widget.session?.status;
           children.addAll([

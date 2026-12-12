@@ -1,3 +1,7 @@
+import 'package:gallery_cleaner/features/cleaning/application/review_controller.dart';
+import 'package:gallery_cleaner/features/cleaning/application/session_controller.dart';
+import 'package:gallery_cleaner/features/cleaning/session_providers.dart';
+import '../../features/cleaning/support/controlled_review_repository.dart';
 import 'package:gallery_cleaner/features/cleaning/application/swipe_controller.dart';
 import 'package:gallery_cleaner/features/cleaning/application/undo_decision.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/undo_repository.dart';
@@ -154,6 +158,12 @@ class NavigationHarness {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     container = ProviderContainer(
       overrides: [
+        reviewRepositoryProvider.overrideWithValue(
+          ControlledReviewRepository(),
+        ),
+        sessionControllerProvider.overrideWithValue(
+          SessionController(_NavigationSessions(repository)),
+        ),
         undoTargetProvider.overrideWith((ref, id) async => undoTarget),
         if (undoRepository != null)
           undoDecisionProvider.overrideWithValue(
@@ -209,4 +219,46 @@ class NavigationHarness {
       await tester.pump();
     }
   }
+}
+
+class _NavigationSessions implements SessionRepository {
+  const _NavigationSessions(this.repository);
+  final FakeNavigationRepository repository;
+  @override
+  Future<Result<CleaningSession?>> load(String id) => repository.load(id);
+  @override
+  Future<Result<CleaningSession>> transition(
+    String id,
+    SessionTransition command, {
+    required int expectedRevision,
+  }) async {
+    final before = repository.sessions[id];
+    final next = before == null
+        ? null
+        : SessionTransitionPolicy.next(before.status, command);
+    if (before == null || next == null || before.revision != expectedRevision) {
+      return const Failed(Failure.staleRevision);
+    }
+    final after = CleaningSession(
+      id: id,
+      filter: before.filter,
+      status: next,
+      revision: before.revision + 1,
+      createdAt: before.createdAt,
+      updatedAt: before.updatedAt,
+      cursor: before.cursor,
+    );
+    repository.sessions[id] = after;
+    return Success(after);
+  }
+
+  @override
+  Future<Result<SessionPosition?>> position(String id) async =>
+      repository.forbidden();
+  @override
+  Future<Result<CleaningSession>> start(
+    GalleryFilter filter, {
+    SnapshotCancellation? cancellation,
+    void Function(int)? onProgress,
+  }) async => repository.forbidden();
 }

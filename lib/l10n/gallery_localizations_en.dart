@@ -510,4 +510,69 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   @override
   String get swipeReviewUnavailable =>
       'Candidate review is currently unavailable.';
+
+  @override
+  String reviewSummary(int count, int bytes, int unknown) {
+    return '$count candidates · $bytes B known size · $unknown unknown sizes';
+  }
+
+  @override
+  String get reviewSizeHelp =>
+      'Sizes are cached estimates. No photos have been moved to trash.';
+
+  @override
+  String get reviewRemove => 'Remove candidate';
+
+  @override
+  String get reviewClear => 'Cancel all candidates';
+
+  @override
+  String get reviewClearTitle => 'Remove all candidates?';
+
+  @override
+  String get reviewClearBody =>
+      'Photos stay in your gallery and are saved as Keep. Undo applies only to remaining eligible swipes.';
+
+  @override
+  String get reviewEmpty => 'No candidates to review.';
+
+  @override
+  String get reviewNext => 'Next candidates';
+
+  @override
+  String get reviewPrevious => 'Previous candidates';
+
+  @override
+  String reviewPhoto(int number) {
+    return 'Photo $number';
+  }
+
+  @override
+  String get reviewPrepare => 'Check selection';
+
+  @override
+  String reviewSelection(int count, int protected, int missing) {
+    return '$count eligible · $protected protected · $missing unavailable. System trash is not available yet.';
+  }
+
+  @override
+  String get reviewError => 'Candidates could not be updated. You can retry.';
+
+  @override
+  String get reviewBlocked =>
+      'This session has an operation record. Candidates cannot be changed and no new operation can start.';
+
+  @override
+  String get reviewMissing =>
+      'Photo unavailable. You can remove it from candidates.';
+
+  @override
+  String get reviewProtected =>
+      'Favorite or unknown favorite status: excluded from trash selection.';
+
+  @override
+  String get reviewPreviewError => 'Preview unavailable.';
+
+  @override
+  String get reviewFinish => 'Prepare selection';
 }
