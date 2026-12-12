@@ -10,6 +10,7 @@ final class TrashFixtureCatalog {
 
 abstract interface class TrashFixturePort {
   Future<TrashFixtureCatalog?> load({required bool prepare});
+  Future<TrashFixtureCatalog> validate();
   Future<void> saveOperation(String operationId);
-  Future<void> recreate();
+  Future<void> armRecreation(String operationId);
 }

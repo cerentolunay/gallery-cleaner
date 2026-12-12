@@ -21,7 +21,7 @@ import java.util.concurrent.Executors
 
 /** Debug-only generated-image catalog. Never enumerates personal albums. */
 class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMessenger,
-    private val runtime: AndroidTrashRuntime) {
+    private val runtime: AndroidTrashRuntime, private val armRecreation: (String) -> Unit) {
     private val channel = MethodChannel(messenger, "gallery_cleaner/eng19_fixtures.v1")
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -39,22 +39,37 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
     }
     init {
         channel.setMethodCallHandler { call, reply ->
-            if (call.method == "recreate") { reply.success(null); activity.recreate() }
-            else io.execute {
+            io.execute {
                 try {
                     check(Build.VERSION.SDK_INT >= 30)
                     val value: Any? = when (call.method) {
                         "prepare" -> {
                             check(!runtime.busy && !runtime.legacyBusy())
                             if (!file.exists()) create()
-                            catalog()
+                            catalog(verifyMedia = true)
                         }
                         "catalog" -> if (file.exists()) catalog() else null
+                        "validate" -> {
+                            check(!runtime.busy && !runtime.legacyBusy())
+                            catalog(verifyMedia = true)
+                        }
                         "saveOperation" -> {
                             val id = call.argument<String>("operationId") ?: error("invalid")
                             check(TrashProtocol.validOperation(id))
                             val json = JSONObject(file.readText()).put("operationId", id)
                             file.writeText(json.toString()); null
+                        }
+                        "armRecreation" -> {
+                            val id = call.argument<String>("operationId") ?: error("invalid")
+                            check(!runtime.busy && !runtime.legacyBusy())
+                            check(TrashProtocol.validOperation(id) && JSONObject(file.readText()).getString("operationId") == id)
+                            main.post {
+                                if (!closed) {
+                                    try { armRecreation(id); reply.success(null) }
+                                    catch (_: Exception) { reply.error("fixtureUnavailable", "Synthetic fixture check failed", null) }
+                                }
+                            }
+                            return@execute
                         }
                         else -> error("invalid")
                     }
@@ -84,29 +99,36 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
         }
         file.writeText(JSONObject().put("refs", entries).toString())
     }
-    private fun catalog(): Map<String, Any?> {
+    private fun catalog(verifyMedia: Boolean = false): Map<String, Any?> {
         val json = JSONObject(file.readText())
         val entries = json.getJSONArray("refs")
         check(entries.length() == 100)
-        val expected = hash(png())
+        val expected = if (verifyMedia) hash(png()) else null
         val refs = (0 until entries.length()).map { i ->
             val value = entries.getJSONObject(i)
             val ref = TrashRef(value.getString("nativeId"), value.getString("volume"))
-            check(TrashProtocol.validRef(ref) && ref.volume == "external_primary")
-            // Exact pinned catalog + original-byte hash, including trashed rows.
-            val uri = runtime.uri(ref)
-            val args = Bundle().apply { putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE) }
-            activity.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.RELATIVE_PATH,
-                MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.DISPLAY_NAME), args, null)?.use { cursor ->
-                check(cursor.count == 1 && cursor.moveToFirst())
-                check(cursor.getString(0) == "Pictures/GalleryCleaner_ENG19_Fixtures/" &&
-                    cursor.getString(1) == "image/png" && cursor.getString(2).startsWith("eng19_"))
-            } ?: error("fixture unavailable")
-            val actual = requireNotNull(activity.contentResolver.openInputStream(uri)).use { it.readBytes() }
-            check(hash(actual) == expected)
+            check(value.getString("platform") == "android" && TrashProtocol.validRef(ref) && ref.volume == "external_primary")
+            // Recovery loads only validated private refs: missing media stays UNKNOWN.
+            if (verifyMedia) verifyFixture(ref, requireNotNull(expected))
             ref.wire()
         }
-        return mapOf("refs" to refs, "operationId" to if (json.has("operationId")) json.getString("operationId") else null)
+        check(refs.map { it["nativeId"] }.distinct().size == 100)
+        val operation = if (json.has("operationId")) json.getString("operationId") else null
+        check(operation == null || TrashProtocol.validOperation(operation))
+        return mapOf("refs" to refs, "operationId" to operation)
+    }
+    private fun verifyFixture(ref: TrashRef, expected: List<Byte>) {
+        // New requests require the exact album/MIME/name and original-byte hash.
+        val uri = runtime.uri(ref)
+        val args = Bundle().apply { putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE) }
+        activity.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.RELATIVE_PATH,
+            MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.DISPLAY_NAME), args, null)?.use { cursor ->
+            check(cursor.count == 1 && cursor.moveToFirst())
+            check(cursor.getString(0) == "Pictures/GalleryCleaner_ENG19_Fixtures/" &&
+                cursor.getString(1) == "image/png" && cursor.getString(2).startsWith("eng19_"))
+        } ?: error("fixture unavailable")
+        val actual = requireNotNull(activity.contentResolver.openInputStream(uri)).use { it.readBytes() }
+        check(hash(actual) == expected)
     }
     fun dispose() { closed = true; channel.setMethodCallHandler(null); io.shutdown() }
 }
