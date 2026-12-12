@@ -530,6 +530,14 @@
     "swipeReviewUnavailable": {
       "copyKey": null,
       "origin": "ENG-15 SWP states; docs/design/eng-15-swipe.md"
+    },
+    "swipeSaving": {
+      "copyKey": null,
+      "origin": "ENG-16 atomic decision busy / unconfirmed commit; docs/design/copy.md"
+    },
+    "swipeUnconfirmed": {
+      "copyKey": null,
+      "origin": "ENG-16 atomic decision busy / unconfirmed commit; docs/design/copy.md"
     }
   },
   "adaptations": {

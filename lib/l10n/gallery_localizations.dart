@@ -101,6 +101,18 @@ abstract class GalleryLocalizations {
     Locale('tr'),
   ];
 
+  /// No description provided for @swipeSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving your choice. Please wait.'**
+  String get swipeSaving;
+
+  /// No description provided for @swipeUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The save result could not be confirmed. Retry your last choice before continuing.'**
+  String get swipeUnconfirmed;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

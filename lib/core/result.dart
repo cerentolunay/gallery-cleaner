@@ -23,4 +23,6 @@ enum Failure {
   storageUnavailable,
   invalidSessionState,
   staleRevision,
+  eventConflict,
+  favoriteProtected,
 }

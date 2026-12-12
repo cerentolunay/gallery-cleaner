@@ -9,6 +9,13 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   GalleryLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get swipeSaving => 'Seçimin kaydediliyor. Lütfen bekle.';
+
+  @override
+  String get swipeUnconfirmed =>
+      'Kaydetme sonucu doğrulanamadı. Devam etmeden önce son seçimini yeniden dene.';
+
+  @override
   String get appTitle => 'Gallery Cleaner';
 
   @override

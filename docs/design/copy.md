@@ -312,3 +312,14 @@ swipeDecisionUnavailable, swipeUndoUnavailable, swipeReviewUnavailable.
 Ortak swpAction1/2/3 ve candidateHelp korunur. Favori koruması mevcut fotoğrafın
 güncel metadata'sıdır; galerinin favori listesini değiştirdiğimiz anlamına gelmez.
 Karar motoru bağlı değilken başarı/ilerleme metni gösterilmez.
+
+## ENG-16 · Karar kaydı
+
+Spec0.8/token0.2; SWP-LOCKED / SWP-DB. Mevcut `swipeDecisionError`, yalnız yazılmadığı bilinen hatalarda kullanılır. Commit yanıtı belirsizse aşağıdaki metin sunulur; kararın yazılmadığı iddia edilmez. Başarı sayısı yerine kanonik session position yeniden okunur. `l10n-key-map.json` eşlemesi günceldir.
+
+| ARB | TR | EN |
+|---|---|---|
+| swipeSaving | Seçimin kaydediliyor. Lütfen bekle. | Saving your choice. Please wait. |
+| swipeUnconfirmed | Kaydetme sonucu doğrulanamadı. Devam etmeden önce son seçimini yeniden dene. | The save result could not be confirmed. Retry your last choice before continuing. |
+
+`commonRetry` açık kullanıcı girişidir, otomatik tekrar değildir. Tut/Aday kontrolleri belirsiz command çözülene kadar kapalıdır. Undo/review için mevcut unavailable metinleri korunur. Fotoğraf galeride kalır; native taşıma sonucu veya kazanılan alan iddiası yoktur.

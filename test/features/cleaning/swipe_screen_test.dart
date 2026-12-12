@@ -206,36 +206,32 @@ void main() {
       },
     );
   }
-  testWidgets('production composition never pretends to save a decision', (
-    tester,
-  ) async {
-    await h.open(tester, production: true);
-    expect(
-      find.text('Photo decisions are currently unavailable.'),
-      findsOneWidget,
-    );
-    expect(
-      tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Keep'))
-          .onPressed,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Mark for trash review'),
-          )
-          .onPressed,
-      isNull,
-    );
-    await tester.drag(
-      find.byKey(const ValueKey('swipe-gesture')),
-      const Offset(-300, 0),
-    );
-    await tester.pumpAndSettle();
-    expect(h.decisions, isEmpty);
-    expect(h.permissions.requestCalls, 0);
-  });
+  testWidgets(
+    'production composition exposes the real decision path without fake progress',
+    (tester) async {
+      await h.open(tester, production: true);
+      expect(
+        find.text('Photo decisions are currently unavailable.'),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Keep'))
+            .onPressed,
+        isNotNull,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Mark for trash review'),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      expect(h.decisions, isEmpty);
+      expect(find.text('Photo 2 of 3'), findsOneWidget);
+    },
+  );
   testWidgets(
     'explicit retry replaces a corrupt cached preview with fresh bytes',
     (tester) async {

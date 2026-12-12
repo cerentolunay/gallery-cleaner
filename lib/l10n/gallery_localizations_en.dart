@@ -9,6 +9,13 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   GalleryLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get swipeSaving => 'Saving your choice. Please wait.';
+
+  @override
+  String get swipeUnconfirmed =>
+      'The save result could not be confirmed. Retry your last choice before continuing.';
+
+  @override
   String get appTitle => 'Gallery Cleaner';
 
   @override

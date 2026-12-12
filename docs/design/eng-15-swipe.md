@@ -1,5 +1,7 @@
 # ENG-15 · Fotoğraf ve özel kaydırma ekranı
 
+ENG-16 güncellemesi: Bu belgedeki callback-null / karar kullanılamıyor sınırları ENG-15 tesliminin tarihsel kapsamıdır. Güncel dalda üretim callback'i atomik karar controller'ına bağlıdır; undo/review kapsamı ayrı kalır. [Güncel karar sözleşmesi](../decision-engine.md).
+
 Issue #16; taban main 271a768 / UI-03 PR #65. Onaylı spec0.8/token0.2;
 SWP, SWP-IMAGE, SWP-MISSING, SWP-FAVORITE, SWP-NO-FAVORITE ve SWP-DB.
 Tasarım sahibi/Tech Lead kullanıcı atamasıyla @ozgurdagli. Kod incelemesi bağımsız
