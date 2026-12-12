@@ -66,12 +66,13 @@ kaybolur; bu işlemler testin parçası veya recovery çözümü değildir.
 
 ## 12 Aralık 2026 Android kabulü için sağlamlaştırma
 
-Güncel taban PR #71 / `2466af8` esas alındı. Sistem callback'indeki onay/iptal,
+İlk taban PR #71 / `2466af8`, teslimde PR #72 / `0f13a4c` esas alındı. Sistem callback'indeki onay/iptal,
 MediaStore sorgusundan **önce** aynı AtomicFile makbuzuna yazılır. İptal anında
 izin veya görünürlük kaybolursa sonuç UNKNOWN kalır; yeniden erişim verildiğinde
 salt okunur reconcile, kalıcı iptal + IS_TRASHED=0 ile CANCELLED doğrulayabilir.
 Çelişen geç callback önceki kararı değiştiremez. Canlı sistem penceresi varken
-reconcile durumu sonuçlandırmaz; UNKNOWN/busy döner.
+reconcile durumu sonuçlandırmaz; UNKNOWN/busy döner. Native kanal yoksa da
+reconcile UNKNOWN/unsupported döner; pending işlem FAILED gibi çözülmez.
 
 Yeni işlemlerde her öğenin fiziksel volume'u, `MediaStore.getVersion` değeri ve
 `GENERATION_ADDED` bilgisi sabitlenir. Aggregate `external` yalnız ilk referanstır;

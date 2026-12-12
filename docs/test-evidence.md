@@ -1107,7 +1107,18 @@ Güncel main a52f58e ve yerel dc11515 birleştirilirken mevcut ENG-18 API/cihaz 
 - [Detay, artefact hash'leri ve kapsam sınırları](eng-19-android-acceptance.md).
   Gerçek prompt sırasında OS process kill, API<30 fiziksel cihaz, diğer üretici,
   iOS ve ürün DB/native orkestrasyonu bu kabulün yerine konulmadı.
-- Bağımsız temiz commit checkout ve GitHub CI teslim sonucu ayrıca eklenecek.
+- Son main PR #72 / 0f13a4c dört çakışma çözülerek alındı; upstream lifecycle
+  gate, salt okunur katalog ve sandbox korundu. 6689d26 temiz checkout: 804 host/
+  40 Kotlin PASS. Final c739459 temiz checkout: kilitli pub/codegen/l10n/format/
+  analyze/token/iki APK PASS, **805 host/40 Kotlin PASS**. Kaynak/lockfile farkı0.
+  Son kanal-yok reconcile regresyonu önce 18 PASS/1 FAIL, düzeltme sonrası
+  19/19 PASS; UNKNOWN korunur. İlk wrapper-yok komutu NOT RUN düzeltmesi
+  ve tüm son süreler/artefact sınırları kabul belgesinde açıklandı.
+- Tablet ayrıldığı için final birleşik APK kurulmadı; önceki test sonunda normal
+  APK/limited izin/5 fotoğraflık oturum/ayarlar korunarak bırakılmıştı. Final APK
+  package ve hash doğrulamasıyla yerelde hazır. Source sınırları karıştırılmadı.
+- #20 PR #72 ile zaten CLOSED; ek güvenlik [PR #73](https://github.com/cerentolunay/gallery-cleaner/pull/73)
+  ile Refs #20 olarak sunulur. Gerçek CI/merge durumu PR kontrollerinden okunur.
 
 ## ENG-19 lifecycle / fixture kurtarma — 12 Aralık 2026
 
