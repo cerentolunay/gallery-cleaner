@@ -1,10 +1,21 @@
 import 'package:gallery_cleaner/features/cleaning/application/swipe_controller.dart';
 import 'package:gallery_cleaner/features/cleaning/application/undo_decision.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/undo_repository.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/review_repository.dart';
+import 'package:gallery_cleaner/features/cleaning/review_providers.dart';
+import 'package:gallery_cleaner/features/cleaning/application/review_controller.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/decision_repository.dart';
+import 'package:gallery_cleaner/features/gallery/domain/media_ref.dart';
 import 'dart:collection';
 import 'package:gallery_cleaner/features/cleaning/application/swipe_snapshot.dart';
 import 'package:gallery_cleaner/features/home/application/home_overview.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/session_repository.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/trash_operation_repository.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/trash_recovery_repository.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/trash_result.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/resume_repository.dart';
+import 'package:gallery_cleaner/features/cleaning/resume_providers.dart';
+import 'package:gallery_cleaner/features/cleaning/trash_recovery_providers.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +38,8 @@ import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.da
 import 'package:go_router/go_router.dart';
 
 import '../../features/gallery/support/fake_gallery_permission_gateway.dart';
+import '../../features/settings/support/controlled_preferences_repository.dart';
+import 'package:gallery_cleaner/features/settings/preferences_providers.dart';
 
 CleaningSession session(String id, CleaningSessionStatus status) =>
     CleaningSession(
@@ -133,11 +146,43 @@ class BlockingSession extends Notifier<CleaningSession?> {
 final fakeBlockingProvider =
     NotifierProvider<BlockingSession, CleaningSession?>(BlockingSession.new);
 
+/// Navigation uses a synthetic session store. Its independent recovery store
+/// must not open the production database or invent pending native operations.
+/// Recovery composition with the real database is verified separately.
+class NavigationRecoveryRepository implements TrashRecoveryRepository {
+  int inventoryCalls = 0;
+  int forbiddenCalls = 0;
+
+  @override
+  Future<Result<TrashRecoveryInventory>> inventory() async {
+    inventoryCalls++;
+    return Success(TrashRecoveryInventory(operationIds: []));
+  }
+
+  Never _unexpectedRecovery() {
+    forbiddenCalls++;
+    throw StateError('Navigation fixture has no recoverable operation');
+  }
+
+  @override
+  Future<Result<TrashRecoveryOperation>> take(
+    String operationId, {
+    required String lease,
+  }) async => _unexpectedRecovery();
+
+  @override
+  Future<Result<TrashExecutionReport>> apply(
+    TrashRecoveryOperation operation,
+    Map<String, TrashResult> results,
+  ) async => _unexpectedRecovery();
+}
+
 class NavigationHarness {
   final launch = FakeLaunchSource();
   final permissions = FakeGalleryPermissionGateway()
     ..access = accessFor(PermissionState.authorized);
   final repository = FakeNavigationRepository();
+  final recovery = NavigationRecoveryRepository();
   late ProviderContainer container;
   GoRouter get router => container.read(appRouterProvider);
   String get path => router.state.uri.path;
@@ -148,12 +193,36 @@ class NavigationHarness {
     bool settle = true,
     UndoRepository? undoRepository,
     UndoTarget? undoTarget,
+    bool reviewCandidate = false,
   }) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     container = ProviderContainer(
       overrides: [
+        preferencesRepositoryProvider.overrideWithValue(
+          ControlledPreferencesRepository(),
+        ),
+        savedSessionsPageProvider.overrideWith(
+          (ref, cursor) async => ResumePage(items: []),
+        ),
+        trashRecoveryRepositoryProvider.overrideWithValue(recovery),
+        reviewPageProvider.overrideWith(
+          (ref, request) async => navigationReviewPage(
+            request.sessionId,
+            hasCandidate: reviewCandidate,
+          ),
+        ),
+        reviewControllerProvider.overrideWithValue(
+          ReviewController(
+            repository: NavigationReviewRepository(
+              hasCandidate: reviewCandidate,
+            ),
+            gallery: FakeGalleryRepository(),
+            gateway: const PreviewOnlyReviewGateway(),
+            newNonce: () => '0' * 32,
+          ),
+        ),
         undoTargetProvider.overrideWith((ref, id) async => undoTarget),
         if (undoRepository != null)
           undoDecisionProvider.overrideWithValue(
@@ -197,6 +266,7 @@ class NavigationHarness {
     );
     addTearDown(container.dispose);
     addTearDown(() => expect(repository.forbiddenCalls, 0));
+    addTearDown(() => expect(recovery.forbiddenCalls, 0));
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -209,4 +279,47 @@ class NavigationHarness {
       await tester.pump();
     }
   }
+}
+
+ReviewPage navigationReviewPage(String id, {required bool hasCandidate}) {
+  final media = MediaRef(
+    id: const MediaId(
+      platform: MediaPlatform.android,
+      nativeId: 'fixture-02',
+      volume: 'external_primary',
+    ),
+    bytes: 2048,
+    isFavorite: false,
+  );
+  return ReviewPage(
+    summary: ReviewSummary(
+      sessionId: id,
+      revision: 1,
+      count: hasCandidate ? 1 : 0,
+      knownBytes: hasCandidate ? 2048 : 0,
+      unknownSizes: 0,
+      editable: true,
+    ),
+    items: hasCandidate
+        ? [ReviewItem(ordinal: 0, stored: media, current: media)]
+        : [],
+    hasMore: false,
+  );
+}
+
+class NavigationReviewRepository implements ReviewRepository {
+  NavigationReviewRepository({required this.hasCandidate});
+  final bool hasCandidate;
+  @override
+  Future<Result<ReviewPage>> page(
+    ReviewRequest request, {
+    int limit = 50,
+  }) async => Success(
+    navigationReviewPage(request.sessionId, hasCandidate: hasCandidate),
+  );
+  @override
+  Future<Result<ReviewReceipt>> edit(
+    ReviewCommand command, {
+    required DecisionGuard isCurrent,
+  }) async => const Failed(Failure.busy);
 }

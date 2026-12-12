@@ -9,6 +9,8 @@ import '../../infrastructure/database/database_connection.dart';
 import '../../infrastructure/database/snapshot_staging_database.dart';
 import '../gallery/gallery_repository_providers.dart';
 import 'application/session_controller.dart';
+import 'application/swipe_controller.dart';
+import 'domain/resume_repository.dart';
 import 'data/drift_session_repository.dart';
 import 'domain/cleaning_session.dart';
 import 'domain/session_repository.dart';
@@ -44,7 +46,16 @@ final sessionControllerProvider = Provider<SessionController>(
 
 /// Router construction never opens SQLite or enumerates the gallery.
 final sessionLifecycleProvider = Provider<SessionLifecycle>(
-  (ref) => _LazySessionLifecycle(() => ref.read(sessionControllerProvider)),
+  (ref) => _LazySessionLifecycle(() => ref.read(sessionControllerProvider), (
+    id,
+  ) async {
+    final result = await ref
+        .read(swipeControllerProvider.notifier)
+        .resumeSaved(id);
+    return result is Success<ResumeOutcome>
+        ? Success(result.value.position.session)
+        : Failed((result as Failed<ResumeOutcome>).failure);
+  }),
 );
 
 class _SystemClock implements Clock {
@@ -62,12 +73,13 @@ String _newId() {
 }
 
 final class _LazySessionLifecycle implements SessionLifecycle {
-  const _LazySessionLifecycle(this.controller);
+  const _LazySessionLifecycle(this.controller, this.resumeSession);
   final SessionController Function() controller;
+  final Future<Result<CleaningSession>> Function(String) resumeSession;
   @override
   Future<Result<CleaningSession?>> load(String id) => controller().load(id);
   @override
   Future<Result<CleaningSession>> pause(String id) => controller().pause(id);
   @override
-  Future<Result<CleaningSession>> resume(String id) => controller().resume(id);
+  Future<Result<CleaningSession>> resume(String id) => resumeSession(id);
 }

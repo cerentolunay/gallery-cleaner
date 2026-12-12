@@ -15,6 +15,8 @@ ENG-17 [geri alma](undo-decisions.md), mevcut `decision_event.undo_target` alan�
 
 ### Veritabanı şeması
 
+ENG-18 [aday incelemesi](review-candidates.md), v1 üzerinde `r1` command gruplu karar event'leri ve item değişikliklerini aynı transaction'da yazar. Toplu iptal tek revision artışıdır; cursor ve REVIEW korunur. Yeni tablo/migration yoktur. Operasyon journal'ı yazılmaz. Özet ve en fazla 50 aday aynı read snapshot'tan türetilir.
+
 | Tablo | Alanlar ve kısıtlar |
 |---|---|
 | media_ref | id PK, platform, native_id, volume normalize edilmiş, captured_at UTC nullable, width, height, bytes nullable, favorite nullable, last_seen_at; UNIQUE(platform,native_id,volume) |
@@ -79,4 +81,37 @@ executeTrash(sessionId, explicitUserConfirmation):
 
 ## İşlem kuralları
 
+ENG-21 mevcut v1 `trash_operation`/`trash_item` tablolarını kullanır. Uygulama
+onayının `t1:<nonce>` aggregate kaydı item içermez ve native'e gönderilmez;
+`<aggregate>.b<8 hex sıra>` çocukları en fazla 100 sabit item içerir. STAGED →
+REQUESTED tek kullanımlık claim'dir. Gönderilmeyen çocuklar NOT_REQUESTED,
+belirsiz gönderilmiş çocuklar UNKNOWN'dur; unknown item tek başına bu ayrımı
+vermez. Aggregate UNKNOWN ve ilgili çocukların finished_at alanı NULL kalır;
+global kilit korunur. [Tam durum sözlüğü](trash-orchestration.md#v1-journal-sözlüğü).
+Şema, migration, frozen snapshot ve bağımlılıklar değiştirilmedi.
+
+ENG-22 aynı v1 journal üzerinde kalıcı `RECOVERING:<32 hex lease>` durumunu
+kullanır. `take`, STAGED çocukları NOT_REQUESTED ve REQUESTED çocukları UNKNOWN
+yaparak recovery snapshot'ını transaction içinde alır. `apply` aynı lease'i ve
+sabit item kümesini yeniden doğrular; mevcut terminal receipt'leri değiştirmez.
+Yalnız unknown item doğrulanmış success/cancelled kanıtıyla değişebilir.
+Item/çocuk/aggregate ve session status/revision birlikte commit edilir; sonuç
+belirsizse `finished_at=NULL` ve global engel korunur. Legacy/sahipsiz/bozuk
+journal bloklanır; kaydı silerek geçiş yapılmaz. Tablo veya migration eklenmez.
+[Recovery sözleşmesi](trash-recovery.md).
+
 Karar, event ve cursor tek transaction. EventId benzersiz; aynı ID farklı payload ile gelirse conflict. Undo geçmişi silmez, telafi olayı ekler. Native işlem DB transaction dışında yürür; REQUESTED kayıt çağrıdan önce commit edilir. Sonuç yoksa UNKNOWN; izin kaybı veya görünmezlik tek başına silme kanıtı değildir. Migration sırasında kullanıcı DB dosyasını silme. İndeksler: session_item(session_id,ordinal), decision_event(session_id,sequence), trash_operation(state), media_ref(captured_at). Şema sürümü ve migration fixture her değişiklikte güncellenir. Yerel kayıtlar OS yedekleme politikasına göre hariç tutulmalı; SQLite varsayılan olarak şifreli değildir.
+
+
+## Resume, sonuç ve tercihler
+
+ENG-23/24/25 yeni tablo/migration açmaz; frozen v1 korunur. Eksik fotoğrafta
+yalnız cleaning_session cursor/revision/status güncellenir; session_item üyeliği
+ve NULL kararı/event geçmişi korunur. Sonuç sayıları decision_event adetlerinden
+değil session_item son kararlarından türetilir. Geçmiş temizliği ayrıca onaylanır;
+unresolved işlemde durur ve yalnız terminal yerel kayıtları FK sırasıyla kaldırır.
+
+Mevcut settings tablosundaki `preferences.v1.theme`, `preferences.v1.language`,
+`preferences.v1.welcomeCompleted` anahtarları ayrı transaction patch'leridir.
+Bozuk bilinen değer güvenli varsayılana okunur, bilinmeyen kayıtlar korunur.
+Native journal veya galeri verisi bu ayar/geçmiş işlemleriyle temizlenmez.

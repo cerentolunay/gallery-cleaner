@@ -34,6 +34,21 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
       'The save result could not be confirmed. Retry your last choice before continuing.';
 
   @override
+  String get recoveryChecking =>
+      'Checking the pending operation. No new trash request is sent.';
+
+  @override
+  String get recoveryPending =>
+      'An earlier operation could not be fully verified. Moving more photos is blocked. Check its status without repeating the request.';
+
+  @override
+  String get recoveryCheckStatus => 'Check operation status';
+
+  @override
+  String get recoveryCheckFailed =>
+      'The operation status could not be checked. Its result is still uncertain.';
+
+  @override
   String get appTitle => 'Gallery Cleaner';
 
   @override
@@ -510,4 +525,267 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   @override
   String get swipeReviewUnavailable =>
       'Candidate review is currently unavailable.';
+
+  @override
+  String get reviewEmpty => 'No candidates to review.';
+
+  @override
+  String get reviewLoadError => 'Candidates could not be loaded. Try again.';
+
+  @override
+  String get reviewRemove => 'Remove from list';
+
+  @override
+  String get reviewClear => 'Cancel candidate list';
+
+  @override
+  String get reviewClearTitle => 'Cancel the candidate list?';
+
+  @override
+  String get reviewClearBody =>
+      'The candidate list will be cleared. Photos in your library will be kept.';
+
+  @override
+  String reviewBytesSummary(int bytes, int unknown) {
+    return 'Known size (estimated): $bytes bytes. Unknown sizes: $unknown.';
+  }
+
+  @override
+  String reviewPhotoLabel(int number) {
+    return 'Photo $number';
+  }
+
+  @override
+  String get reviewNext => 'Next page';
+
+  @override
+  String get reviewPrevious => 'Previous page';
+
+  @override
+  String get reviewProtected =>
+      'Favorite or favorite status unavailable. Remove it before continuing.';
+
+  @override
+  String get reviewMissing => 'Photo unavailable. Remove it before continuing.';
+
+  @override
+  String get reviewLocked =>
+      'This session cannot be edited because of a system operation.';
+
+  @override
+  String get reviewSaving => 'Saving candidates. Please wait.';
+
+  @override
+  String get reviewUnconfirmed =>
+      'The list update could not be confirmed. Retry before continuing.';
+
+  @override
+  String get reviewEditError =>
+      'The list could not be changed. Refresh and try again.';
+
+  @override
+  String get reviewPreparing =>
+      'Checking candidate access and favorite protection.';
+
+  @override
+  String get reviewPrepareError =>
+      'Candidates could not be verified. Refresh the list and remove unavailable or protected photos.';
+
+  @override
+  String get reviewNativeUnavailable =>
+      'Moving to trash is not available in this version. Your photos stay in your library.';
+
+  @override
+  String get reviewSystemAction => 'Continue to system confirmation';
+
+  @override
+  String get reviewAfterPhotos =>
+      'Review opens after all photo decisions in this session are complete.';
+
+  @override
+  String get trashConfirmBody =>
+      'Each batch opens a separate system confirmation. Cancelling stops the remaining batches. Photos may also be affected on other devices using library sync.';
+
+  @override
+  String get trashExecuting =>
+      'Waiting for system confirmation and saving the result. Keep the app open.';
+
+  @override
+  String get trashComplete =>
+      'All requested photos were verified as moved to system trash.';
+
+  @override
+  String get trashPartial =>
+      'The operation stopped before all photos were moved. Cancelled, failed and unrequested photos remain candidates.';
+
+  @override
+  String get trashUncertain =>
+      'Some results could not be confirmed. Moving more photos is blocked until the operation is checked. Do not repeat the request.';
+
+  @override
+  String get trashStartFailed =>
+      'The operation could not start. Refresh the candidate list and check photo access.';
+
+  @override
+  String trashCounts(
+    int success,
+    int cancelled,
+    int failed,
+    int unknown,
+    int notRequested,
+  ) {
+    return 'Moved: $success. Cancelled: $cancelled. Failed: $failed. Uncertain: $unknown. Not requested: $notRequested.';
+  }
+
+  @override
+  String get savedSessionsTitle => 'Saved sessions';
+
+  @override
+  String get savedSessionsEmpty => 'No other saved sessions.';
+
+  @override
+  String get savedSessionsLoadError =>
+      'Saved sessions could not be loaded. Try again.';
+
+  @override
+  String get savedSessionsMore => 'Next saved sessions';
+
+  @override
+  String get savedSessionsPrevious => 'Previous saved sessions';
+
+  @override
+  String savedSessionLabel(int position, int total) {
+    return 'Position in the fixed list: $position of $total.';
+  }
+
+  @override
+  String get savedSessionsResume => 'Resume saved session';
+
+  @override
+  String get savedSessionSkip => 'Skip unavailable photo';
+
+  @override
+  String get savedSessionResumeFailed =>
+      'The saved position could not be updated. Refresh and try again.';
+
+  @override
+  String resultDecisionCounts(
+    int total,
+    int processed,
+    int kept,
+    int candidates,
+    int unreviewed,
+  ) {
+    return 'Total: $total. Decided: $processed. Kept: $kept. Candidates: $candidates. Undecided: $unreviewed.';
+  }
+
+  @override
+  String resultPotentialBytes(int bytes, int unknown) {
+    return 'Known size of verified moves: $bytes bytes. Unknown sizes: $unknown.';
+  }
+
+  @override
+  String get resultPotentialHelp =>
+      'This is a potential storage estimate from metadata. Moving photos to system trash may not free storage immediately.';
+
+  @override
+  String get resultNoOperation =>
+      'No system move request was recorded for this session.';
+
+  @override
+  String get resultJournalUnrecognized =>
+      'Some operation records could not be verified. These outcomes are not confirmed complete.';
+
+  @override
+  String get resultLoadError =>
+      'The local session summary could not be read. You can try again.';
+
+  @override
+  String get resultCompleted => 'Session completed';
+
+  @override
+  String get resultPartial => 'Session partially completed';
+
+  @override
+  String get resultExecuting => 'Waiting for the operation outcome';
+
+  @override
+  String get resultRecoveryRequired =>
+      'The operation outcome needs verification';
+
+  @override
+  String get historyEmpty => 'There is no completed session history yet.';
+
+  @override
+  String get historyClear => 'Clear local history';
+
+  @override
+  String get historyClearTitle => 'Clear local session history?';
+
+  @override
+  String get historyClearBody =>
+      'Only completed local session records are removed. Photos and system trash stay unchanged. History cannot be cleared while operation outcomes are unresolved.';
+
+  @override
+  String get historyClearFailed =>
+      'History could not be cleared. Check pending operations before trying again.';
+
+  @override
+  String historyCleared(int count) {
+    return 'Removed $count local session records.';
+  }
+
+  @override
+  String get historyMore => 'Older sessions';
+
+  @override
+  String historySessionDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Last updated: $dateString';
+  }
+
+  @override
+  String get settingsLoading => 'Loading preferences…';
+
+  @override
+  String get settingsLoadError =>
+      'Saved preferences could not be read. You can try again.';
+
+  @override
+  String get settingsSaveError =>
+      'The preference could not be saved. The last saved choice is kept.';
+
+  @override
+  String get settingsSaving => 'Saving preference…';
+
+  @override
+  String get settingsLanguageSystem => 'Device language';
+
+  @override
+  String get settingsLanguageTurkish => 'Turkish';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsFavoriteProtection =>
+      'Favorites are protected: known favorites cannot become move candidates. Items whose favorite status cannot be verified are protected too.';
+
+  @override
+  String get settingsHistoryRetention =>
+      'Session history stays on this device. You can clear completed local records from History; this does not change photos.';
+
+  @override
+  String get settingsPrivacy =>
+      'Photos are processed on this device. No account or server upload is used. You can manage photo access in system settings.';
+
+  @override
+  String get welcomePrivacy =>
+      'Your photos stay on your device. No account or server upload is used. You can change photo access later in system settings.';
+
+  @override
+  String get welcomeControls =>
+      'Swipe right or choose Keep to keep a photo. Swipe left or choose Candidate to add it to your review list. Use Undo to change your choice before moving photos.';
 }

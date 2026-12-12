@@ -610,7 +610,9 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-18 — Review ve aday listesi
 
-**Planlanan gün:** 18 | **Bağımlılık:** ENG-17 | **Branch:** `feature/eng-18` | **Durum:** TODO
+**Planlanan gün:** 18 | **Bağımlılık:** ENG-17 | **Branch:** `feature/eng-18` | **Durum:** IN PROGRESS — yerel uygulama; Android cihaz kabulü PM kararıyla ertelendi
+
+Sayfalı aday listesi, atomik tek/toplu çıkarma, DB özeti, favori/erişim kontrolü ve yürütme yapmayan onay önizlemesi uygulanmıştır. [Sözleşme](review-candidates.md), [teslim/PR taslağı](eng-18-delivery.md), [test kanıtı](test-evidence.md). ENG-17 bağımlılığı ve Android **NOT RUN** / iOS **BLOCKED** sınırları açıktır; issue kapanışı veya merge yoktur.
 
 **Amaç:** Silmeden önce kullanıcının son kontrolünü sağla.
 
@@ -646,7 +648,12 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-19 — Android native köprü
 
-**Planlanan gün:** 19 | **Bağımlılık:** ENG-18 | **Branch:** `feature/eng-19` | **Durum:** TODO
+**Planlanan gün:** 19 | **Bağımlılık:** ENG-18 | **Branch:** `feature/eng-19` | **Durum:** IN PROGRESS — Android cihaz kabulü sürüyor
+
+12 Aralık 2026: sürümlü kanal, native receipt/IO/lifecycle ve güvenli fixture
+probe hazır. [Sözleşme](android-trash-bridge.md), [teslim ve açık kabul adımları](eng-19-delivery.md).
+ENG-18 yerel kaynaklarına bağımlıdır; ürün sistem aksiyonu ENG-21/22'ye kadar
+kapalıdır. Cihaz doğrulaması bitmeden bu kayıt DONE/issue closed sayılmaz.
 
 **Amaç:** Prototipi üretim sözleşmesine dönüştür.
 
@@ -684,7 +691,13 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-20 — iOS native köprü
 
-**Planlanan gün:** 20 | **Bağımlılık:** ENG-19 | **Branch:** `feature/eng-20` | **Durum:** TODO
+**Planlanan gün:** 20 | **Bağımlılık:** ENG-19 | **Branch:** `feature/eng-20` | **Durum:** BLOCKED — Mac/Xcode ve iPhone native kabulü yok
+
+12 Aralık 2026: PM sıradaki göreve geçilmesini istedi. Mac olmayan ortam için
+Dart unsupported adaptör, Android'i koruyan platform seçimi ve test planı
+hazırlandı. [Teslim](eng-20-delivery.md), [native kabul planı](ios-trash-validation.md).
+Bu kapsam PhotoKit implementasyonu veya iOS tamamlandı anlamına gelmez.
+ENG-19'un açık Android cihaz kabulü de kapanmış sayılmaz.
 
 **Amaç:** PhotoKit için aynı domain portunun platforma uygun karşılığını oluştur.
 
@@ -724,6 +737,12 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 **Planlanan gün:** 21 | **Bağımlılık:** ENG-20 | **Branch:** `feature/eng-21` | **Durum:** TODO
 
+Yerel implementasyon: `ExecuteTrash`, v1 aggregate/parti journal'ı, tek kullanımlık
+claim, ortak yazma kilidi ve Review bağlantısı hazırlandı. Ürün kapısı false;
+Android gerçek sistem kabulü NOT RUN, iOS PhotoKit/Mac doğrulaması BLOCKED.
+Bu kayıt issue'nun veya bağımlılıklarının tamamlandığı anlamına gelmez.
+[Sözleşme](trash-orchestration.md), [teslim ve kanıt](eng-21-delivery.md).
+
 **Amaç:** Review'dan gerçek sistem işlemine kontrollü geçiş.
 
 **Teknik bağlam:** Single-flight, operation ID, batch.
@@ -760,7 +779,13 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-22 — Hata kurtarma ve doğrulama
 
-**Planlanan gün:** 22 | **Bağımlılık:** ENG-21 | **Branch:** `feature/eng-22` | **Durum:** TODO
+**Planlanan gün:** 22 | **Bağımlılık:** ENG-21 | **Branch:** `feature/eng-22` | **Durum:** Yerel uygulama hazır — 681/681 host test, temiz analiz ve normal Android debug APK PASS; gerçek Android kabulü NOT RUN, iOS BLOCKED. Commit/push/PR/issue kapanışı yapılmadı.
+
+Startup/resume ve açık kontrol salt okunurdur; canlı executor ortak kilitle
+korunur, kalıcı lease eski yanıtı reddeder. İzin ekranında da belirsizlik paneli
+vardır; ek router refresh listener'ı yoktur. İlk analiz/test hataları giderildi
+ve [teslim kaydında](eng-22-delivery.md) korunur. Üretim taşıma kapısı false kalır;
+yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 **Amaç:** Uygulama kapanırsa veri kaybı ve tekrar silme riskini engelle.
 
@@ -796,7 +821,7 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-23 — Kaldığı yerden devam
 
-**Planlanan gün:** 23 | **Bağımlılık:** ENG-22 | **Branch:** `feature/eng-23` | **Durum:** TODO
+**Planlanan gün:** 23 | **Bağımlılık:** ENG-22 | **Branch:** `feature/eng-23` | **Durum:** YEREL KOD/TEST PASS; Android manuel NOT RUN, iOS BLOCKED
 
 **Amaç:** Oturumu kapatıp açınca doğru fotoğraftan devam et.
 
@@ -831,7 +856,7 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-24 — Sonuç ve geçmiş
 
-**Planlanan gün:** 24 | **Bağımlılık:** ENG-23 | **Branch:** `feature/eng-24` | **Durum:** TODO
+**Planlanan gün:** 24 | **Bağımlılık:** ENG-23 | **Branch:** `feature/eng-24` | **Durum:** YEREL KOD/TEST PASS; cihaz kabulü NOT RUN
 
 **Amaç:** Kullanıcının yaptığı temizliği dürüst biçimde özetle.
 
@@ -867,7 +892,7 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-25 — Onboarding, ayarlar ve yerelleştirme
 
-**Planlanan gün:** 25 | **Bağımlılık:** ENG-24 | **Branch:** `feature/eng-25` | **Durum:** TODO
+**Planlanan gün:** 25 | **Bağımlılık:** ENG-24 | **Branch:** `feature/eng-25` | **Durum:** YEREL KOD/TEST PASS; cihaz kalıcılık/TalkBack NOT RUN
 
 **Amaç:** Uygulamayı ilk kez gören kişinin yardım almadan kullanmasını sağla.
 
@@ -901,7 +926,7 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-26 — Unit ve widget testleri
 
-**Planlanan gün:** 26 | **Bağımlılık:** ENG-25 | **Branch:** `feature/eng-26` | **Durum:** TODO
+**Planlanan gün:** 26 | **Bağımlılık:** ENG-25 | **Branch:** `feature/eng26` | **Durum:** 776 HOST TEST + COVERAGE PASS; native kabul ayrı
 
 **Amaç:** İş kurallarını cihazdan bağımsız güvenceye al.
 
@@ -936,7 +961,7 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-27 — Integration ve güvenlik testleri
 
-**Planlanan gün:** 27 | **Bağımlılık:** ENG-26 | **Branch:** `feature/eng-27` | **Durum:** TODO
+**Planlanan gün:** 27 | **Bağımlılık:** ENG-26 | **Branch:** `feature/eng27` | **Durum:** SENTETİK E2E PASS; fiziksel matris NOT RUN
 
 **Amaç:** Gerçek işletim sistemi davranışlarını doğrula.
 
@@ -971,7 +996,7 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-28 — Performans optimizasyonu
 
-**Planlanan gün:** 28 | **Bağımlılık:** ENG-27 | **Branch:** `feature/eng-28` | **Durum:** TODO
+**Planlanan gün:** 28 | **Bağımlılık:** ENG-27 | **Branch:** `feature/eng28` | **Durum:** HOST 50K ÖLÇÜMÜ; gerçek profile NOT RUN
 
 **Amaç:** Büyük galeride akıcı ve düşük kaynak tüketimli deneyim sağla.
 
@@ -1007,7 +1032,7 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-29 — CI ve beta paketleri
 
-**Planlanan gün:** 29 | **Bağımlılık:** ENG-28 | **Branch:** `feature/eng-29` | **Durum:** TODO
+**Planlanan gün:** 29 | **Bağımlılık:** ENG-28 | **Branch:** `feature/eng29` | **Durum:** CI KAYNAĞI HAZIR; uzak CI NOT RUN / signing BLOCKED
 
 **Amaç:** Tekrarlanabilir derleme ve mağaza hazırlığı oluştur.
 
@@ -1045,7 +1070,7 @@ ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya iss
 
 ## ENG-30 — Son kabul ve teslim
 
-**Planlanan gün:** 30 | **Bağımlılık:** ENG-29 | **Branch:** `feature/eng-30` | **Durum:** TODO
+**Planlanan gün:** 30 | **Bağımlılık:** ENG-29 | **Branch:** `feature/eng30` | **Durum:** YEREL TESLİM; YAYIN NO-GO — açık kapılar var
 
 **Amaç:** Yayınlanabilir beta için kanıta dayalı go/no-go kararı ver.
 

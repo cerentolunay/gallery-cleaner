@@ -1,5 +1,234 @@
 # Test kanıtları
 
+## 12 Aralık 2026 — ENG-22 hata kurtarma ve doğrulama
+
+Yerel `feature/eng-22`, ENG-21 ve önceki yerel bağımlılıklarının üzerindedir.
+Flutter **3.44.0**, Dart **3.12.0**, Windows host. Commit/push/PR/merge/issue
+kapanışı yapılmadı. Yeni commit'in bağımsız temiz checkout doğrulaması, kaynak
+manifesti ve APK hash'i bu kayıtta henüz yoktur.
+[Kurtarma sözleşmesi](trash-recovery.md), [teslim/PR taslağı](eng-22-delivery.md).
+
+| Kontrol | Sonuç | Süre |
+|---|---|---|
+| `flutter analyze --no-pub` | **No issues found / PASS / exit0** | **6,3 s** |
+| Hedefli recovery application/gerçek SQLite/widget testleri | **85 PASS** | Ayrı süre kaydedilmedi |
+| Hedefli navigation/undo/composition regresyonları | **56 PASS** | Ayrı süre kaydedilmedi |
+| `flutter test --no-pub --reporter expanded` | **681/681 PASS / exit0** | **31,6 s** |
+| `flutter build apk --debug --no-pub --target lib/main.dart` | **PASS / exit0** | **61,5 s**, Gradle **57,6 s** |
+
+Hedefli koşular tam paketle örtüşür; test sayıları birbirine eklenmez. Pub/codegen,
+l10n/format/token kontrolünün ayrı komut sonuçları bu bölümde aktarılmadı;
+onlar için yeni bir temiz checkout başarısı iddia edilmez. APK derlemesi cihaz
+kurulumu veya gerçek sistem kabulü değildir.
+
+- İlk analiz brace lint'leri nedeniyle **FAIL** verdi; koşullu bloklar düzeltildi.
+- İlk tam paket route/harness/composition hatalarıyla **FAIL** verdi. ENG-22
+  startup journal okuması artık gerçek DB açtığı için önceki DB-free startup
+  beklentisi, üretim composition + gerçek in-memory SQLite ile güvenli tarama
+  doğrulamasına çevrildi. Navigation'ın ayrı fake session deposu için boş sentetik
+  recovery repository sağlandı; gerçek platform DB hatası route testlerini
+  ilgisiz biçimde bloklamaz. Preview eylemleri kaydırılarak görünür yapıldı;
+  panel testi uygulama tema extension'ıyla bağlandı. Assertion kaldırılmadı,
+  test skip edilmedi. Düzeltmelerden sonraki tam sonuç **681/681 PASS**.
+- Startup/resume ve manuel kontrol yalnız `reconcile` kullanır. STAGED partiler
+  NOT_REQUESTED olur; sabit gönderilmiş çocuk kimliği ve tam item kümesi dışında
+  native sorgu yoktur. Kalıcı lease eski yanıtı reddeder; terminal receipt'ler
+  korunur. Timeout, yetersiz izin/destek, eksik/bozuk cevap ve DB hatası yeni
+  taşıma isteği doğurmaz; UNKNOWN/global kilit sürer.
+- Canlı executor ve recovery aynı `TrashWorkLock` kullanır. Sistem penceresinden
+  resumed olayı, henüz sonucunu kaydeden yürütmeyi erken devralmaz. Recovery için
+  ek router refresh listener'ı kaldırıldı; `lib/app/router.dart` ENG-22 kaynak
+  değişikliği içermez. İzin reddedilmiş/restricted olsa da permission yüzeyinde
+  belirsizlik açıklaması ve salt okunur durum kontrolü görünür.
+- Kaynak değişiklikleri şema/migration/lockfile veya native/PhotoKit davranışını
+  değiştirmez. Üretim taşıma kapısı **false** kalır. Fotoğraf içeriği, kimliği ve
+  dosya yolu ürün loglarına eklenmedi; testler sentetik fixture kullanır.
+- Gerçek Android sistem onayı/iptali, foreground/background, süreç ölümü ve
+  TalkBack kabulü **NOT RUN**. Yeni APK kurulumu veya fotoğraf taşıma yapılmadı.
+  iOS native/iPhone/VoiceOver **BLOCKED — Mac/Xcode ve cihaz doğrulaması yok**.
+  İnsan review, CI ve mağaza/yayın kabulü iddia edilmez; issue kapanışı bekleyen
+  platform kabulünün yerine geçmez.
+
+## 12 Aralık 2026 — ENG-21 toplu onay orkestrasyonu
+
+`feature/eng-21`, base **ae4dbe213707f8680827b84ef7f55d8969ad856a** + ENG-18/19/20
+yerel kaynakları. Commit/push/merge/issue kapanışı yapılmadı. Önceki kabul
+engelleri açık. [İşlem sözleşmesi](trash-orchestration.md),
+[dosyalar, riskler ve PR taslağı](eng-21-delivery.md).
+
+Windows / Flutter **3.44.0** / Dart **3.12.0**. Ayrı yeni
+`eng-21-verification` worktree'si aynı base + kaynak snapshot'ıyla doğrulandı;
+yeni commit'in temiz Git checkout'ı değildir. Son 51 Dart/ARB/Kotlin/XML
+manifesti `build/eng21/source-manifest-final.json`, SHA-256
+**a684675a5001a6cf1cbbc1316484178d7bcebb59db3bf6c2a9c56cfef2fddfd9**.
+
+| Komut | Sonuç | Süre |
+|---|---|---|
+| `flutter pub get --offline --enforce-lockfile` | PASS / exit0 | 4,5 s |
+| `dart run build_runner build` | PASS / exit0 | 56,9 s |
+| `flutter gen-l10n` | PASS / exit0 | 2,1 s |
+| `dart format --output=none --set-exit-if-changed lib test integration_test test_driver` | PASS / 199 dosya, 0 fark | 2,3 s |
+| `flutter analyze --no-pub` | No issues found / exit0 | 9,3 s |
+| `flutter test --no-pub --reporter expanded` | **637/637 PASS / exit0** | 32,9 s |
+| `dart run tools/generate_design_tokens.dart --check` | PASS / exit0 | 4,3 s |
+| `flutter build apk --debug --no-pub --target lib/main.dart` | PASS / exit0 | 16,1 s (Gradle 13,3 s) |
+
+CONTRIBUTING sırası ilk snapshot'ta 636 test/APK dahil geçti. Son UI incelemesi
+belirsiz işlemden güvenli çıkış davranışını düzeltti ve bir widget testi ekledi;
+ardından format, analyze, **tam test paketi** ve APK son snapshot'ta tekrarlandı.
+Tablodaki bu dört satır son koşudur; paket/generated/token girdileri değişmez.
+592 testlik ENG-20 tabanına **45 yeni test**: gerçek SQLite/application 36 ve
+ekran/controller 9. Odaklı koşular bu testlerle örtüşür, tam suite'e eklenmez.
+
+- Açık app cancel, kapalı ürün kapısı ve unsupported capability: journal/native
+  isteği yok. Missing/favorite true/null/yanlış kimlik/izin kaybı tam seçimi
+  durdurur; sessiz alt küme onayı yok.
+- Gerçek SQLite: sabit 201 item → 100/100/1, her native çağrıdan önce REQUESTED
+  ve EXECUTING commit'i; double confirm ve ikinci use case instance'ı tek native
+  istek; stale revision/subset/reorder/duplicate ve transaction içi izin kaybı rollback.
+- Sistem cancel/failed/UNKNOWN ikinci partide kalanları NOT_REQUESTED tutar.
+  Karar event'leri ve aday kararları korunur. Mixed item sonuçları kısmi sayılır;
+  geç timeout cevabı UNKNOWN'u kendiliğinden başarıya çeviremez. Native retry ve
+  otomatik reconcile çağrısı sayısı sıfır.
+- Tek kullanımlık/out-of-order/payload claim, sonuç overwrite engeli, idempotent
+  finish, global başka oturum engeli, lost begin acknowledgment ve
+  claim/record/finish SQL trigger hataları doğrulandı. Disk kapanıp açıldıktan
+  sonra REQUESTED korunur ve native tekrar gönderilmez.
+- UI: stale izin epoch'unda confirm kapalı; native beklerken Undo/Review/double
+  confirm/back kilitli; sonuç gelince ayrı item sayıları; UNKNOWN veya belirsiz
+  DB yazımında refresh sonrası da ortak kilit korunur. Belirsizlikte swipe
+  kararları kapalı, ekrandan çıkış açıktır. TR/EN sonuçlar 320px/%200 PASS.
+- İlk geliştirme analyze koşuları **FAIL** (DTO alan adı/const ve lint);
+  düzeltildi, logları korunur. Assertion kaldırılmadı, skip eklenmedi; nihai
+  analyze ve bütün testler PASS. Kaynak logları `build/eng21/`, verification
+  logları `build/eng21-clean/`.
+- Son kaynak/verification manifest farkı **0**. Altı korunan dosya (pubspec,
+  lockfile, üç generated DB, frozen v1 schema) base ile normalize olarak aynı.
+  ENG-20 parent hash farkı **0**, main temiz; `git diff --check` exit0. Native
+  kaynak değişmedi; Kotlin paketi bu görevde tekrar çalıştırılmadı.
+- APK artifact `build/artifacts/eng21-main-debug.apk`, SHA-256
+  **65544e8fa68091a7664a6e24c4c75a2fcacdc2d6e3c13459490e00dcf2334986**.
+  Telefona kurulmadı. Mevcut photo_manager KGP uyarısı sürer.
+- Ürün taşıma kapısı **false**: Android ENG-19 gerçek sistem iptali/onayı ve
+  lifecycle kabulü **NOT RUN**. iOS PhotoKit/Mac/Xcode/iPhone **BLOCKED**.
+  Gerçek telefon kurulumu, fixture taşıması, insan TalkBack/VoiceOver, 50k
+  profil ve CI **NOT RUN**. Kişisel galeriye erişim/taşıma yapılmadı.
+  ENG-22 başlangıç recovery ve ENG-24 sonuç/geçmiş bu görevin kapsamı değildir;
+  bu kanıt issue kapanışı veya üretim kapısını açma onayı değildir.
+
+## 12 Aralık 2026 — ENG-20 iOS destek kapısı (native BLOCKED)
+
+- PM sıradaki görevin geliştirilmesini istedi ve GitHub kapanışlarını kendisi
+  yapacağını belirtti. `feature/eng-20`, `ae4dbe2` tabanı + önceki ENG-18/19'un
+  51 yerel dosyası korunarak açıldı. Önceki ENG-19 worktree dosya hash farkı **0**.
+  Commit/push/PR/merge/issue durumu değiştirilmedi. ENG-19 cihaz kabulü açık kalır.
+- Mac/Xcode yok: roadmap'in Mac olmayan ortam için belirttiği Dart unsupported
+  adaptör, composition ve native test planı hazırlandı. Swift, Info.plist,
+  PhotoKit ve iPhone kabulü **BLOCKED**; iOS DONE/release-ready değildir.
+- Kaynak worktree: Flutter 3.44.0 / Dart 3.12.0 / Windows. Pub get offline ve
+  enforce-lockfile PASS (6,5 s), format 192 dosya PASS (2,6 s), analyze
+  No issues PASS (50,2 s); odaklı platform paketi **35 PASS** (19,2 s).
+  Paket **19 yeni ENG-20 + 16 mevcut Android kanal testidir**; full suite'e
+  ayrıca eklenmez. Hatalı test gizlenmedi; bu kapsamda ilk kontroller PASS.
+- Yeni testler: unsupported istek, geçmiş belirsizliği UNKNOWN tutan reconcile,
+  immutable sonuç, opaque iOS referansı, tekrar, iOS'ta supported cevap veren
+  mock kanala bile sıfır çağrı; web/desktop matrisi ve gerçek Riverpod platform
+  seçimi. Override/fake testleri Windows host'udur; gerçek iOS testi değildir.
+- Ayrı `eng-20-verification`: aynı base + commit öncesi 42 dosyalı
+  Dart/ARB/Kotlin/XML kaynak snapshot'ı. Manifest `build/eng20/source-manifest.json`,
+  SHA-256 **aec75a6b945a02aa8c6e4bb49d4d5bd327c6793908c3242288d51a4070f0ef3c**.
+  Kaynak/verification farkı **0**. Yeni commit'in temiz checkout'ı değildir.
+- Lockfile, pubspec, üç generated DB dosyası ve frozen schema içerikleri base
+  ile aynı: **6 korunan dosya**. Android native dosyaları ENG-19 ile aynı,
+  iOS Runner değişmez. Migration veya yeni dependency yok. Native taşıma,
+  izin penceresi, ADB, telefon kurulumu veya galeri erişimi yapılmadı.
+- Taze snapshot CONTRIBUTING sonuçları: pub get PASS / exit0 / 4,0 s;
+  build_runner PASS / exit0 / 52,8 s; gen-l10n PASS / exit0 / 1,8 s;
+  format **192 dosya, 0 değişiklik**, exit0 / 1,8 s; analyze **No issues found**,
+  exit0 / 5,9 s; tüm host suite **592/592 PASS**, exit0 / 38,0 s; token check
+  PASS / exit0 / 3,7 s. 592 = önceki 573 + 19 yeni test. Loglar kaynakta
+  `build/eng20/`, verification'da `build/eng20-clean/` altında.
+  Normal Android `flutter build apk --debug --no-pub --target lib/main.dart`
+  **PASS / exit0 / 61,0 s** (Gradle 58,3 s). Artifact
+  `build/artifacts/eng20-main-debug.apk`, SHA-256
+  `76ab14c32195b813ed62a1ce5248205456170424f6268f8df7b17990e31a532b`;
+  telefona kurulmadı. Mevcut photo_manager KGP uyarısı korunur. Kaynak ve
+  verification `git diff --check` exit0; main temiz, önceki worktree değişmez.
+  iOS imzasız/signing derlemesi ve gerçek iPhone **BLOCKED**; Android cihaz,
+  web tarayıcı çalıştırması, TalkBack/VoiceOver, CI ve mağaza kabulü **NOT RUN**.
+- [Sözleşme ve Apple kaynakları](ios-trash-validation.md),
+  [dosyalar/teknik gerekçe/PR taslağı](eng-20-delivery.md).
+
+## 12 Aralık 2026 — ENG-19 Android native köprü (yerel, kabul sürüyor)
+
+Yeniden bağlantı oturumu: USB debug onayı sonrası cihaz `device`; kurulu
+APK SHA-256 son probe artifact ile eşleşti. READ_MEDIA_IMAGES ve selected-media
+izin bayrakları true. Aynı 100 sentetik fixture katalog/hash kontrolünden
+geçerek yüklendi; native journal **0 kayıt / 0 unresolved**. Test edilmiş
+kaynak manifestinde değişiklik yok. İlk sistem iptal adımı hâlâ kullanıcı
+eylemini bekliyor; bu kontrol cihaz iptal/onay/busy kabulü olarak sayılmadı.
+GitHub bağlantısı tekrar sorgulandı: connections boş, GitHub araçları yok,
+CLI oturumsuz; kimliksiz public API 404. Yeni commit/push/issue kapanışı yok.
+
+- `feature/eng-19`, base `ae4dbe213707f8680827b84ef7f55d8969ad856a` + ENG-18'in
+  33 yerel dosyası korunarak açıldı. Commit/push/PR/merge/issue kapatma yapılmadı.
+  `eng-19-verification`, aynı base üzerinde commit öncesi kaynak snapshot'ıdır;
+  yeni yayımlanmış commit'in temiz checkout'ı olarak sunulmaz.
+- Flutter 3.44.0 / Dart 3.12.0 / Windows. İlk analyze, debug harness'taki beş
+  braces lint'i nedeniyle FAIL; düzeltildi. Kaynakta analyze PASS; sürümlü
+  kanal paketi **16 PASS**, tam suite **573/573 PASS** (35,1 s); Kotlin ilk koşu
+  **22/22 PASS** (24,3 s). İlk test APK derlemesi PASS (84,7 s).
+- Taze snapshot CONTRIBUTING sırası: pub get offline/enforce-lockfile PASS
+  8,8 s; build_runner PASS 79,6 s; gen-l10n PASS 2,6 s; format 188 dosya/
+  0 değişiklik PASS 2,7 s; analyze No issues PASS 11,2 s; tam Flutter suite
+  **573/573 PASS**, 51,9 s; token check PASS 5,7 s; normal APK PASS 66,5 s.
+- 551 taban testine 16 kanal + 6 debug-controller testi eklenmiştir. Versiyon,
+  operation/ref/batch/alias doğrulaması; exact sonuç coverage; doğrulanmamış
+  success/cancel rejection; typed hata/eksik kanal; timeout'ta tek çağrı ve geç
+  cevabı kabul etmeme; immutable input/output; fixture yüklemede native mutation
+  olmaması; UNKNOWN ve reopening gate; açık reconcile ve opt-in recreation kapsanır.
+- Native core; write-before-launch, tek aktif işlem, aynı kimlik/payload replay,
+  restart, bozuk/yazılamayan journal, preflight all-or-none, cancel/onay +
+  IS_TRASHED, partial UNKNOWN, stale callback, immutable terminal receipt ve
+  read-only reconcile testleri içerir. İncelemede null/eski Activity kapanışının
+  başka isteğin live lease'ini etkileyebilme köşesi bulundu; lease operationId
+  sahibine bağlandı ve **3** regression testi eklendi. Son native
+  `gradlew.bat :app:testDebugUnitTest --console=plain -Ptarget=lib/main.dart`
+  **25/25 PASS**, exit0, 32,2 s (yeni core/lease20 + mevcut prototype5).
+  Dart kaynakları bu düzeltmede değişmedi.
+- Aynı son native kaynaklarla normal APK PASS / exit0 / 15,9 s; son debug probe
+  APK PASS / exit0 / 22,0 s. Normal artifact SHA-256
+  `70ec53752d4cb0da4dc52d8610c302143319009370f0c36117d6b41fbe05fdcd`,
+  son probe artifact SHA-256
+  `96f8c8723085f2c7cc046573ccd70b0cd0b46a8b82612198128c35791034395e`.
+  photo_manager KGP ve Gradle deprecation uyarıları mevcut; paket/SDK yükseltmesi
+  bu görevde yapılmadı.
+- Son normalize 38 Dart/ARB/Kotlin/XML kaynak manifesti
+  `build/eng19/source-manifest.json`, SHA-256
+  **1a94e6613e2ea2b5155ea97db0182edfcea12a46d84bedabcfd74ca8cef30257**.
+  Lockfile, üç generated DB dosyası ve frozen schema base ile aynı; migration yok.
+- Samsung **SM-A336E / Android 16 / API 36**: kullanıcı USB debug iznini verdi.
+  Eski ENG-06 unresolved=false kontrolünden sonra `adb install -r` PASS;
+  uninstall/clear kullanılmadı. İlk test artifact SHA-256
+  `b0054b2a7809272d70fa20ec17bc8477fbb5afc921490c1e5dd39dcb9904a7f1`.
+  Capability=supported; private katalogla sabitlenen **100** sentetik 64×64 PNG'nin
+  albüm/MIME/orijinal-byte hash kontrolü PASS. Kişisel albüm enumeration yok.
+  Uygulama içi Keep fixtures sonrası journal kayıt sayısı **0**, unresolved **0**.
+- Android sistem iptal/onay/busy, Activity recreation, işlem sonrası yeniden
+  açılış ve sistem çöp kutusu gözlemi henüz **NOT RUN**. İlk sistem iptal adımı
+  için kullanıcı yanıtı bekleniyor. API<30 cihaz, diğer üreticiler ve gerçek
+  limited/revoked varyantları NOT RUN; unsupported unit/fake kapsamındadır.
+  iOS **BLOCKED** (Mac/Xcode yok); CI, TalkBack, profil/50k ve mağaza kabulü NOT RUN.
+- Son lease düzeltmesini taşıyan probe APK `adb install -r` PASS; Activity start
+  exit0. Ön kontrol native journal **0 kayıt / 0 unresolved**. Hemen ardından
+  cihaz USB'den ayrıldı; `adb devices -l` listesi boş. Son APK ekran kontrolü,
+  sistem testi ve normal APK'ya dönüş bekliyor. Kullanıcıdan yeniden bağlantı
+  istendi; cihazda veri temizliği/fixture silme yapılmadı.
+- Ürün Review sistem aksiyonu kapalıdır; ENG-21/22 orkestrasyonu eklenmedi.
+  Kalıcı silme/fallback/otomatik retry yok. Native receipt silinerek UNKNOWN
+  gizlenmez. Test sonunda normal APK'ya dönüş ancak unresolved=0 kontrolüyle
+  yapılır. [Sözleşme](android-trash-bridge.md), [teslim/PR taslağı](eng-19-delivery.md).
+
 ## ENG-01 · 4 Aralık 2026
 
 - **Taban commit:** a8bf005
@@ -708,3 +937,89 @@ fotoğraf/gesture/DB davranışı ve paket/şema değişmedi.
 - Codegen/l10n sonrası kaynak manifest farkı **0**; lockfile, üç DB generated dosyası ve frozen şema dosyaları base ile normalize içerik olarak aynı (**6 korunan dosya**). Paket, DB schema/migration ve native kod değişmedi. `git diff --check` **exit0**. Loglar kaynak `build/eng17/` ve verification `build/eng17-clean/` altındadır.
 - Fiziksel Android **NOT RUN**: kullanıcı açıkça sonraya bıraktı; ADB/kurulum/cihaz ayarı/galeri veya sistem taşıma işlemi yapılmadı. iOS **BLOCKED**: Mac/Xcode yok. TalkBack/VoiceOver insan incelemesi, profil/uzun oturum, process-death recovery ve CI **NOT RUN**. Host testleri cihaz kabulü yerine geçmez. Issue tamamlandı veya yayınlanabilir olarak işaretlenmedi.
 - Normal APK `build/artifacts/eng17-main-debug.apk` içine alındı; bu derleme doğrulamasıdır, cihaz testi değildir. Mevcut photo_manager KGP uyarısı logda korunur. Son kaynak/verification manifest farkı **0**, özgün ENG-16 dosyalarının 32/32 hash'i değişmedi. Sonrasında yalnız teslim belgeleri güncellendi.
+
+## ENG-18 · Aday inceleme · 12 Aralık 2026
+
+- Kullanıcı ENG-17 için PR ve eksiklerin belirtilmesini, ardından ENG-18 geliştirmesini istedi; her iki görevde Android cihaz kabulü açıkça ertelendi. ENG-16 **e20b8356bc8782e4758ce553d845db5587ea5529**, ENG-17 ürün/test **cbbb2b101d2ab1fab918e047af0f2335943d5c9e** ve yalnız teslim belgesi **ae4dbe213707f8680827b84ef7f55d8969ad856a** commit'leri ilgili dallarla GitHub'a gönderildi. Main'e merge/issue kapatma yapılmadı. PR oluşturma bağlantı durumu ENG-17 teslim belgesinde takip edilir; push, PR açıldı anlamına gelmez.
+- ENG-18 ayrı `feature/eng-18` dalında, taban **ae4dbe213707f8680827b84ef7f55d8969ad856a**. Yerel kaynaklar commit öncesidir. 22 Dart/ARB dosyasının normalize manifesti `build/eng18/source-manifest.json`, SHA-256 **7a18df3cab3b877ecbef3c59fa82de31b74f2d32a1d4c3ccfbef6ccb429e37ec**. Belgeler manifest dışında. [Sözleşme](review-candidates.md), [dosyalar/PR taslağı](eng-18-delivery.md).
+- CANDIDATE-only 50'lik keyset sayfalar ve summary tek read transaction'da; single/all CANDIDATE→KEEP karar event'leri ve tek revision artışı atomik transaction'da. Cursor/REVIEW korunur. Review edit Undo'su REVIEW içinde kalır; swipe Undo'su kartı geri getirir. Karar/undo/review ortak kilitlidir; belirsiz sonuç yalnız özgün command ile açık retry alır.
+- İlk analiz **FAIL**: review ekranında iki brace lint'i; düzeltildi. Yeni testler eklendikten sonraki analiz **FAIL**: fixture'da bir unused import; kaldırıldı. Odaklı repo/router/undo paketi **71 PASS**; genişleyen review repo/controller/TR-EN ekran paketi **37 PASS**. Paketler örtüşür. Son read scope iptali ve uncertain undo kilidi testleri nihai suite'e eklendi; assertion kaldırılmadı.
+- CONTRIBUTING sırası ayrı detached `eng-18-verification` checkout'ında aynı base + manifest snapshot'ıyla çalıştırıldı. Bu yeni commit'in temiz Git checkout'ı değildir; **commit öncesi kaynak snapshot doğrulamasıdır**. Flutter **3.44.0** / Dart **3.12.0** / Windows host.
+
+| Komut | Sonuç | Komut süresi |
+|---|---|---|
+| `flutter pub get` | PASS / exit0 | 4,0 s |
+| `dart run build_runner build` | PASS / exit0 | 92,6 s |
+| `flutter gen-l10n` | PASS / exit0 | 3,0 s |
+| `dart format --output=none --set-exit-if-changed lib test integration_test test_driver` | PASS / 180 dosya, 0 değişiklik / exit0 | 3,1 s |
+| `flutter analyze --no-pub` | No issues found / exit0 | 10,1 s (analyzer 6,1 s) |
+| `flutter test --no-pub --reporter=expanded` | **551/551 PASS / exit0** | 88,5 s (suite yaklaşık 46 s) |
+| `dart run tools/generate_design_tokens.dart --check` | PASS / exit0 | 6,4 s |
+| `flutter build apk --debug --no-pub --target lib/main.dart` ilk koşu | FAIL / SQLite Android binary indirmesinde bağlantı kapandı / exit1 | 32,5 s |
+| Aynı APK komutu, doğrulanmış dependency cache ile tekrar | PASS / exit0 | 86,5 s (Gradle 81,4 s) |
+
+- 512 testlik ENG-17 tabanına **39** yeni test: repo/application gerçek SQLite23, ortak yazım controller7, gerçek ekran/widget9. 103 adayda 50/50/3 pencere ve tek atomik toplu iptal; candidate-only özet/unknown bytes; çıkarılan adayın immutable snapshot'tan dışlanması; payload/revision/cross-session native kapıları; fresh favorite true/null ve missing; read scope iptalinde kalan metadata çağrılarının durması; ara/son rollback, lost acknowledgement ve file close/reopen; review/swipe Undo ayrımı kapsanır.
+- TR/EN üretim controller→ekran→SQLite akışı: 3 adaydan birini çıkarma; 2 öğelik read-only preview; sistem butonu disabled; toplu iptal sırasında gerçek sentetik DB hatasında event/item/revision rollback; explicit aynı-command retry ile boş liste ve disabled onay. İzin kaybı pending preview'ı görüntü/route üstüne geri getiremez. TR/EN iki tema 320px/%200 ve eski router izin/confirmation güvenlik testleri PASS. Gerçek native TrashGateway çağrısı veya journal yazımı yoktur.
+- Kaynak ve verification manifest farkı **0**. Lockfile, üç generated DB dosyası ve frozen schema dahil **6 korunan dosya** base ile normalize içerik olarak aynı. Native kod, paket sürümü ve migration değişmez. `git diff --check` exit0. Loglar kaynak `build/eng18/` ve verification `build/eng18-clean/` altında.
+- Android cihaz **NOT RUN**: kullanıcı bağlantı olmadığını bildirdi ve erteledi. ADB, kurulum, cihaz ayarı ve kişisel galeri kullanılmadı. iOS **BLOCKED**: Mac/Xcode yok. İnsan TalkBack/VoiceOver, profil/50k performans, uzun oturum, process-death recovery ve CI **NOT RUN**. Read-only preview gerçek operasyon snapshot/çöp kutusu kabulü değildir; ENG-19/20 daha sonra uygulanır. ENG-18 commit/push/PR/issue kapanışı ve ENG-19'a geçiş yapılmadı.
+- İlk APK hatasının logu korunur. sqlite3 **3.5.2** paketinin `asset_hashes.dart` değerlerine karşı önceki başarılı checkout'taki arm/arm64/x64 Android binary'leri SHA-256 ile doğrulandı; yalnız `.dart_tool/hooks_runner/shared/sqlite3/build/download-<hash>` cache dosyaları kopyalandı. Paket hook'u hash'i yeniden doğrular; kaynak/lockfile/konfigürasyon değiştirilmedi. Yeniden universal debug APK derlemesi PASS; artifact `build/artifacts/eng18-main-debug.apk`. photo_manager KGP uyarısı mevcut durumdur.
+
+
+# ENG-22–30 son birleşik yerel kayıt — 12 Aralık 2026
+
+## Birleşik doğrulama
+
+İzole çalışma ağacı `.worktrees/verification-eng30-20261212`, temiz taban commit'i
+üzerine bekleyen kaynak snapshot'ı kopyalanarak oluşturuldu. İlk 780-test snapshot'ı
+üzerine son iki geçmiş koruma regresyonu ve app-scoped native CI hedefi aktarıldı;
+son kaynağın tüm sırası aşağıda tekrar geçti. Bu, yeni commit'in temiz checkout'u
+değildir; uncommitted kaynak manifestiyle izlenen ayrı verification ağacıdır.
+
+Flutter **3.44.0**, revision `559ffa3f75e7402d65a8def9c28389a9b2e6fe42`, Dart **3.12.0**.
+
+| Komut | Sonuç | Süre |
+|---|---|---:|
+| `flutter pub get --offline --enforce-lockfile` | PASS / exit 0 | 3.8 s |
+| `dart run build_runner build` | PASS / exit 0 | 25.6 s |
+| `flutter gen-l10n` | PASS / exit 0 | 2.0 s |
+| `dart format --output=none --set-exit-if-changed lib test integration_test test_driver` | PASS / exit 0 | 2.0 s |
+| `flutter analyze --no-pub` | PASS / exit 0 | 7.3 s |
+| `flutter test --no-pub --coverage --reporter expanded` | PASS / exit 0; 782/782 test | 66.5 s |
+| `dart run tools/generate_design_tokens.dart --check` | PASS / exit 0 | 1.9 s |
+| `flutter build apk --debug --no-pub --target lib/main.dart` | PASS / exit 0 | 14.9 s |
+| `android/gradlew.bat :app:testDebugUnitTest --offline --no-daemon` | PASS / exit 0; 25 JUnit test | 25.3 s |
+
+Kaynak manifesti: **325 dosya**, SHA-256
+`5313479e901dc2868f2718b531280e2ea6178dead9f53dc49dd2b56188097592`. Kapsam: Git'in izlediği/yeni kaynak ve konfigürasyon;
+Markdown/docs hariç, UTF-8 CRLF→LF normalizasyonu, binary byte'lar değişmez.
+Source/verification eşitliği ve altı protected dosyanın HEAD ile eşitliği ayrıca
+kontrol edilir. Codegen/l10n sonrası kaynak/lockfile/frozen v1 drift'i yoktur.
+
+LCOV raporlanan tüm satırlar: **6686/8301 (%80.54)**;
+`.g.dart` ve üretilen l10n hariç **6004/6546 (%91.72)**.
+Hiç raporlanmamış dosyalar denominator'a eklenmiş sayılmaz; oran native/cihaz
+güvenlik kabulü değildir. Native JUnit: **25 test, 0 failure/error/skip**.
+
+Normal debug APK: `build/delivery/gallery-cleaner-eng30-debug.apk`
+(168745812 byte), SHA-256 `08e25ec60d3bf4fe483e75d126adacb16302c1e5a8a92cb5438b32b55675a005`. Bu artefact son manifestle
+eşleşen verification kaynağından üretildi; telefona kurulmadı. Release signing,
+AAB/IPA veya mağaza upload yapılmadı.
+
+Yerel kanıt: `build/eng30/verification-summary.json`, `verification-logs/`,
+`build/delivery/source-manifest.json`, `lcov.info` ve APK digest'i. Bu build
+çıktıları Git dışıdır. Yeni kod commit/push edilmedi; `main` değiştirilmedi.
+
+Son iki regresyon, terminal etiketine rağmen UNKNOWN/tanınmayan receipt içeren
+geçmişin hiçbir event/item/receipt/metadata kaybetmeden korunduğunu doğrular.
+Önceki aşama hata/düzeltmeleri ilgili ENG teslimlerindedir. İlk genel Gradle
+`testDebugUnitTest --offline` komutu uygulama dışındaki integration_test plugin
+testlerine de gitti ve cache'te olmayan Mockito 5.8.0 nedeniyle FAIL oldu;
+test assertion'ı kaldırılmadı. CI ve yerel hedef uygulama testlerine
+`:app:testDebugUnitTest` olarak düzeltildi ve yukarıdaki JUnit paketi geçti.
+İlk loglar verification `build/eng30/initial-verification/` altında korunur.
+Mevcut photo_manager KGP/deprecation uyarısı derlemeyi durdurmadı; sürüm yükseltme
+bu kapsama eklenmedi. GitHub workflow YAML/pin/contents-read kontrolü PASS;
+uzaktaki GitHub runtime NOT RUN.
+
+
+Gerçek Android kabulü NOT RUN, iOS BLOCKED; yayın NO-GO. Ayrıntı ve açık kapılar [son teslimdedir](eng-30-delivery.md).

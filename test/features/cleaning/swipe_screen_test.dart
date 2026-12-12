@@ -74,6 +74,11 @@ class StaleResumeProblem extends NavigationActions {
   NavigationProblem? build() => NavigationProblem.resumeFailed;
 }
 
+class RecoveryWriteController extends SwipeController {
+  @override
+  SwipeWriteState build() => const SwipeWriteState(trashInDoubt: true);
+}
+
 class Harness {
   final gallery = Gallery();
   final permissions = FakeGalleryPermissionGateway()
@@ -90,9 +95,12 @@ class Harness {
     String locale = 'en',
     double scale = 1,
     bool dark = false,
+    bool trashInDoubt = false,
   }) async {
     container = ProviderContainer(
       overrides: [
+        if (trashInDoubt)
+          swipeControllerProvider.overrideWith(RecoveryWriteController.new),
         undoTargetProvider.overrideWith((ref, id) async => null),
         if (staleResumeProblem)
           navigationActionsProvider.overrideWith(StaleResumeProblem.new),
@@ -274,6 +282,7 @@ void main() {
       find.textContaining('This photo is no longer accessible.'),
       findsOneWidget,
     );
+    await tester.ensureVisible(find.text('Return to home'));
     await tester.tap(find.text('Return to home'));
     expect(h.backs, 1);
   });

@@ -4,8 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/cleaning/domain/cleaning_session.dart';
 import '../../features/cleaning/presentation/swipe_screen.dart';
-import '../../features/cleaning/presentation/widgets/undo_action.dart';
+import '../../features/cleaning/presentation/review_screen.dart';
+import '../../features/cleaning/presentation/result_screen.dart';
+import '../../features/cleaning/presentation/history_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/cleaning/application/swipe_controller.dart';
+import '../../features/cleaning/presentation/widgets/trash_recovery_panel.dart';
 import '../../features/home/application/home_overview.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/gallery/domain/permission_state.dart';
@@ -33,8 +37,8 @@ enum AppScreen {
   sessionUnavailable,
 }
 
-/// Navigation surface. Unfinished product features are explicitly unavailable,
-/// never populated with synthetic photos, counts or fabricated sessions.
+/// Navigation surface. Feature screens load persisted product state through
+/// their controllers; startup/permission views never fabricate session data.
 class AppRouteScreen extends ConsumerStatefulWidget {
   const AppRouteScreen({required this.screen, this.session, super.key});
   final AppScreen screen;
@@ -58,7 +62,11 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
         .resume(id);
     if (!mounted) return;
     setState(() => _resuming = false);
-    if (!identical(hint, ref.read(homeSessionHintProvider)) ||
+    final currentHint = ref.read(homeSessionHintProvider);
+    if (currentHint.id != id ||
+        currentHint.blocked ||
+        currentHint.loading ||
+        currentHint.failed ||
         session == null ||
         ref.read(galleryPermissionProvider).revision != revision ||
         !ref.read(galleryPermissionProvider).canRead ||
@@ -75,6 +83,24 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
       await context.push(AppRoutes.filter);
     } finally {
       if (mounted) setState(() => _openingFilter = false);
+    }
+  }
+
+  Future<void> _resumeSaved(String id) async {
+    if (_resuming || _openingFilter) return;
+    final permission = ref.read(galleryPermissionProvider).revision;
+    setState(() => _resuming = true);
+    final session = await ref
+        .read(navigationActionsProvider.notifier)
+        .resume(id);
+    if (!mounted) return;
+    setState(() => _resuming = false);
+    if (session != null &&
+        session.id == id &&
+        ref.read(galleryPermissionProvider).canRead &&
+        ref.read(galleryPermissionProvider).revision == permission &&
+        GoRouter.of(context).state.uri.path == AppRoutes.home) {
+      context.go(sessionDestination(session));
     }
   }
 
@@ -109,6 +135,45 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
     if (widget.screen == AppScreen.session) {
       return SwipeScreen(sessionId: widget.session!.id, onBack: _back);
     }
+    if (widget.screen == AppScreen.result) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _back();
+        },
+        child: ResultScreen(
+          sessionId: widget.session!.id,
+          onHome: () => context.go(AppRoutes.home),
+          onHistory: () => context.push(AppRoutes.history),
+        ),
+      );
+    }
+    if (widget.screen == AppScreen.history) {
+      return HistoryScreen(
+        onBack: _back,
+        onOpenResult: (id) => context.push(AppRoutes.result(id)),
+      );
+    }
+    if (widget.screen == AppScreen.settings) {
+      return SettingsScreen(
+        onBack: _back,
+        onPermission: () => context.push('${AppRoutes.permission}?manage=1'),
+        onHistory: () => context.push(AppRoutes.history),
+      );
+    }
+    if (widget.screen == AppScreen.review) {
+      return ReviewScreen(
+        sessionId: widget.session!.id,
+        onBack: _back,
+        onUndone: () {
+          if (mounted &&
+              GoRouter.of(context).state.uri.path ==
+                  AppRoutes.review(widget.session!.id)) {
+            context.go(AppRoutes.session(widget.session!.id));
+          }
+        },
+      );
+    }
     if (widget.screen == AppScreen.home) {
       return HomeScreen(
         onStart: _openFilter,
@@ -117,6 +182,7 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
         onPermission: () => context.push('${AppRoutes.permission}?manage=1'),
         onResume: _resume,
         onReadOnly: (id) => context.go(AppRoutes.result(id)),
+        onResumeSaved: _resumeSaved,
         busy: _resuming || _openingFilter,
       );
     }
@@ -173,8 +239,6 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
       padding: EdgeInsets.only(top: GalleryLayout.gap),
       child: GalleryNotice(message: text, kind: kind),
     );
-    Widget stub() =>
-        notice('${l10n.featurePendingTitle}\n${l10n.featurePendingBody}');
     final protected = [
       AppScreen.home,
       AppScreen.filter,
@@ -204,6 +268,9 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
         case AppScreen.welcome:
           children.addAll([
             Text(l10n.welcomeBody),
+            Text(l10n.welcomeControls),
+            Text(l10n.candidateHelp),
+            Text(l10n.welcomePrivacy),
             notice(l10n.trashPolicy),
             Padding(
               padding: EdgeInsets.only(top: GalleryLayout.controlGap),
@@ -232,6 +299,7 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
                   PermissionState.unknown => l10n.permissionBody,
                 };
           children.addAll([
+            const TrashRecoveryPanel(),
             Text(text),
             if (access.permission == PermissionState.loading)
               Padding(
@@ -266,79 +334,14 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
             if (access.canRead)
               action(l10n.commonContinue, () => context.go(AppRoutes.home)),
           ]);
-        case AppScreen.home || AppScreen.filter:
+        case AppScreen.home ||
+            AppScreen.filter ||
+            AppScreen.session ||
+            AppScreen.review ||
+            AppScreen.result ||
+            AppScreen.history ||
+            AppScreen.settings:
           break;
-        case AppScreen.session:
-          children.addAll([
-            stub(),
-            action(l10n.goHome, _back, secondary: true),
-          ]);
-        case AppScreen.review:
-          children.addAll([
-            stub(),
-            UndoAction(
-              sessionId: widget.session!.id,
-              onUndone: () {
-                if (mounted &&
-                    GoRouter.of(context).state.uri.path ==
-                        AppRoutes.review(widget.session!.id)) {
-                  context.go(AppRoutes.session(widget.session!.id));
-                }
-              },
-            ),
-            action(
-              l10n.previewConfirmationAction,
-              () => showDialog<void>(
-                context: context,
-                barrierDismissible: true,
-                animationStyle: MediaQuery.disableAnimationsOf(context)
-                    ? AnimationStyle.noAnimation
-                    : AnimationStyle(
-                        duration: GalleryMotion.duration(context, 'overlayMs'),
-                      ),
-                builder: (dialogContext) => GalleryConfirmation(
-                  title: l10n.reviewTitle,
-                  message: [
-                    l10n.trashPolicy,
-                    l10n.featurePendingBody,
-                  ].join('\n\n'),
-                  confirmLabel: l10n.reviewContinueConfirmation,
-                  onConfirm: null,
-                  onCancel: () => Navigator.of(dialogContext).pop(),
-                ),
-              ),
-            ),
-            action(l10n.commonBack, _back, secondary: true),
-          ]);
-        case AppScreen.result:
-          final status = widget.session?.status;
-          children.addAll([
-            notice(l10n.sessionReadOnly),
-            if (status == CleaningSessionStatus.executing ||
-                status == CleaningSessionStatus.recoveryRequired)
-              notice(l10n.recoveryReadOnly, kind: GalleryNoticeKind.warning),
-            stub(),
-            action(l10n.goHome, () => context.go(AppRoutes.home)),
-            action(
-              l10n.homeHistory,
-              () => context.push(AppRoutes.history),
-              secondary: true,
-            ),
-          ]);
-        case AppScreen.history:
-          children.addAll([
-            stub(),
-            action(l10n.commonBack, _back, secondary: true),
-          ]);
-        case AppScreen.settings:
-          children.addAll([
-            stub(),
-            action(
-              l10n.permissionTitle,
-              () => context.push('${AppRoutes.permission}?manage=1'),
-            ),
-            action(l10n.commonBack, _back, secondary: true),
-          ]);
         case AppScreen.notFound:
           children.addAll([
             Text(l10n.routeNotFoundBody),

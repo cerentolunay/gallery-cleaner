@@ -143,6 +143,30 @@ abstract class GalleryLocalizations {
   /// **'The save result could not be confirmed. Retry your last choice before continuing.'**
   String get swipeUnconfirmed;
 
+  /// No description provided for @recoveryChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the pending operation. No new trash request is sent.'**
+  String get recoveryChecking;
+
+  /// No description provided for @recoveryPending.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier operation could not be fully verified. Moving more photos is blocked. Check its status without repeating the request.'**
+  String get recoveryPending;
+
+  /// No description provided for @recoveryCheckStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Check operation status'**
+  String get recoveryCheckStatus;
+
+  /// No description provided for @recoveryCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation status could not be checked. Its result is still uncertain.'**
+  String get recoveryCheckFailed;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
@@ -934,6 +958,420 @@ abstract class GalleryLocalizations {
   /// In en, this message translates to:
   /// **'Candidate review is currently unavailable.'**
   String get swipeReviewUnavailable;
+
+  /// No description provided for @reviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No candidates to review.'**
+  String get reviewEmpty;
+
+  /// No description provided for @reviewLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidates could not be loaded. Try again.'**
+  String get reviewLoadError;
+
+  /// No description provided for @reviewRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get reviewRemove;
+
+  /// No description provided for @reviewClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel candidate list'**
+  String get reviewClear;
+
+  /// No description provided for @reviewClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the candidate list?'**
+  String get reviewClearTitle;
+
+  /// No description provided for @reviewClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The candidate list will be cleared. Photos in your library will be kept.'**
+  String get reviewClearBody;
+
+  /// No description provided for @reviewBytesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Known size (estimated): {bytes} bytes. Unknown sizes: {unknown}.'**
+  String reviewBytesSummary(int bytes, int unknown);
+
+  /// No description provided for @reviewPhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number}'**
+  String reviewPhotoLabel(int number);
+
+  /// No description provided for @reviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get reviewNext;
+
+  /// No description provided for @reviewPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get reviewPrevious;
+
+  /// No description provided for @reviewProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite or favorite status unavailable. Remove it before continuing.'**
+  String get reviewProtected;
+
+  /// No description provided for @reviewMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo unavailable. Remove it before continuing.'**
+  String get reviewMissing;
+
+  /// No description provided for @reviewLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This session cannot be edited because of a system operation.'**
+  String get reviewLocked;
+
+  /// No description provided for @reviewSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving candidates. Please wait.'**
+  String get reviewSaving;
+
+  /// No description provided for @reviewUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The list update could not be confirmed. Retry before continuing.'**
+  String get reviewUnconfirmed;
+
+  /// No description provided for @reviewEditError.
+  ///
+  /// In en, this message translates to:
+  /// **'The list could not be changed. Refresh and try again.'**
+  String get reviewEditError;
+
+  /// No description provided for @reviewPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking candidate access and favorite protection.'**
+  String get reviewPreparing;
+
+  /// No description provided for @reviewPrepareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Candidates could not be verified. Refresh the list and remove unavailable or protected photos.'**
+  String get reviewPrepareError;
+
+  /// No description provided for @reviewNativeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving to trash is not available in this version. Your photos stay in your library.'**
+  String get reviewNativeUnavailable;
+
+  /// No description provided for @reviewSystemAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to system confirmation'**
+  String get reviewSystemAction;
+
+  /// No description provided for @reviewAfterPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Review opens after all photo decisions in this session are complete.'**
+  String get reviewAfterPhotos;
+
+  /// No description provided for @trashConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each batch opens a separate system confirmation. Cancelling stops the remaining batches. Photos may also be affected on other devices using library sync.'**
+  String get trashConfirmBody;
+
+  /// No description provided for @trashExecuting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for system confirmation and saving the result. Keep the app open.'**
+  String get trashExecuting;
+
+  /// No description provided for @trashComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'All requested photos were verified as moved to system trash.'**
+  String get trashComplete;
+
+  /// No description provided for @trashPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation stopped before all photos were moved. Cancelled, failed and unrequested photos remain candidates.'**
+  String get trashPartial;
+
+  /// No description provided for @trashUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Some results could not be confirmed. Moving more photos is blocked until the operation is checked. Do not repeat the request.'**
+  String get trashUncertain;
+
+  /// No description provided for @trashStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation could not start. Refresh the candidate list and check photo access.'**
+  String get trashStartFailed;
+
+  /// No description provided for @trashCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved: {success}. Cancelled: {cancelled}. Failed: {failed}. Uncertain: {unknown}. Not requested: {notRequested}.'**
+  String trashCounts(
+    int success,
+    int cancelled,
+    int failed,
+    int unknown,
+    int notRequested,
+  );
+
+  /// No description provided for @savedSessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved sessions'**
+  String get savedSessionsTitle;
+
+  /// No description provided for @savedSessionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No other saved sessions.'**
+  String get savedSessionsEmpty;
+
+  /// No description provided for @savedSessionsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved sessions could not be loaded. Try again.'**
+  String get savedSessionsLoadError;
+
+  /// No description provided for @savedSessionsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Next saved sessions'**
+  String get savedSessionsMore;
+
+  /// No description provided for @savedSessionsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous saved sessions'**
+  String get savedSessionsPrevious;
+
+  /// No description provided for @savedSessionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Position in the fixed list: {position} of {total}.'**
+  String savedSessionLabel(int position, int total);
+
+  /// No description provided for @savedSessionsResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume saved session'**
+  String get savedSessionsResume;
+
+  /// No description provided for @savedSessionSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip unavailable photo'**
+  String get savedSessionSkip;
+
+  /// No description provided for @savedSessionResumeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved position could not be updated. Refresh and try again.'**
+  String get savedSessionResumeFailed;
+
+  /// No description provided for @resultDecisionCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {total}. Decided: {processed}. Kept: {kept}. Candidates: {candidates}. Undecided: {unreviewed}.'**
+  String resultDecisionCounts(
+    int total,
+    int processed,
+    int kept,
+    int candidates,
+    int unreviewed,
+  );
+
+  /// No description provided for @resultPotentialBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Known size of verified moves: {bytes} bytes. Unknown sizes: {unknown}.'**
+  String resultPotentialBytes(int bytes, int unknown);
+
+  /// No description provided for @resultPotentialHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a potential storage estimate from metadata. Moving photos to system trash may not free storage immediately.'**
+  String get resultPotentialHelp;
+
+  /// No description provided for @resultNoOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'No system move request was recorded for this session.'**
+  String get resultNoOperation;
+
+  /// No description provided for @resultJournalUnrecognized.
+  ///
+  /// In en, this message translates to:
+  /// **'Some operation records could not be verified. These outcomes are not confirmed complete.'**
+  String get resultJournalUnrecognized;
+
+  /// No description provided for @resultLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The local session summary could not be read. You can try again.'**
+  String get resultLoadError;
+
+  /// No description provided for @resultCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Session completed'**
+  String get resultCompleted;
+
+  /// No description provided for @resultPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Session partially completed'**
+  String get resultPartial;
+
+  /// No description provided for @resultExecuting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the operation outcome'**
+  String get resultExecuting;
+
+  /// No description provided for @resultRecoveryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation outcome needs verification'**
+  String get resultRecoveryRequired;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no completed session history yet.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear local history'**
+  String get historyClear;
+
+  /// No description provided for @historyClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear local session history?'**
+  String get historyClearTitle;
+
+  /// No description provided for @historyClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only completed local session records are removed. Photos and system trash stay unchanged. History cannot be cleared while operation outcomes are unresolved.'**
+  String get historyClearBody;
+
+  /// No description provided for @historyClearFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'History could not be cleared. Check pending operations before trying again.'**
+  String get historyClearFailed;
+
+  /// No description provided for @historyCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {count} local session records.'**
+  String historyCleared(int count);
+
+  /// No description provided for @historyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Older sessions'**
+  String get historyMore;
+
+  /// No description provided for @historySessionDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: {date}'**
+  String historySessionDate(DateTime date);
+
+  /// No description provided for @settingsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading preferences…'**
+  String get settingsLoading;
+
+  /// No description provided for @settingsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved preferences could not be read. You can try again.'**
+  String get settingsLoadError;
+
+  /// No description provided for @settingsSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'The preference could not be saved. The last saved choice is kept.'**
+  String get settingsSaveError;
+
+  /// No description provided for @settingsSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving preference…'**
+  String get settingsSaving;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @settingsLanguageTurkish.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish'**
+  String get settingsLanguageTurkish;
+
+  /// No description provided for @settingsLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEnglish;
+
+  /// No description provided for @settingsFavoriteProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites are protected: known favorites cannot become move candidates. Items whose favorite status cannot be verified are protected too.'**
+  String get settingsFavoriteProtection;
+
+  /// No description provided for @settingsHistoryRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Session history stays on this device. You can clear completed local records from History; this does not change photos.'**
+  String get settingsHistoryRetention;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos are processed on this device. No account or server upload is used. You can manage photo access in system settings.'**
+  String get settingsPrivacy;
+
+  /// No description provided for @welcomePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos stay on your device. No account or server upload is used. You can change photo access later in system settings.'**
+  String get welcomePrivacy;
+
+  /// No description provided for @welcomeControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe right or choose Keep to keep a photo. Swipe left or choose Candidate to add it to your review list. Use Undo to change your choice before moving photos.'**
+  String get welcomeControls;
 }
 
 class _GalleryLocalizationsDelegate

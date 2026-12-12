@@ -111,6 +111,9 @@ void main() {
   ]) {
     testWidgets('$path is reachable and back returns home', (tester) async {
       await h.open(tester);
+      await tester.scrollUntilVisible(find.text(label), 200);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(h.path, path);
@@ -125,7 +128,10 @@ void main() {
     (tester) async {
       h.permissions.access = accessFor(PermissionState.limited);
       await h.open(tester);
+      await tester.scrollUntilVisible(find.text('Settings'), 200);
       await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Photo access'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Photo access'));
       await tester.pumpAndSettle();
@@ -413,8 +419,9 @@ void main() {
     'confirmation preview cannot submit an operation and can cancel',
     (tester) async {
       h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
-      await h.open(tester, initial: '/session/a/review');
-      await tester.tap(find.text('Preview the confirmation step'));
+      await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
+      await tester.ensureVisible(find.text('Continue to confirmation'));
+      await tester.tap(find.text('Continue to confirmation'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(
@@ -422,7 +429,7 @@ void main() {
         findsOneWidget,
       );
       final button = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Continue to confirmation'),
+        find.widgetWithText(FilledButton, 'Continue to system confirmation'),
       );
       expect(button.onPressed, isNull);
       await tester.tap(find.text('Cancel'));
@@ -567,8 +574,9 @@ void main() {
     tester,
   ) async {
     h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
-    await h.open(tester, initial: '/session/a/review');
-    await tester.tap(find.text('Preview the confirmation step'));
+    await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
+    await tester.ensureVisible(find.text('Continue to confirmation'));
+    await tester.tap(find.text('Continue to confirmation'));
     await tester.pumpAndSettle();
     h.permissions.access = accessFor(PermissionState.denied);
     await h.container.read(galleryPermissionProvider.notifier).refresh();

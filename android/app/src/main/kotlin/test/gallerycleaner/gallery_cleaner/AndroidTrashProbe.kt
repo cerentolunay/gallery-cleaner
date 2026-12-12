@@ -15,7 +15,8 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 /** ENG-06 debug-only, one-fixture spike. No arbitrary URI or file path input. */
-class AndroidTrashProbe(private val activity: Activity, messenger: BinaryMessenger) {
+class AndroidTrashProbe(private val activity: Activity, messenger: BinaryMessenger,
+    private val productionBusy: () -> Boolean = { false }) {
     companion object {
         const val TRASH_REQUEST = 6061
         const val PERMISSION_REQUEST = 6062
@@ -72,7 +73,7 @@ class AndroidTrashProbe(private val activity: Activity, messenger: BinaryMesseng
             reply.success(response("unsupported", error = "unsupported"))
             return
         }
-        if (trashReply != null || permissionReply != null || journal.getBoolean("pending", false)) {
+        if (productionBusy() || trashReply != null || permissionReply != null || journal.getBoolean("pending", false)) {
             reply.success(response("unknown", error = "busy"))
             return
         }
@@ -157,7 +158,7 @@ class AndroidTrashProbe(private val activity: Activity, messenger: BinaryMesseng
             reply.success(response("unsupported", error = "unsupported"))
             return
         }
-        if (trashReply != null || permissionReply != null || journal.getBoolean("pending", false)) {
+        if (productionBusy() || trashReply != null || permissionReply != null || journal.getBoolean("pending", false)) {
             reply.success(response("unknown", error = "busy"))
             return
         }

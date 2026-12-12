@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../app/navigation/app_routes.dart';
 
 import '../../../app/navigation/navigation_actions.dart';
 import '../../../app/theme.dart';
@@ -15,6 +17,8 @@ import '../domain/session_repository.dart';
 import '../domain/swipe_decision.dart';
 import 'widgets/photo_card.dart';
 import 'widgets/undo_action.dart';
+import '../trash_recovery_providers.dart';
+import 'widgets/trash_recovery_panel.dart';
 
 typedef SessionPhotoDecision =
     Future<bool> Function(SessionPosition position, SwipeDecision decision);
@@ -72,13 +76,14 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
   Widget build(BuildContext context) {
     final sessionId = widget.sessionId;
     final write = ref.watch(swipeControllerProvider);
+    final recovery = ref.watch(trashRecoveryControllerProvider);
     final busy = _pending || write.busy;
     final onBack = busy ? null : widget.onBack;
     final l10n = GalleryLocalizations.of(context);
     final access = ref.watch(galleryPermissionProvider);
     final snapshot = ref.watch(swipeSnapshotProvider(sessionId));
     final problem = ref.watch(navigationActionsProvider);
-    final children = <Widget>[];
+    final children = <Widget>[const TrashRecoveryPanel()];
     if (!access.canRead) {
       children.add(
         GalleryNotice(
@@ -124,6 +129,23 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
             onPressed: () => ref.invalidate(swipeSnapshotProvider(sessionId)),
             kind: GalleryActionKind.secondary,
           ),
+          GalleryAction(
+            label: l10n.savedSessionSkip,
+            onPressed:
+                busy || write.trashInDoubt || recovery.busy || recovery.blocked
+                ? null
+                : () async {
+                    await ref
+                        .read(swipeControllerProvider.notifier)
+                        .resumeSaved(sessionId, missing: value.position);
+                  },
+          ),
+          if (write.failure != null)
+            GalleryNotice(
+              message: l10n.savedSessionResumeFailed,
+              kind: GalleryNoticeKind.error,
+              announce: true,
+            ),
         ]);
       } else {
         final photo = value.photo!;
@@ -172,8 +194,12 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
             ),
             enabled:
                 !busy &&
+                !write.trashInDoubt &&
+                !recovery.busy &&
+                !recovery.blocked &&
                 write.retry == null &&
                 write.undoRetry == null &&
+                write.reviewRetry == null &&
                 value.position.session.status == CleaningSessionStatus.active &&
                 _accepted != decisionKey(value.position) &&
                 write.committed != decisionKey(value.position),
@@ -204,15 +230,28 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
               announce: true,
             ),
           Text(l10n.candidateHelp),
-          GalleryAction(
-            label: l10n.reviewTitle,
-            onPressed: null,
-            disabledReason: l10n.swipeReviewUnavailable,
-            kind: GalleryActionKind.secondary,
-          ),
         ]);
       }
     }
+    children.add(
+      GalleryAction(
+        label: l10n.reviewTitle,
+        kind: GalleryActionKind.secondary,
+        disabledReason: l10n.reviewAfterPhotos,
+        onPressed:
+            busy ||
+                write.retry != null ||
+                write.undoRetry != null ||
+                write.reviewRetry != null ||
+                !access.canRead ||
+                snapshot.isLoading ||
+                snapshot.hasError ||
+                snapshot.asData?.value?.position.session.status !=
+                    CleaningSessionStatus.review
+            ? null
+            : () => context.go(AppRoutes.review(sessionId)),
+      ),
+    );
     children.add(UndoAction(sessionId: sessionId, disabled: _pending));
     if (write.retry != null && access.canRead) {
       children.addAll([
@@ -231,6 +270,15 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
     }
     if (busy && !write.undoing) {
       children.add(GalleryNotice(message: l10n.swipeSaving, announce: true));
+    }
+    if (write.trashInDoubt) {
+      children.add(
+        GalleryNotice(
+          message: l10n.trashUncertain,
+          kind: GalleryNoticeKind.warning,
+          announce: true,
+        ),
+      );
     }
     if (problem == NavigationProblem.pauseFailed) {
       children.add(

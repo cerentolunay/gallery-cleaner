@@ -1,0 +1,266 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gallery_cleaner/app/database_providers.dart';
+import 'package:gallery_cleaner/app/theme.dart';
+import 'package:gallery_cleaner/core/result.dart';
+import 'package:gallery_cleaner/features/cleaning/application/swipe_controller.dart';
+import 'package:gallery_cleaner/features/cleaning/presentation/review_screen.dart';
+import 'package:gallery_cleaner/features/cleaning/review_providers.dart';
+import 'package:gallery_cleaner/features/cleaning/trash_execution_providers.dart';
+import 'package:gallery_cleaner/features/cleaning/trash_gateway_provider.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/trash_gateway.dart';
+import 'package:gallery_cleaner/features/cleaning/domain/trash_operation_repository.dart';
+import 'package:gallery_cleaner/features/cleaning/session_providers.dart';
+import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
+import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
+import 'package:gallery_cleaner/features/gallery/gallery_repository_providers.dart';
+import 'package:gallery_cleaner/l10n/gallery_localizations.dart';
+import '../gallery/support/fake_gallery_permission_gateway.dart';
+import 'support/review_fixture.dart';
+import 'support/swipe_fixture.dart';
+
+class ReviewHarness {
+  final f = ReviewFixture();
+  final permissions = FakeGalleryPermissionGateway()
+    ..access = accessFor(PermissionState.authorized);
+  late ProviderContainer container;
+  int backs = 0;
+  late GalleryLocalizations l10n;
+  Future<void> open(
+    WidgetTester tester, {
+    String language = 'en',
+    bool dark = false,
+    double scale = 1,
+    bool? favorite = false,
+    bool trashEnabled = false,
+    TrashGateway? trash,
+    TrashOperationRepository? operations,
+  }) async {
+    await tester.runAsync(f.startReview);
+    f.gallery.favorite = favorite;
+    f.gallery.preview = await tester.runAsync(() => swipeFixture(Colors.teal));
+    container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(f.db),
+        sessionRepositoryProvider.overrideWithValue(f.sessions),
+        galleryRepositoryProvider.overrideWithValue(f.gallery),
+        galleryPermissionGatewayProvider.overrideWithValue(permissions),
+        reviewGatewayProvider.overrideWithValue(f.gateway),
+        trashExecutionEnabledProvider.overrideWithValue(trashEnabled),
+        if (trash != null) trashGatewayProvider.overrideWithValue(trash),
+        if (operations != null)
+          trashOperationRepositoryProvider.overrideWithValue(operations),
+      ],
+    );
+    await container.read(galleryPermissionProvider.notifier).refresh();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: dark ? GalleryTheme.dark : GalleryTheme.light,
+          locale: Locale(language),
+          localizationsDelegates: GalleryLocalizations.localizationsDelegates,
+          supportedLocales: GalleryLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(scale),
+              disableAnimations: true,
+            ),
+            child: child!,
+          ),
+          home: ReviewScreen(
+            sessionId: 'decision-fixture-session',
+            onBack: () => backs++,
+            onUndone: () => backs++,
+          ),
+        ),
+      ),
+    );
+    await idle(tester);
+    l10n = GalleryLocalizations.of(tester.element(find.byType(ReviewScreen)));
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      container.dispose();
+      await tester.runAsync(f.close);
+    });
+  }
+
+  Future<void> idle(WidgetTester tester) async {
+    for (var i = 0; i < 150; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pumpAndSettle();
+      final page = container.read(
+        reviewPageProvider((
+          sessionId: 'decision-fixture-session',
+          after: -1,
+          revision: null,
+        )),
+      );
+      if (!container.read(swipeControllerProvider).busy && !page.isLoading) {
+        return;
+      }
+    }
+    fail('Synthetic review did not settle');
+  }
+
+  Future<void> tap(
+    WidgetTester tester,
+    String label, {
+    bool last = false,
+  }) async {
+    final target = last ? find.text(label).last : find.text(label).first;
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await idle(tester);
+  }
+}
+
+void main() {
+  for (final language in ['tr', 'en']) {
+    testWidgets(
+      '$language real SQLite remove, immutable preview, bulk rollback/retry and empty gate',
+      (tester) async {
+        final h = ReviewHarness();
+        await h.open(tester, language: language);
+        final l = h.l10n;
+        expect(find.text(l.reviewCount(3)), findsOneWidget);
+        expect(find.text(l.reviewBytesSummary(300, 1)), findsOneWidget);
+        await h.tap(tester, l.reviewRemove);
+        expect(find.text(l.reviewCount(2)), findsOneWidget);
+        await h.tap(tester, l.reviewContinueConfirmation);
+        for (
+          var i = 0;
+          i < 100 && find.byType(AlertDialog).evaluate().isEmpty;
+          i++
+        ) {
+          await h.idle(tester);
+        }
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(h.f.gateway.snapshots.single.media.length, 2);
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, l.reviewSystemAction),
+              )
+              .onPressed,
+          isNull,
+        );
+        await h.tap(tester, l.commonCancel);
+        expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
+        await tester.runAsync(
+          () => h.f.db.customStatement(
+            'CREATE TEMP TRIGGER fixture_abort BEFORE UPDATE ON cleaning_session '
+            "BEGIN SELECT RAISE(ABORT,'synthetic failure'); END",
+          ),
+        );
+        await h.tap(tester, l.reviewClear);
+        await h.tap(tester, l.reviewClear, last: true);
+        expect(
+          h.container.read(swipeControllerProvider).reviewRetry,
+          isNotNull,
+        );
+        expect(await tester.runAsync(() => h.f.count('decision_event')), 4);
+        expect(find.text(l.reviewCount(2)), findsOneWidget);
+        await tester.runAsync(
+          () => h.f.db.customStatement('DROP TRIGGER fixture_abort'),
+        );
+        await h.tap(tester, l.commonRetry);
+        expect(find.text(l.reviewEmpty), findsOneWidget);
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, l.reviewContinueConfirmation),
+              )
+              .onPressed,
+          isNull,
+        );
+        expect(await tester.runAsync(() => h.f.count('decision_event')), 6);
+        expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
+        expect(h.permissions.requestCalls, 0);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+  for (final favorite in [true, null]) {
+    testWidgets(
+      'fresh favorite=$favorite shows protection, allows removal, disables confirmation',
+      (tester) async {
+        final h = ReviewHarness();
+        await h.open(tester, favorite: favorite);
+        expect(find.text(h.l10n.reviewProtected), findsNWidgets(3));
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(
+                  FilledButton,
+                  h.l10n.reviewContinueConfirmation,
+                ),
+              )
+              .onPressed,
+          isNull,
+        );
+        await h.tap(tester, h.l10n.reviewRemove);
+        expect(find.text(h.l10n.reviewCount(2)), findsOneWidget);
+        expect(h.f.gateway.snapshots, isEmpty);
+      },
+    );
+  }
+  testWidgets(
+    'permission loss while preview is pending hides photos and cannot reopen a dialog',
+    (tester) async {
+      final h = ReviewHarness();
+      final pending = Completer<Result<void>>();
+      h.f.gateway.onPreview = () => pending.future;
+      await h.open(tester);
+      await h.tap(tester, h.l10n.reviewContinueConfirmation);
+      for (var i = 0; i < 100 && h.f.gateway.snapshots.isEmpty; i++) {
+        await h.idle(tester);
+      }
+      expect(h.f.gateway.snapshots, hasLength(1));
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(
+                FilledButton,
+                h.l10n.reviewContinueConfirmation,
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(h.backs, 0);
+      h.permissions.access = accessFor(PermissionState.denied);
+      await h.container.read(galleryPermissionProvider.notifier).refresh();
+      await tester.pumpAndSettle();
+      expect(find.byType(Image), findsNothing);
+      pending.complete(const Success(null));
+      await h.idle(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(h.f.gateway.snapshots, hasLength(1));
+    },
+  );
+  for (final language in ['tr', 'en']) {
+    for (final dark in [false, true]) {
+      testWidgets('$language dark=$dark review fits 320px at 200 percent', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final h = ReviewHarness();
+        await h.open(tester, language: language, dark: dark, scale: 2);
+        expect(find.text(h.l10n.reviewCount(3)), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+}

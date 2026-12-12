@@ -558,6 +558,290 @@
     "undoUnavailable": {
       "copyKey": null,
       "origin": "ENG-17 undo states; docs/design/copy.md"
+    },
+    "reviewEmpty": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewLoadError": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewRemove": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewClear": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewClearTitle": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewClearBody": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewBytesSummary": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewPhotoLabel": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewNext": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewPrevious": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewProtected": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewMissing": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewLocked": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewSaving": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewUnconfirmed": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewEditError": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewPreparing": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewPrepareError": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewNativeUnavailable": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewSystemAction": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "reviewAfterPhotos": {
+      "copyKey": null,
+      "origin": "ENG-18 review states; docs/design/copy.md"
+    },
+    "trashConfirmBody": {
+      "copyKey": null,
+      "origin": "ENG-21 orchestration states; docs/design/copy.md"
+    },
+    "trashExecuting": {
+      "copyKey": null,
+      "origin": "ENG-21 orchestration states; docs/design/copy.md"
+    },
+    "trashComplete": {
+      "copyKey": null,
+      "origin": "ENG-21 orchestration states; docs/design/copy.md"
+    },
+    "trashPartial": {
+      "copyKey": null,
+      "origin": "ENG-21 orchestration states; docs/design/copy.md"
+    },
+    "trashUncertain": {
+      "copyKey": null,
+      "origin": "ENG-21 orchestration states; docs/design/copy.md"
+    },
+    "trashStartFailed": {
+      "copyKey": null,
+      "origin": "ENG-21 orchestration states; docs/design/copy.md"
+    },
+    "trashCounts": {
+      "copyKey": null,
+      "origin": "ENG-21 orchestration states; docs/design/copy.md"
+    },
+    "recoveryChecking": {
+      "copyKey": null,
+      "origin": "ENG-22 read-only recovery; docs/design/copy.md"
+    },
+    "recoveryPending": {
+      "copyKey": null,
+      "origin": "ENG-22 read-only recovery; docs/design/copy.md"
+    },
+    "recoveryCheckStatus": {
+      "copyKey": null,
+      "origin": "ENG-22 read-only recovery; docs/design/copy.md"
+    },
+    "recoveryCheckFailed": {
+      "copyKey": null,
+      "origin": "ENG-22 read-only recovery; docs/design/copy.md"
+    },
+    "savedSessionsTitle": {
+      "copyKey": null,
+      "origin": "ENG-23 persisted session continuation; docs/design/copy.md"
+    },
+    "savedSessionsEmpty": {
+      "copyKey": null,
+      "origin": "ENG-23 persisted session continuation; docs/design/copy.md"
+    },
+    "savedSessionsLoadError": {
+      "copyKey": null,
+      "origin": "ENG-23 persisted session continuation; docs/design/copy.md"
+    },
+    "savedSessionsMore": {
+      "copyKey": null,
+      "origin": "ENG-23 persisted session continuation; docs/design/copy.md"
+    },
+    "savedSessionsPrevious": {
+      "copyKey": null,
+      "origin": "ENG-23 persisted session continuation; docs/design/copy.md"
+    },
+    "savedSessionLabel": {
+      "copyKey": null,
+      "origin": "ENG-23 persisted session continuation; docs/design/copy.md"
+    },
+    "savedSessionsResume": {
+      "copyKey": null,
+      "origin": "ENG-23 persisted session continuation; docs/design/copy.md"
+    },
+    "savedSessionSkip": {
+      "copyKey": null,
+      "origin": "ENG-23 persisted session continuation; docs/design/copy.md"
+    },
+    "savedSessionResumeFailed": {
+      "copyKey": null,
+      "origin": "ENG-23 persisted session continuation; docs/design/copy.md"
+    },
+    "resultDecisionCounts": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "resultPotentialBytes": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "resultPotentialHelp": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "resultNoOperation": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "resultJournalUnrecognized": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "resultLoadError": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "resultCompleted": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "resultPartial": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "resultExecuting": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "resultRecoveryRequired": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "historyEmpty": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "historyClear": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "historyClearTitle": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "historyClearBody": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "historyClearFailed": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "historyCleared": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "historyMore": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "historySessionDate": {
+      "copyKey": null,
+      "origin": "ENG-24; docs/design/copy.md"
+    },
+    "settingsLoading": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "settingsLoadError": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "settingsSaveError": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "settingsSaving": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "settingsLanguageSystem": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "settingsLanguageTurkish": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "settingsLanguageEnglish": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "settingsFavoriteProtection": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "settingsHistoryRetention": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "settingsPrivacy": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "welcomePrivacy": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
+    },
+    "welcomeControls": {
+      "copyKey": null,
+      "origin": "ENG-25; docs/design/copy.md"
     }
   },
   "adaptations": {
