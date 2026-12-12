@@ -23,6 +23,22 @@ class _ProbeScreenState extends State<_ProbeScreen> {
   String status = 'No system request started.';
   bool busy = false;
   bool recreate = false;
+  @override
+  void initState() {
+    super.initState();
+    if (kDebugMode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) loadExisting();
+      });
+    }
+  }
+
+  Future<void> loadExisting() => action(() async {
+    await probe.load();
+    return probe.count == 100
+        ? 'Existing catalog loaded. Reconcile without retry; no media was created.'
+        : 'No existing fixture catalog. Nothing created or requested.';
+  });
   Future<void> action(Future<String> Function() callback) async {
     setState(() => busy = true);
     try {
@@ -79,6 +95,10 @@ class _ProbeScreenState extends State<_ProbeScreen> {
                 const SizedBox(height: 12),
                 Text(status),
                 Text('Pinned fixture count: ${probe.count}'),
+                OutlinedButton(
+                  onPressed: busy ? null : loadExisting,
+                  child: const Text('Load existing catalog (read only)'),
+                ),
                 FilledButton(
                   onPressed: busy
                       ? null
@@ -106,7 +126,9 @@ class _ProbeScreenState extends State<_ProbeScreen> {
                   onChanged: busy
                       ? null
                       : (value) => setState(() => recreate = value),
-                  title: const Text('Recreate Activity during next request'),
+                  title: const Text(
+                    'Recreate Activity after native launch and pause',
+                  ),
                 ),
                 FilledButton(
                   onPressed:

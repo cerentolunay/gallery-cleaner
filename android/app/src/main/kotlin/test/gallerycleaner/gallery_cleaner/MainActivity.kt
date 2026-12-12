@@ -13,8 +13,10 @@ class MainActivity : FlutterFragmentActivity() {
     private var trashBridge: AndroidTrashBridge? = null
     private var trashFixtures: AndroidTrashFixtures? = null
     private var trashOperation: String? = null
+    private val fixtureRecreation = TrashRecreationGate()
     // Registered unconditionally, in stable order, before the Activity starts.
     private val trashLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        fixtureRecreation.clear(trashOperation)
         trashBridge?.onResult(trashOperation, result.resultCode)
         trashOperation = null
     }
@@ -34,11 +36,27 @@ class MainActivity : FlutterFragmentActivity() {
         val runtime = AndroidTrashRuntime.get(this)
         trashBridge = AndroidTrashBridge(flutterEngine.dartExecutor.binaryMessenger, runtime) { id, intent ->
             trashOperation = id
-            trashLauncher.launch(IntentSenderRequest.Builder(intent.intentSender).build())
+            try {
+                trashLauncher.launch(IntentSenderRequest.Builder(intent.intentSender).build())
+                fixtureRecreation.launched(id)
+            } catch (error: Exception) {
+                fixtureRecreation.clear(id)
+                trashOperation = null
+                throw error
+            }
         }
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-            trashFixtures = AndroidTrashFixtures(this, flutterEngine.dartExecutor.binaryMessenger, runtime)
+            trashFixtures = AndroidTrashFixtures(this, flutterEngine.dartExecutor.binaryMessenger, runtime,
+                fixtureRecreation::arm)
             trashProbe = AndroidTrashProbe(this, flutterEngine.dartExecutor.binaryMessenger) { runtime.busy }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (fixtureRecreation.consumePaused(trashOperation)) {
+            // No timer before launch. The system Activity must first pause this host.
+            window.decorView.post { if (!isFinishing && !isDestroyed) recreate() }
         }
     }
 

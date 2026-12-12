@@ -153,4 +153,17 @@ class TrashCoreTest {
         assertEquals("unknown", core.reconcile(request()) { error("query") }.outcomes.single().status)
         assertTrue(store.records.isEmpty())
     }
+    @Test fun missingHundredRowsAfterExternalGalleryActionRemainUnknownAcrossRestart() {
+        val store = MemoryJournal()
+        val req = request(refs = (1..100).map { TrashRef(it.toString(), "external_primary") })
+        TrashCore(store).begin(req, true) { null }
+        val restarted = TrashCore(store)
+        val result = restarted.reconcile(req) { null }
+        assertEquals(100, result.outcomes.count { it.status == "unknown" })
+        assertEquals(1, store.records.size)
+        assertTrue(TrashCore(store).busy)
+        val blocked = restarted.begin(request("new-request"), true) { error("must not query") } as TrashStart.Done
+        assertEquals("busy", blocked.record.outcomes.single().error)
+        assertEquals(result, store.records[req.operationId])
+    }
 }
