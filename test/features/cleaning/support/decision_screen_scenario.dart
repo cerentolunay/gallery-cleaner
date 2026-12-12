@@ -26,6 +26,7 @@ Future<void> runDecisionScreenScenario(
   DecisionFixture f,
   Uint8List image, {
   String language = 'en',
+  bool verifyUndo = false,
 }) async {
   await tester.runAsync(f.start);
   f.gallery.preview = image;
@@ -158,6 +159,65 @@ Future<void> runDecisionScreenScenario(
       ),
       isEmpty,
     );
+    if (verifyUndo) {
+      Future<void> undoReady() async {
+        for (var attempt = 0; attempt < 100; attempt++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pumpAndSettle();
+          final button = find.widgetWithText(OutlinedButton, l10n.swpAction3);
+          if (button.evaluate().isNotEmpty &&
+              tester.widget<OutlinedButton>(button).onPressed != null) {
+            return;
+          }
+        }
+        fail('Undo did not become available for the committed decision');
+      }
+
+      await undoReady();
+      await tester.runAsync(
+        () => f.db.customStatement(
+          'CREATE TEMP TRIGGER fixture_undo_abort BEFORE UPDATE ON cleaning_session '
+          "BEGIN SELECT RAISE(ABORT, 'synthetic undo failure'); END",
+        ),
+      );
+      await tap(l10n.swpAction3);
+      expect(container.read(swipeControllerProvider).undoRetry, isNotNull);
+      expect(await tester.runAsync(() => f.count('decision_event')), 3);
+      expect((await tester.runAsync(f.position))!.session.cursor, isNull);
+      expect(
+        (await tester.runAsync(f.position))!.session.status,
+        CleaningSessionStatus.review,
+      );
+      await tester.runAsync(
+        () => f.db.customStatement('DROP TRIGGER fixture_undo_abort'),
+      );
+      await tap(l10n.commonRetry);
+      await photoReady();
+      var restored = (await tester.runAsync(f.position))!;
+      expect(restored.session.cursor, 2);
+      expect(restored.session.status, CleaningSessionStatus.active);
+      expect(restored.session.revision, 4);
+      expect(find.byType(PhotoCard), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
+      await undoReady();
+      await tap(l10n.swpAction3);
+      await photoReady();
+      restored = (await tester.runAsync(f.position))!;
+      expect(restored.session.cursor, 1);
+      expect(restored.session.revision, 5);
+      final events = await tester.runAsync(
+        () => f.db.select(f.db.decisionEvents).get(),
+      );
+      expect(events!.length, 5);
+      expect(events.where((e) => e.undoTarget == null).length, 3);
+      expect(events.where((e) => e.undoTarget != null).length, 2);
+      final items = await tester.runAsync(
+        () => f.db.select(f.db.sessionItems).get(),
+      );
+      expect(items!.map((e) => e.decision), ['keep', null, null]);
+    }
     expect(permissions.requestCalls, 0);
     expect(tester.takeException(), isNull);
   } finally {

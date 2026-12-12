@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/cleaning/domain/cleaning_session.dart';
 import '../../features/cleaning/presentation/swipe_screen.dart';
+import '../../features/cleaning/presentation/widgets/undo_action.dart';
+import '../../features/cleaning/application/swipe_controller.dart';
 import '../../features/home/application/home_overview.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/gallery/domain/permission_state.dart';
@@ -77,6 +79,10 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
   }
 
   void _back() {
+    if (widget.screen == AppScreen.review &&
+        ref.read(swipeControllerProvider).busy) {
+      return;
+    }
     switch (widget.screen) {
       case AppScreen.session || AppScreen.result:
         context.go(AppRoutes.home);
@@ -97,6 +103,9 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final reviewBusy =
+        widget.screen == AppScreen.review &&
+        ref.watch(swipeControllerProvider).busy;
     if (widget.screen == AppScreen.session) {
       return SwipeScreen(sessionId: widget.session!.id, onBack: _back);
     }
@@ -150,7 +159,7 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
       padding: EdgeInsets.only(top: GalleryLayout.gap),
       child: GalleryAction(
         label: label,
-        onPressed: callback,
+        onPressed: reviewBusy ? null : callback,
         busy: busy,
         kind: secondary
             ? GalleryActionKind.secondary
@@ -267,6 +276,16 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
         case AppScreen.review:
           children.addAll([
             stub(),
+            UndoAction(
+              sessionId: widget.session!.id,
+              onUndone: () {
+                if (mounted &&
+                    GoRouter.of(context).state.uri.path ==
+                        AppRoutes.review(widget.session!.id)) {
+                  context.go(AppRoutes.session(widget.session!.id));
+                }
+              },
+            ),
             action(
               l10n.previewConfirmationAction,
               () => showDialog<void>(
@@ -355,7 +374,7 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
         leading: canBack
             ? IconButton(
                 tooltip: l10n.commonBack,
-                onPressed: _back,
+                onPressed: reviewBusy ? null : _back,
                 icon: const Icon(Icons.arrow_back),
               )
             : null,
@@ -368,7 +387,11 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
         ),
       ),
     );
-    if ([AppScreen.session, AppScreen.result].contains(screen)) {
+    if ([
+      AppScreen.session,
+      AppScreen.review,
+      AppScreen.result,
+    ].contains(screen)) {
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {

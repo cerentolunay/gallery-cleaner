@@ -1,3 +1,4 @@
+import 'package:gallery_cleaner/features/cleaning/application/swipe_controller.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -32,6 +33,7 @@ void main() {
         final pending = Completer<bool>();
         h.container = ProviderContainer(
           overrides: [
+            undoTargetProvider.overrideWith((ref, id) async => null),
             swipePositionLookupProvider.overrideWithValue(
               (_) async => Success(existing.position()),
             ),
