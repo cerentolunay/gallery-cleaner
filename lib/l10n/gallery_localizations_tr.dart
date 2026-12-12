@@ -34,6 +34,21 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
       'Kaydetme sonucu doğrulanamadı. Devam etmeden önce son seçimini yeniden dene.';
 
   @override
+  String get recoveryChecking =>
+      'Bekleyen işlem kontrol ediliyor. Yeni taşıma isteği gönderilmez.';
+
+  @override
+  String get recoveryPending =>
+      'Önceki işlem tam olarak doğrulanamadı. Yeni fotoğraf taşıma kapalı. İsteği tekrarlamadan işlem durumunu kontrol edebilirsin.';
+
+  @override
+  String get recoveryCheckStatus => 'İşlem durumunu kontrol et';
+
+  @override
+  String get recoveryCheckFailed =>
+      'İşlem durumu kontrol edilemedi. Sonuç hâlâ belirsiz.';
+
+  @override
   String get appTitle => 'Gallery Cleaner';
 
   @override
@@ -514,13 +529,11 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
       'Adayları inceleme şu anda kullanılamıyor.';
 
   @override
-  String reviewSummary(int count, int bytes, int unknown) {
-    return '$count aday · $bytes B bilinen boyut · $unknown boyutu bilinmiyor';
-  }
+  String get reviewEmpty => 'İncelenecek aday yok.';
 
   @override
-  String get reviewSizeHelp =>
-      'Boyutlar kayıtlı tahminlerdir. Henüz hiçbir fotoğraf çöp kutusuna taşınmadı.';
+  String get reviewLoadError =>
+      'Aday listesi yüklenemedi. Tekrar deneyebilirsin.';
 
   @override
   String get reviewRemove => 'Adaydan çıkar';
@@ -536,13 +549,257 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
       'Fotoğraflar galeride kalır ve Tut olarak kaydedilir. Geri al, yalnız kalan uygun kaydırmalar için kullanılabilir.';
 
   @override
-  String get reviewEmpty => 'İncelenecek aday yok.';
+  String reviewBytesSummary(int bytes, int unknown) {
+    return 'Bilinen boyut (tahmini): $bytes bayt. Boyutu bilinmeyen: $unknown.';
+  }
+
+  @override
+  String reviewPhotoLabel(int number) {
+    return 'Fotoğraf $number';
+  }
 
   @override
   String get reviewNext => 'Sonraki adaylar';
 
   @override
   String get reviewPrevious => 'Önceki adaylar';
+
+  @override
+  String get reviewProtected =>
+      'Favori veya favori bilgisi bilinmiyor: çöp kutusu seçimine alınmaz.';
+
+  @override
+  String get reviewMissing =>
+      'Fotoğrafa erişilemiyor. İstersen adaydan çıkarabilirsin.';
+
+  @override
+  String get reviewLocked =>
+      'Bu oturum sistem işlemi nedeniyle düzenlenemiyor.';
+
+  @override
+  String get reviewSaving => 'Aday listesi kaydediliyor. Lütfen bekle.';
+
+  @override
+  String get reviewUnconfirmed =>
+      'Liste güncellemesi doğrulanamadı. Devam etmeden önce yeniden dene.';
+
+  @override
+  String get reviewEditError =>
+      'Liste değiştirilemedi. Yenileyip tekrar deneyebilirsin.';
+
+  @override
+  String get reviewPreparing =>
+      'Adayların erişimi ve favori koruması kontrol ediliyor.';
+
+  @override
+  String get reviewPrepareError =>
+      'Adaylar doğrulanamadı. Listeyi yenile; erişilemeyen veya korunan fotoğrafları çıkar.';
+
+  @override
+  String get reviewNativeUnavailable =>
+      'Bu sürümde çöp kutusuna taşıma henüz kullanılamıyor. Fotoğrafların galeride kalır.';
+
+  @override
+  String get reviewSystemAction => 'Sistem onayına geç';
+
+  @override
+  String get reviewAfterPhotos =>
+      'İnceleme, oturumdaki fotoğraf kararları tamamlandığında açılır.';
+
+  @override
+  String get trashConfirmBody =>
+      'Her parti için ayrı sistem onayı açılır. İptal edersen kalan partiler durur. Kitaplık eşzamanlama kullanan diğer cihazlardaki fotoğraflar da etkilenebilir.';
+
+  @override
+  String get trashExecuting =>
+      'Sistem onayı bekleniyor ve sonuç kaydediliyor. Uygulamayı açık tut.';
+
+  @override
+  String get trashComplete =>
+      'İstenen fotoğrafların tamamının sistem çöp kutusuna taşındığı doğrulandı.';
+
+  @override
+  String get trashPartial =>
+      'Tüm fotoğraflar taşınmadan işlem durdu. İptal edilen, başarısız ve istenmemiş fotoğraflar aday olarak kalır.';
+
+  @override
+  String get trashUncertain =>
+      'Bazı sonuçlar doğrulanamadı. İşlem kontrol edilene kadar yeni taşıma kapalı. İsteği tekrarlama.';
+
+  @override
+  String get trashStartFailed =>
+      'İşlem başlatılamadı. Aday listesini yenile ve fotoğraf erişimini kontrol et.';
+
+  @override
+  String trashCounts(
+    int success,
+    int cancelled,
+    int failed,
+    int unknown,
+    int notRequested,
+  ) {
+    return 'Taşınan: $success. İptal: $cancelled. Başarısız: $failed. Belirsiz: $unknown. İstenmemiş: $notRequested.';
+  }
+
+  @override
+  String get savedSessionsTitle => 'Kayıtlı oturumlar';
+
+  @override
+  String get savedSessionsEmpty => 'Başka kayıtlı oturum yok.';
+
+  @override
+  String get savedSessionsLoadError =>
+      'Kayıtlı oturumlar yüklenemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get savedSessionsMore => 'Sonraki kayıtlı oturumlar';
+
+  @override
+  String get savedSessionsPrevious => 'Önceki kayıtlı oturumlar';
+
+  @override
+  String savedSessionLabel(int position, int total) {
+    return 'Sabit listedeki konum: $position / $total.';
+  }
+
+  @override
+  String get savedSessionsResume => 'Kayıtlı oturuma devam et';
+
+  @override
+  String get savedSessionSkip => 'Erişilemeyen fotoğrafı atla';
+
+  @override
+  String get savedSessionResumeFailed =>
+      'Kayıtlı konum güncellenemedi. Yenileyip tekrar deneyebilirsin.';
+
+  @override
+  String resultDecisionCounts(
+    int total,
+    int processed,
+    int kept,
+    int candidates,
+    int unreviewed,
+  ) {
+    return 'Toplam: $total. Karar verilen: $processed. Tutulan: $kept. Aday: $candidates. Kararsız: $unreviewed.';
+  }
+
+  @override
+  String resultPotentialBytes(int bytes, int unknown) {
+    return 'Doğrulanmış taşımalarda bilinen boyut: $bytes bayt. Boyutu bilinmeyen: $unknown.';
+  }
+
+  @override
+  String get resultPotentialHelp =>
+      'Bu, metadata üzerinden potansiyel alan tahminidir. Sistem çöp kutusuna taşıma depolama alanını hemen boşaltmayabilir.';
+
+  @override
+  String get resultNoOperation =>
+      'Bu oturumda sistem taşıma isteği kaydedilmedi.';
+
+  @override
+  String get resultJournalUnrecognized =>
+      'Bazı işlem kayıtları doğrulanamıyor. Bu sonuçları kesin tamamlanmış sayma.';
+
+  @override
+  String get resultLoadError =>
+      'Yerel oturum özeti okunamadı. Tekrar deneyebilirsin.';
+
+  @override
+  String get resultCompleted => 'Oturum tamamlandı';
+
+  @override
+  String get resultPartial => 'Oturum kısmen tamamlandı';
+
+  @override
+  String get resultExecuting => 'İşlem sonucu bekleniyor';
+
+  @override
+  String get resultRecoveryRequired => 'İşlem sonucu doğrulanmalı';
+
+  @override
+  String get historyEmpty => 'Henüz tamamlanmış oturum geçmişi yok.';
+
+  @override
+  String get historyClear => 'Yerel geçmişi temizle';
+
+  @override
+  String get historyClearTitle => 'Yerel oturum geçmişi temizlensin mi?';
+
+  @override
+  String get historyClearBody =>
+      'Yalnız tamamlanmış oturum kayıtları kaldırılır. Fotoğraflar ve sistem çöp kutusu değişmez. Sonucu belirsiz işlemler varken geçmiş temizlenemez.';
+
+  @override
+  String get historyClearFailed =>
+      'Geçmiş temizlenemedi. Bekleyen işlemleri kontrol edip tekrar deneyebilirsin.';
+
+  @override
+  String historyCleared(int count) {
+    return '$count yerel oturum kaydı kaldırıldı.';
+  }
+
+  @override
+  String get historyMore => 'Daha eski oturumlar';
+
+  @override
+  String historySessionDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Son güncelleme: $dateString';
+  }
+
+  @override
+  String get settingsLoading => 'Tercihler yükleniyor…';
+
+  @override
+  String get settingsLoadError =>
+      'Kayıtlı tercihler okunamadı. Tekrar deneyebilirsin.';
+
+  @override
+  String get settingsSaveError =>
+      'Tercih kaydedilemedi. Son kayıtlı seçim korunuyor.';
+
+  @override
+  String get settingsSaving => 'Tercih kaydediliyor…';
+
+  @override
+  String get settingsLanguageSystem => 'Cihaz dili';
+
+  @override
+  String get settingsLanguageTurkish => 'Türkçe';
+
+  @override
+  String get settingsLanguageEnglish => 'İngilizce';
+
+  @override
+  String get settingsFavoriteProtection =>
+      'Favoriler korunur: favori olduğu bilinen fotoğraflar taşıma adayına eklenemez. Favori durumu doğrulanamayan öğeler de korunur.';
+
+  @override
+  String get settingsHistoryRetention =>
+      'Oturum geçmişi bu cihazda saklanır. Tamamlanmış yerel kayıtları Geçmiş ekranından temizleyebilirsin; bu işlem fotoğrafları değiştirmez.';
+
+  @override
+  String get settingsPrivacy =>
+      'Fotoğraflar cihazda işlenir. Hesap veya sunucuya yükleme yoktur. Fotoğraf erişimini sistem ayarlarından yönetebilirsin.';
+
+  @override
+  String get welcomePrivacy =>
+      'Fotoğrafların cihazında kalır. Hesap veya sunucuya yükleme yoktur. Fotoğraf iznini daha sonra sistem ayarlarından değiştirebilirsin.';
+
+  @override
+  String get welcomeControls =>
+      'Sağa kaydırarak veya Tut düğmesiyle fotoğrafı sakla. Sola kaydırarak veya Aday düğmesiyle inceleme listesine ekle. Taşıma öncesinde Geri al ile kararını değiştirebilirsin.';
+
+  @override
+  String reviewSummary(int count, int bytes, int unknown) {
+    return '$count aday · $bytes B bilinen boyut · $unknown boyutu bilinmiyor';
+  }
+
+  @override
+  String get reviewSizeHelp =>
+      'Boyutlar kayıtlı tahminlerdir. Henüz hiçbir fotoğraf çöp kutusuna taşınmadı.';
 
   @override
   String reviewPhoto(int number) {
@@ -563,14 +820,6 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   @override
   String get reviewBlocked =>
       'Bu oturumda işlem kaydı var. Adaylar değiştirilemez ve yeni işlem başlatılamaz.';
-
-  @override
-  String get reviewMissing =>
-      'Fotoğrafa erişilemiyor. İstersen adaydan çıkarabilirsin.';
-
-  @override
-  String get reviewProtected =>
-      'Favori veya favori bilgisi bilinmiyor: çöp kutusu seçimine alınmaz.';
 
   @override
   String get reviewPreviewError => 'Önizleme yüklenemedi.';

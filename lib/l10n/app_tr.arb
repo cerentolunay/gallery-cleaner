@@ -7,6 +7,10 @@
   "swipeSaving": "Seçimin kaydediliyor. Lütfen bekle.",
   "swipeUnconfirmed": "Kaydetme sonucu doğrulanamadı. Devam etmeden önce son seçimini yeniden dene.",
   "@@locale": "tr",
+  "recoveryChecking": "Bekleyen işlem kontrol ediliyor. Yeni taşıma isteği gönderilmez.",
+  "recoveryPending": "Önceki işlem tam olarak doğrulanamadı. Yeni fotoğraf taşıma kapalı. İsteği tekrarlamadan işlem durumunu kontrol edebilirsin.",
+  "recoveryCheckStatus": "İşlem durumunu kontrol et",
+  "recoveryCheckFailed": "İşlem durumu kontrol edilemedi. Sonuç hâlâ belirsiz.",
   "appTitle": "Gallery Cleaner",
   "commonContinue": "Devam",
   "commonCancel": "Vazgeç",
@@ -156,6 +160,163 @@
   "swipeDecisionUnavailable": "Fotoğraflar için karar verme şu anda kullanılamıyor.",
   "swipeUndoUnavailable": "Geri alma şu anda kullanılamıyor.",
   "swipeReviewUnavailable": "Adayları inceleme şu anda kullanılamıyor.",
+  "reviewEmpty": "İncelenecek aday yok.",
+  "reviewLoadError": "Aday listesi yüklenemedi. Tekrar deneyebilirsin.",
+  "reviewRemove": "Adaydan çıkar",
+  "reviewClear": "Tüm adayları iptal et",
+  "reviewClearTitle": "Tüm adaylar çıkarılsın mı?",
+  "reviewClearBody": "Fotoğraflar galeride kalır ve Tut olarak kaydedilir. Geri al, yalnız kalan uygun kaydırmalar için kullanılabilir.",
+  "reviewBytesSummary": "Bilinen boyut (tahmini): {bytes} bayt. Boyutu bilinmeyen: {unknown}.",
+  "reviewPhotoLabel": "Fotoğraf {number}",
+  "reviewNext": "Sonraki adaylar",
+  "reviewPrevious": "Önceki adaylar",
+  "reviewProtected": "Favori veya favori bilgisi bilinmiyor: çöp kutusu seçimine alınmaz.",
+  "reviewMissing": "Fotoğrafa erişilemiyor. İstersen adaydan çıkarabilirsin.",
+  "reviewLocked": "Bu oturum sistem işlemi nedeniyle düzenlenemiyor.",
+  "reviewSaving": "Aday listesi kaydediliyor. Lütfen bekle.",
+  "reviewUnconfirmed": "Liste güncellemesi doğrulanamadı. Devam etmeden önce yeniden dene.",
+  "reviewEditError": "Liste değiştirilemedi. Yenileyip tekrar deneyebilirsin.",
+  "reviewPreparing": "Adayların erişimi ve favori koruması kontrol ediliyor.",
+  "reviewPrepareError": "Adaylar doğrulanamadı. Listeyi yenile; erişilemeyen veya korunan fotoğrafları çıkar.",
+  "reviewNativeUnavailable": "Bu sürümde çöp kutusuna taşıma henüz kullanılamıyor. Fotoğrafların galeride kalır.",
+  "reviewSystemAction": "Sistem onayına geç",
+  "reviewAfterPhotos": "İnceleme, oturumdaki fotoğraf kararları tamamlandığında açılır.",
+  "@reviewBytesSummary": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      },
+      "unknown": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewPhotoLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "trashConfirmBody": "Her parti için ayrı sistem onayı açılır. İptal edersen kalan partiler durur. Kitaplık eşzamanlama kullanan diğer cihazlardaki fotoğraflar da etkilenebilir.",
+  "trashExecuting": "Sistem onayı bekleniyor ve sonuç kaydediliyor. Uygulamayı açık tut.",
+  "trashComplete": "İstenen fotoğrafların tamamının sistem çöp kutusuna taşındığı doğrulandı.",
+  "trashPartial": "Tüm fotoğraflar taşınmadan işlem durdu. İptal edilen, başarısız ve istenmemiş fotoğraflar aday olarak kalır.",
+  "trashUncertain": "Bazı sonuçlar doğrulanamadı. İşlem kontrol edilene kadar yeni taşıma kapalı. İsteği tekrarlama.",
+  "trashStartFailed": "İşlem başlatılamadı. Aday listesini yenile ve fotoğraf erişimini kontrol et.",
+  "trashCounts": "Taşınan: {success}. İptal: {cancelled}. Başarısız: {failed}. Belirsiz: {unknown}. İstenmemiş: {notRequested}.",
+  "@trashCounts": {
+    "placeholders": {
+      "success": {
+        "type": "int"
+      },
+      "cancelled": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "unknown": {
+        "type": "int"
+      },
+      "notRequested": {
+        "type": "int"
+      }
+    }
+  },
+  "savedSessionsTitle": "Kayıtlı oturumlar",
+  "savedSessionsEmpty": "Başka kayıtlı oturum yok.",
+  "savedSessionsLoadError": "Kayıtlı oturumlar yüklenemedi. Tekrar deneyebilirsin.",
+  "savedSessionsMore": "Sonraki kayıtlı oturumlar",
+  "savedSessionsPrevious": "Önceki kayıtlı oturumlar",
+  "savedSessionLabel": "Sabit listedeki konum: {position} / {total}.",
+  "savedSessionsResume": "Kayıtlı oturuma devam et",
+  "savedSessionSkip": "Erişilemeyen fotoğrafı atla",
+  "savedSessionResumeFailed": "Kayıtlı konum güncellenemedi. Yenileyip tekrar deneyebilirsin.",
+  "@savedSessionLabel": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultDecisionCounts": "Toplam: {total}. Karar verilen: {processed}. Tutulan: {kept}. Aday: {candidates}. Kararsız: {unreviewed}.",
+  "@resultDecisionCounts": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "processed": {
+        "type": "int"
+      },
+      "kept": {
+        "type": "int"
+      },
+      "candidates": {
+        "type": "int"
+      },
+      "unreviewed": {
+        "type": "int"
+      }
+    }
+  },
+  "resultPotentialBytes": "Doğrulanmış taşımalarda bilinen boyut: {bytes} bayt. Boyutu bilinmeyen: {unknown}.",
+  "@resultPotentialBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      },
+      "unknown": {
+        "type": "int"
+      }
+    }
+  },
+  "resultPotentialHelp": "Bu, metadata üzerinden potansiyel alan tahminidir. Sistem çöp kutusuna taşıma depolama alanını hemen boşaltmayabilir.",
+  "resultNoOperation": "Bu oturumda sistem taşıma isteği kaydedilmedi.",
+  "resultJournalUnrecognized": "Bazı işlem kayıtları doğrulanamıyor. Bu sonuçları kesin tamamlanmış sayma.",
+  "resultLoadError": "Yerel oturum özeti okunamadı. Tekrar deneyebilirsin.",
+  "resultCompleted": "Oturum tamamlandı",
+  "resultPartial": "Oturum kısmen tamamlandı",
+  "resultExecuting": "İşlem sonucu bekleniyor",
+  "resultRecoveryRequired": "İşlem sonucu doğrulanmalı",
+  "historyEmpty": "Henüz tamamlanmış oturum geçmişi yok.",
+  "historyClear": "Yerel geçmişi temizle",
+  "historyClearTitle": "Yerel oturum geçmişi temizlensin mi?",
+  "historyClearBody": "Yalnız tamamlanmış oturum kayıtları kaldırılır. Fotoğraflar ve sistem çöp kutusu değişmez. Sonucu belirsiz işlemler varken geçmiş temizlenemez.",
+  "historyClearFailed": "Geçmiş temizlenemedi. Bekleyen işlemleri kontrol edip tekrar deneyebilirsin.",
+  "historyCleared": "{count} yerel oturum kaydı kaldırıldı.",
+  "@historyCleared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyMore": "Daha eski oturumlar",
+  "historySessionDate": "Son güncelleme: {date}",
+  "@historySessionDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "settingsLoading": "Tercihler yükleniyor…",
+  "settingsLoadError": "Kayıtlı tercihler okunamadı. Tekrar deneyebilirsin.",
+  "settingsSaveError": "Tercih kaydedilemedi. Son kayıtlı seçim korunuyor.",
+  "settingsSaving": "Tercih kaydediliyor…",
+  "settingsLanguageSystem": "Cihaz dili",
+  "settingsLanguageTurkish": "Türkçe",
+  "settingsLanguageEnglish": "İngilizce",
+  "settingsFavoriteProtection": "Favoriler korunur: favori olduğu bilinen fotoğraflar taşıma adayına eklenemez. Favori durumu doğrulanamayan öğeler de korunur.",
+  "settingsHistoryRetention": "Oturum geçmişi bu cihazda saklanır. Tamamlanmış yerel kayıtları Geçmiş ekranından temizleyebilirsin; bu işlem fotoğrafları değiştirmez.",
+  "settingsPrivacy": "Fotoğraflar cihazda işlenir. Hesap veya sunucuya yükleme yoktur. Fotoğraf erişimini sistem ayarlarından yönetebilirsin.",
+  "welcomePrivacy": "Fotoğrafların cihazında kalır. Hesap veya sunucuya yükleme yoktur. Fotoğraf iznini daha sonra sistem ayarlarından değiştirebilirsin.",
+  "welcomeControls": "Sağa kaydırarak veya Tut düğmesiyle fotoğrafı sakla. Sola kaydırarak veya Aday düğmesiyle inceleme listesine ekle. Taşıma öncesinde Geri al ile kararını değiştirebilirsin.",
   "reviewSummary": "{count} aday · {bytes} B bilinen boyut · {unknown} boyutu bilinmiyor",
   "@reviewSummary": {
     "placeholders": {
@@ -171,13 +332,6 @@
     }
   },
   "reviewSizeHelp": "Boyutlar kayıtlı tahminlerdir. Henüz hiçbir fotoğraf çöp kutusuna taşınmadı.",
-  "reviewRemove": "Adaydan çıkar",
-  "reviewClear": "Tüm adayları iptal et",
-  "reviewClearTitle": "Tüm adaylar çıkarılsın mı?",
-  "reviewClearBody": "Fotoğraflar galeride kalır ve Tut olarak kaydedilir. Geri al, yalnız kalan uygun kaydırmalar için kullanılabilir.",
-  "reviewEmpty": "İncelenecek aday yok.",
-  "reviewNext": "Sonraki adaylar",
-  "reviewPrevious": "Önceki adaylar",
   "reviewPhoto": "Fotoğraf {number}",
   "@reviewPhoto": {
     "placeholders": {
@@ -203,8 +357,6 @@
   },
   "reviewError": "Adaylar güncellenemedi. Tekrar deneyebilirsin.",
   "reviewBlocked": "Bu oturumda işlem kaydı var. Adaylar değiştirilemez ve yeni işlem başlatılamaz.",
-  "reviewMissing": "Fotoğrafa erişilemiyor. İstersen adaydan çıkarabilirsin.",
-  "reviewProtected": "Favori veya favori bilgisi bilinmiyor: çöp kutusu seçimine alınmaz.",
   "reviewPreviewError": "Önizleme yüklenemedi.",
   "reviewFinish": "Seçimi hazırla"
 }

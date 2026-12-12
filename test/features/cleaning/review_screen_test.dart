@@ -186,7 +186,10 @@ void main() {
         await h.open(tester, image);
         h.f.gallery.favorite = null;
         await h.tap(tester, h.l.reviewPrepare);
-        expect(find.text(h.l.reviewSelection(0, 3, 0)), findsOneWidget);
+        expect(
+          find.textContaining(h.l.reviewSelection(0, 3, 0)),
+          findsOneWidget,
+        );
         expect(
           tester
               .widget<FilledButton>(
@@ -213,7 +216,7 @@ void main() {
         expect(
           tester
               .widget<FilledButton>(
-                find.widgetWithText(FilledButton, h.l.reviewFinish),
+                find.widgetWithText(FilledButton, h.l.reviewSystemAction),
               )
               .onPressed,
           isNull,
@@ -282,7 +285,7 @@ void main() {
         expect(
           tester
               .widget<FilledButton>(
-                find.widgetWithText(FilledButton, h.l.reviewFinish),
+                find.widgetWithText(FilledButton, h.l.reviewSystemAction),
               )
               .onPressed,
           isNull,

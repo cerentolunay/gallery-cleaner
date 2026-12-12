@@ -7,6 +7,10 @@
   "swipeSaving": "Saving your choice. Please wait.",
   "swipeUnconfirmed": "The save result could not be confirmed. Retry your last choice before continuing.",
   "@@locale": "en",
+  "recoveryChecking": "Checking the pending operation. No new trash request is sent.",
+  "recoveryPending": "An earlier operation could not be fully verified. Moving more photos is blocked. Check its status without repeating the request.",
+  "recoveryCheckStatus": "Check operation status",
+  "recoveryCheckFailed": "The operation status could not be checked. Its result is still uncertain.",
   "appTitle": "Gallery Cleaner",
   "commonContinue": "Continue",
   "commonCancel": "Cancel",
@@ -222,6 +226,163 @@
   "swipeDecisionUnavailable": "Photo decisions are currently unavailable.",
   "swipeUndoUnavailable": "Undo is currently unavailable.",
   "swipeReviewUnavailable": "Candidate review is currently unavailable.",
+  "reviewEmpty": "No candidates to review.",
+  "reviewLoadError": "Candidates could not be loaded. Try again.",
+  "reviewRemove": "Remove candidate",
+  "reviewClear": "Cancel all candidates",
+  "reviewClearTitle": "Remove all candidates?",
+  "reviewClearBody": "Photos stay in your gallery and are saved as Keep. Undo applies only to remaining eligible swipes.",
+  "reviewBytesSummary": "Known size (estimated): {bytes} bytes. Unknown sizes: {unknown}.",
+  "reviewPhotoLabel": "Photo {number}",
+  "reviewNext": "Next candidates",
+  "reviewPrevious": "Previous candidates",
+  "reviewProtected": "Favorite or unknown favorite status: excluded from trash selection.",
+  "reviewMissing": "Photo unavailable. You can remove it from candidates.",
+  "reviewLocked": "This session cannot be edited because of a system operation.",
+  "reviewSaving": "Saving candidates. Please wait.",
+  "reviewUnconfirmed": "The list update could not be confirmed. Retry before continuing.",
+  "reviewEditError": "The list could not be changed. Refresh and try again.",
+  "reviewPreparing": "Checking candidate access and favorite protection.",
+  "reviewPrepareError": "Candidates could not be verified. Refresh the list and remove unavailable or protected photos.",
+  "reviewNativeUnavailable": "Moving to trash is not available in this version. Your photos stay in your library.",
+  "reviewSystemAction": "Continue to system confirmation",
+  "reviewAfterPhotos": "Review opens after all photo decisions in this session are complete.",
+  "@reviewBytesSummary": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      },
+      "unknown": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewPhotoLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "trashConfirmBody": "Each batch opens a separate system confirmation. Cancelling stops the remaining batches. Photos may also be affected on other devices using library sync.",
+  "trashExecuting": "Waiting for system confirmation and saving the result. Keep the app open.",
+  "trashComplete": "All requested photos were verified as moved to system trash.",
+  "trashPartial": "The operation stopped before all photos were moved. Cancelled, failed and unrequested photos remain candidates.",
+  "trashUncertain": "Some results could not be confirmed. Moving more photos is blocked until the operation is checked. Do not repeat the request.",
+  "trashStartFailed": "The operation could not start. Refresh the candidate list and check photo access.",
+  "trashCounts": "Moved: {success}. Cancelled: {cancelled}. Failed: {failed}. Uncertain: {unknown}. Not requested: {notRequested}.",
+  "@trashCounts": {
+    "placeholders": {
+      "success": {
+        "type": "int"
+      },
+      "cancelled": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "unknown": {
+        "type": "int"
+      },
+      "notRequested": {
+        "type": "int"
+      }
+    }
+  },
+  "savedSessionsTitle": "Saved sessions",
+  "savedSessionsEmpty": "No other saved sessions.",
+  "savedSessionsLoadError": "Saved sessions could not be loaded. Try again.",
+  "savedSessionsMore": "Next saved sessions",
+  "savedSessionsPrevious": "Previous saved sessions",
+  "savedSessionLabel": "Position in the fixed list: {position} of {total}.",
+  "savedSessionsResume": "Resume saved session",
+  "savedSessionSkip": "Skip unavailable photo",
+  "savedSessionResumeFailed": "The saved position could not be updated. Refresh and try again.",
+  "@savedSessionLabel": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultDecisionCounts": "Total: {total}. Decided: {processed}. Kept: {kept}. Candidates: {candidates}. Undecided: {unreviewed}.",
+  "@resultDecisionCounts": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "processed": {
+        "type": "int"
+      },
+      "kept": {
+        "type": "int"
+      },
+      "candidates": {
+        "type": "int"
+      },
+      "unreviewed": {
+        "type": "int"
+      }
+    }
+  },
+  "resultPotentialBytes": "Known size of verified moves: {bytes} bytes. Unknown sizes: {unknown}.",
+  "@resultPotentialBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      },
+      "unknown": {
+        "type": "int"
+      }
+    }
+  },
+  "resultPotentialHelp": "This is a potential storage estimate from metadata. Moving photos to system trash may not free storage immediately.",
+  "resultNoOperation": "No system move request was recorded for this session.",
+  "resultJournalUnrecognized": "Some operation records could not be verified. These outcomes are not confirmed complete.",
+  "resultLoadError": "The local session summary could not be read. You can try again.",
+  "resultCompleted": "Session completed",
+  "resultPartial": "Session partially completed",
+  "resultExecuting": "Waiting for the operation outcome",
+  "resultRecoveryRequired": "The operation outcome needs verification",
+  "historyEmpty": "There is no completed session history yet.",
+  "historyClear": "Clear local history",
+  "historyClearTitle": "Clear local session history?",
+  "historyClearBody": "Only completed local session records are removed. Photos and system trash stay unchanged. History cannot be cleared while operation outcomes are unresolved.",
+  "historyClearFailed": "History could not be cleared. Check pending operations before trying again.",
+  "historyCleared": "Removed {count} local session records.",
+  "@historyCleared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyMore": "Older sessions",
+  "historySessionDate": "Last updated: {date}",
+  "@historySessionDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "settingsLoading": "Loading preferences…",
+  "settingsLoadError": "Saved preferences could not be read. You can try again.",
+  "settingsSaveError": "The preference could not be saved. The last saved choice is kept.",
+  "settingsSaving": "Saving preference…",
+  "settingsLanguageSystem": "Device language",
+  "settingsLanguageTurkish": "Turkish",
+  "settingsLanguageEnglish": "English",
+  "settingsFavoriteProtection": "Favorites are protected: known favorites cannot become move candidates. Items whose favorite status cannot be verified are protected too.",
+  "settingsHistoryRetention": "Session history stays on this device. You can clear completed local records from History; this does not change photos.",
+  "settingsPrivacy": "Photos are processed on this device. No account or server upload is used. You can manage photo access in system settings.",
+  "welcomePrivacy": "Your photos stay on your device. No account or server upload is used. You can change photo access later in system settings.",
+  "welcomeControls": "Swipe right or choose Keep to keep a photo. Swipe left or choose Candidate to add it to your review list. Use Undo to change your choice before moving photos.",
   "reviewSummary": "{count} candidates · {bytes} B known size · {unknown} unknown sizes",
   "@reviewSummary": {
     "placeholders": {
@@ -237,13 +398,6 @@
     }
   },
   "reviewSizeHelp": "Sizes are cached estimates. No photos have been moved to trash.",
-  "reviewRemove": "Remove candidate",
-  "reviewClear": "Cancel all candidates",
-  "reviewClearTitle": "Remove all candidates?",
-  "reviewClearBody": "Photos stay in your gallery and are saved as Keep. Undo applies only to remaining eligible swipes.",
-  "reviewEmpty": "No candidates to review.",
-  "reviewNext": "Next candidates",
-  "reviewPrevious": "Previous candidates",
   "reviewPhoto": "Photo {number}",
   "@reviewPhoto": {
     "placeholders": {
@@ -269,8 +423,6 @@
   },
   "reviewError": "Candidates could not be updated. You can retry.",
   "reviewBlocked": "This session has an operation record. Candidates cannot be changed and no new operation can start.",
-  "reviewMissing": "Photo unavailable. You can remove it from candidates.",
-  "reviewProtected": "Favorite or unknown favorite status: excluded from trash selection.",
   "reviewPreviewError": "Preview unavailable.",
   "reviewFinish": "Prepare selection"
 }

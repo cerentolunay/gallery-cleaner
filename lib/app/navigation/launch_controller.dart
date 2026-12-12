@@ -1,10 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/result.dart';
+import '../database_providers.dart';
+import '../data/drift_launch_state_source.dart';
+import '../data/preferences_welcome_state_source.dart';
+import '../../features/settings/preferences_providers.dart';
+import '../../features/cleaning/trash_recovery_providers.dart';
 import 'launch_state_source.dart';
 
+final welcomeStateSourceProvider = Provider<LaunchStateSource>(
+  (ref) => PreferencesWelcomeStateSource(
+    preferences: ref.watch(preferencesRepositoryProvider),
+  ),
+);
 final launchStateSourceProvider = Provider<LaunchStateSource>(
-  (ref) => MemoryLaunchStateSource(),
+  (ref) => DriftLaunchStateSource(
+    database: ref.watch(appDatabaseProvider),
+    welcome: ref.watch(welcomeStateSourceProvider),
+  ),
 );
 final launchControllerProvider =
     AsyncNotifierProvider<LaunchController, LaunchSnapshot>(
@@ -17,6 +30,14 @@ class LaunchController extends AsyncNotifier<LaunchSnapshot> {
   Future<LaunchSnapshot> build() {
     _generation++;
     ref.onDispose(() => _generation++);
+    ref.listen(trashRecoveryControllerProvider, (before, after) {
+      if (after.checked &&
+          !after.busy &&
+          (after.report?.recovered ?? 0) > 0 &&
+          !identical(before?.report, after.report)) {
+        ref.invalidateSelf();
+      }
+    });
     return _load(ref.watch(launchStateSourceProvider));
   }
 

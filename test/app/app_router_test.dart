@@ -125,8 +125,10 @@ void main() {
     (tester) async {
       h.permissions.access = accessFor(PermissionState.limited);
       await h.open(tester);
+      await tester.scrollUntilVisible(find.text('Settings'), 200);
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Photo access'));
       await tester.tap(find.text('Photo access'));
       await tester.pumpAndSettle();
       expect(h.path, '/permission');
@@ -413,7 +415,7 @@ void main() {
     'confirmation preview cannot submit an operation and can cancel',
     (tester) async {
       h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
-      await h.open(tester, initial: '/session/a/review');
+      await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
       await tester.tap(find.text('Check selection'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
@@ -422,7 +424,7 @@ void main() {
         findsOneWidget,
       );
       final button = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Prepare selection'),
+        find.widgetWithText(FilledButton, 'Continue to system confirmation'),
       );
       expect(button.onPressed, isNull);
       await tester.tap(find.text('Cancel'));
@@ -567,7 +569,7 @@ void main() {
     tester,
   ) async {
     h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
-    await h.open(tester, initial: '/session/a/review');
+    await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
     await tester.tap(find.text('Check selection'));
     await tester.pumpAndSettle();
     h.permissions.access = accessFor(PermissionState.denied);

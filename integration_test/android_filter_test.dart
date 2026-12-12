@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:drift/native.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:intl/intl.dart';
 import 'package:gallery_cleaner/app/gallery_cleaner_app.dart';
+import 'package:gallery_cleaner/app/database_providers.dart';
+import 'package:gallery_cleaner/features/cleaning/session_providers.dart';
 import 'package:gallery_cleaner/app/router.dart';
 import 'package:gallery_cleaner/core/result.dart';
 import 'package:gallery_cleaner/features/gallery/application/gallery_albums_provider.dart';
@@ -34,7 +37,12 @@ Future<List<MediaRef>> openFixtureFilter(
   String locale = 'en',
   bool dark = false,
 }) async {
-  final container = ProviderContainer();
+  final container = ProviderContainer(
+    overrides: [
+      databaseExecutorFactoryProvider.overrideWithValue(NativeDatabase.memory),
+      snapshotExecutorFactoryProvider.overrideWithValue(NativeDatabase.memory),
+    ],
+  );
   final keepRepository = container.listen(galleryRepositoryProvider, (_, _) {});
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox());

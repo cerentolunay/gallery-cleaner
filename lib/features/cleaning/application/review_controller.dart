@@ -38,6 +38,25 @@ final reviewPageProvider = FutureProvider.autoDispose
     }, retry: (_, _) => null);
 
 /// Only metadata is frozen here; ENG-21 must revalidate before native dispatch.
+final reviewGatewayProvider = Provider<ReviewGateway>(
+  (ref) => const PreviewOnlyReviewGateway(),
+);
+
+class PreviewOnlyReviewGateway implements ReviewGateway {
+  const PreviewOnlyReviewGateway();
+  @override
+  Future<Result<void>> preview(ReviewSnapshot snapshot) async =>
+      const Success(null);
+}
+
+ReviewSnapshot executionSnapshot(ReviewSelection selection) => ReviewSnapshot(
+  sessionId: selection.sessionId,
+  revision: selection.revision,
+  media: selection.items.map((item) => item.id).toList(),
+  knownBytes: selection.items.fold(0, (sum, item) => sum + (item.bytes ?? 0)),
+  unknownSizes: selection.items.where((item) => item.bytes == null).length,
+);
+
 final reviewControllerProvider = Provider<ReviewController>(
   (ref) => ReviewController(ref),
 );
@@ -57,9 +76,17 @@ class ReviewController {
         identical(scope, ref.read(galleryReadScopeProvider)) &&
         epoch == ref.read(reviewEpochProvider);
     if (!current()) return const Failed(Failure.galleryUnavailable);
-    return ref
+    final result = await ref
         .read(reviewRepositoryProvider)
         .prepare(id, revision, isCurrent: current);
+    if (result is! Success<ReviewSelection>) return result;
+    final preview = await ref
+        .read(reviewGatewayProvider)
+        .preview(executionSnapshot(result.value));
+    if (!current()) return const Failed(Failure.galleryUnavailable);
+    return preview is Success<void>
+        ? result
+        : Failed((preview as Failed<void>).failure);
   }
 }
 

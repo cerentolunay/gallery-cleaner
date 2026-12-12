@@ -1,0 +1,120 @@
+# ENG-29. Reviewed sources: docs/release-sources.md (2026-12-12).
+# Read-only verification and debug artifacts. No release signing or store upload.
+name: Gallery Cleaner CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.44.0'
+  FLUTTER_REVISION: '559ffa3f75e7402d65a8def9c28389a9b2e6fe42'
+  CI: 'true'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned official Flutter SDK
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/gallery-cleaner-flutter"
+          test "$(git -C "$RUNNER_TEMP/gallery-cleaner-flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
+          printf '%s\n' "$RUNNER_TEMP/gallery-cleaner-flutter/bin" >> "$GITHUB_PATH"
+      - name: Verify SDK versions
+        run: |
+          flutter config --no-analytics
+          dart --disable-analytics
+          flutter --version --machine > "$RUNNER_TEMP/flutter-version.json"
+          python3 -c 'import json,os; v=json.load(open(os.environ["RUNNER_TEMP"]+"/flutter-version.json")); assert v["frameworkVersion"]==os.environ["FLUTTER_VERSION"]; assert v["frameworkRevision"]==os.environ["FLUTTER_REVISION"]; assert v["dartSdkVersion"].startswith("3.12.0"); print("Flutter/Dart version checks passed")'
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Generate Drift and localization sources
+        run: |
+          dart run build_runner build
+          flutter gen-l10n
+      - name: Check generated sources and lockfile
+        run: |
+          git diff --exit-code -- lib test integration_test test_driver pubspec.lock
+          test -z "$(git ls-files --others --exclude-standard -- lib test integration_test test_driver)"
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver
+      - name: Analyze
+        run: flutter analyze
+      - name: Host tests and coverage
+        run: flutter test --coverage
+      - name: Check generated design tokens
+        run: dart run tools/generate_design_tokens.dart --check
+      - name: Retain synthetic-test coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: host-coverage-${{ github.sha }}
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: false
+
+  android-debug:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned official Flutter SDK
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/gallery-cleaner-flutter"
+          test "$(git -C "$RUNNER_TEMP/gallery-cleaner-flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
+          printf '%s\n' "$RUNNER_TEMP/gallery-cleaner-flutter/bin" >> "$GITHUB_PATH"
+      - name: Prepare Android toolchain
+        run: |
+          flutter config --no-analytics
+          dart --disable-analytics
+          flutter precache --android
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+      - name: Resolve and generate
+        run: |
+          flutter pub get --enforce-lockfile
+          dart run build_runner build
+          flutter gen-l10n
+      - name: Build normal debug application
+        run: flutter build apk --debug --target lib/main.dart
+      - name: Android native unit tests
+        working-directory: android
+        run: bash ./gradlew :app:testDebugUnitTest --no-daemon
+      - name: Record debug artifact digest
+        run: sha256sum build/app/outputs/flutter-apk/app-debug.apk > build/app/outputs/flutter-apk/app-debug.apk.sha256
+      - name: Retain debug APK and digest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-debug-${{ github.sha }}
+          path: |
+            build/app/outputs/flutter-apk/app-debug.apk
+            build/app/outputs/flutter-apk/app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: false

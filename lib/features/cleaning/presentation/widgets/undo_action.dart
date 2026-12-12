@@ -5,6 +5,7 @@ import '../../../../l10n/gallery_localizations.dart';
 import '../../../../shared/widgets/gallery_components.dart';
 import '../../../gallery/gallery_permission_providers.dart';
 import '../../application/swipe_controller.dart';
+import '../../trash_recovery_providers.dart';
 
 /// Reused by the photo screen and the existing review route. No DB/native IO.
 class UndoAction extends ConsumerStatefulWidget {
@@ -36,11 +37,18 @@ class _UndoActionState extends ConsumerState<UndoAction> {
     final l10n = GalleryLocalizations.of(context);
     final access = ref.watch(galleryPermissionProvider);
     final state = ref.watch(swipeControllerProvider);
+    final recovery = ref.watch(trashRecoveryControllerProvider);
     final latest = ref.watch(undoTargetProvider(widget.sessionId));
     final target = latest.isLoading || latest.hasError
         ? null
         : latest.asData?.value;
-    final unresolved = state.unresolved;
+    final unresolved =
+        state.undoRetry != null ||
+        state.retry != null ||
+        state.reviewRetry != null ||
+        state.trashInDoubt ||
+        recovery.busy ||
+        recovery.blocked;
     final ownUndo = state.undoSessionId == widget.sessionId;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

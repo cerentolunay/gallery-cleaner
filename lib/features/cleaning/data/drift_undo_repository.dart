@@ -116,10 +116,15 @@ final class DriftUndoRepository implements UndoRepository {
                 ))
                 .write(
                   CleaningSessionsCompanion(
-                    cursor: Value(value.ordinal),
+                    cursor: value.eventId.startsWith('r1:')
+                        ? const Value.absent()
+                        : Value(value.ordinal),
                     revision: Value(command.revision + 1),
                     status: Value(
-                      target.status == 'review' ? 'active' : target.status,
+                      target.status == 'review' &&
+                              !value.eventId.startsWith('r1:')
+                          ? 'active'
+                          : target.status,
                     ),
                     updatedAt: Value(now),
                   ),

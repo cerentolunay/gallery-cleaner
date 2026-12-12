@@ -2,16 +2,43 @@ package test.gallerycleaner.gallery_cleaner
 
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import io.flutter.embedding.android.FlutterActivity
+import android.os.Bundle
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private var trashProbe: AndroidTrashProbe? = null
+    private var trashBridge: AndroidTrashBridge? = null
+    private var trashFixtures: AndroidTrashFixtures? = null
+    private var trashOperation: String? = null
+    // Registered unconditionally, in stable order, before the Activity starts.
+    private val trashLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        trashBridge?.onResult(trashOperation, result.resultCode)
+        trashOperation = null
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        trashOperation = savedInstanceState?.getString("gallery.trash.operation")
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("gallery.trash.operation", trashOperation)
+        super.onSaveInstanceState(outState)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val runtime = AndroidTrashRuntime.get(this)
+        trashBridge = AndroidTrashBridge(flutterEngine.dartExecutor.binaryMessenger, runtime) { id, intent ->
+            trashOperation = id
+            trashLauncher.launch(IntentSenderRequest.Builder(intent.intentSender).build())
+        }
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-            trashProbe = AndroidTrashProbe(this, flutterEngine.dartExecutor.binaryMessenger)
+            trashFixtures = AndroidTrashFixtures(this, flutterEngine.dartExecutor.binaryMessenger, runtime)
+            trashProbe = AndroidTrashProbe(this, flutterEngine.dartExecutor.binaryMessenger) { runtime.busy }
         }
     }
 
@@ -27,6 +54,10 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        trashFixtures?.dispose()
+        trashFixtures = null
+        trashBridge?.dispose()
+        trashBridge = null
         trashProbe?.dispose()
         trashProbe = null
         super.onDestroy()

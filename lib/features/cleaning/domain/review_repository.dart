@@ -83,3 +83,21 @@ abstract interface class ReviewRepository {
     required DecisionGuard isCurrent,
   });
 }
+
+/// Immutable preview input only. It is not a native operation/journal entry.
+final class ReviewSnapshot {
+  ReviewSnapshot({
+    required this.sessionId,
+    required this.revision,
+    required List<MediaId> media,
+    required this.knownBytes,
+    required this.unknownSizes,
+  }) : media = List.unmodifiable(media);
+  final String sessionId;
+  final int revision, knownBytes, unknownSizes;
+  final List<MediaId> media;
+}
+
+abstract interface class ReviewGateway {
+  Future<Result<void>> preview(ReviewSnapshot snapshot);
+}

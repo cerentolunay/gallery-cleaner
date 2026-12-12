@@ -335,3 +335,115 @@ Spec0.8/token0.2 korunur. `swpAction3` uygun son kararı geri alır; `commonRetr
 | `undoLoadError` | Geri alma durumu kontrol edilemedi. Tekrar deneyebilirsin. | Undo availability could not be checked. Try again. |
 | `undoUnconfirmed` | Geri alma sonucu doğrulanamadı. Devam etmeden önce geri almayı yeniden dene. | The undo result could not be confirmed. Retry undo before continuing. |
 | `undoUnavailable` | Şu anda geri alınabilecek uygun bir seçim yok. | There is no eligible choice to undo right now. |
+
+## ENG-18
+
+Spec0.8/token0.2; REV, REV-EMPTY ve onay önizlemesi. Boyut tahminidir; bilinmeyenler ayrıdır. Sistem işlemi bu sürümde kapalı tutulur.
+
+| ARB key | TR | EN |
+|---|---|---|
+| `reviewEmpty` | İncelenecek aday yok. | No candidates to review. |
+| `reviewLoadError` | Aday listesi yüklenemedi. Tekrar deneyebilirsin. | Candidates could not be loaded. Try again. |
+| `reviewRemove` | Listeden çıkar | Remove from list |
+| `reviewClear` | Aday listesini iptal et | Cancel candidate list |
+| `reviewClearTitle` | Aday listesini iptal et? | Cancel the candidate list? |
+| `reviewClearBody` | Aday listesi temizlenecek. Galerideki fotoğraflar korunur. | The candidate list will be cleared. Photos in your library will be kept. |
+| `reviewBytesSummary` | Bilinen boyut (tahmini): {bytes} bayt. Boyutu bilinmeyen: {unknown}. | Known size (estimated): {bytes} bytes. Unknown sizes: {unknown}. |
+| `reviewPhotoLabel` | Fotoğraf {number} | Photo {number} |
+| `reviewNext` | Sonraki sayfa | Next page |
+| `reviewPrevious` | Önceki sayfa | Previous page |
+| `reviewProtected` | Favori veya favori durumu belirsiz. Devam etmeden önce listeden çıkar. | Favorite or favorite status unavailable. Remove it before continuing. |
+| `reviewMissing` | Fotoğrafa erişilemiyor. Devam etmeden önce listeden çıkar. | Photo unavailable. Remove it before continuing. |
+| `reviewLocked` | Bu oturum sistem işlemi nedeniyle düzenlenemiyor. | This session cannot be edited because of a system operation. |
+| `reviewSaving` | Aday listesi kaydediliyor. Lütfen bekle. | Saving candidates. Please wait. |
+| `reviewUnconfirmed` | Liste güncellemesi doğrulanamadı. Devam etmeden önce yeniden dene. | The list update could not be confirmed. Retry before continuing. |
+| `reviewEditError` | Liste değiştirilemedi. Yenileyip tekrar deneyebilirsin. | The list could not be changed. Refresh and try again. |
+| `reviewPreparing` | Adayların erişimi ve favori koruması kontrol ediliyor. | Checking candidate access and favorite protection. |
+| `reviewPrepareError` | Adaylar doğrulanamadı. Listeyi yenile; erişilemeyen veya korunan fotoğrafları çıkar. | Candidates could not be verified. Refresh the list and remove unavailable or protected photos. |
+| `reviewNativeUnavailable` | Bu sürümde çöp kutusuna taşıma henüz kullanılamıyor. Fotoğrafların galeride kalır. | Moving to trash is not available in this version. Your photos stay in your library. |
+| `reviewSystemAction` | Sistem onayına geç | Continue to system confirmation |
+| `reviewAfterPhotos` | İnceleme, oturumdaki fotoğraf kararları tamamlandığında açılır. | Review opens after all photo decisions in this session are complete. |
+
+## ENG-21
+
+Spec0.8/token0.2 korunur. Sistem partisi onayı, ilerleme, kısmi ve belirsiz sonuç metinleri.
+Ürün kapısı cihaz kabulüne kadar kapalıdır; bilinmeyen sonuç için tekrar dene aksiyonu yoktur.
+
+| ARB key | TR | EN |
+|---|---|---|
+| `trashConfirmBody` | Her parti için ayrı sistem onayı açılır. İptal edersen kalan partiler durur. Kitaplık eşzamanlama kullanan diğer cihazlardaki fotoğraflar da etkilenebilir. | Each batch opens a separate system confirmation. Cancelling stops the remaining batches. Photos may also be affected on other devices using library sync. |
+| `trashExecuting` | Sistem onayı bekleniyor ve sonuç kaydediliyor. Uygulamayı açık tut. | Waiting for system confirmation and saving the result. Keep the app open. |
+| `trashComplete` | İstenen fotoğrafların tamamının sistem çöp kutusuna taşındığı doğrulandı. | All requested photos were verified as moved to system trash. |
+| `trashPartial` | Tüm fotoğraflar taşınmadan işlem durdu. İptal edilen, başarısız ve istenmemiş fotoğraflar aday olarak kalır. | The operation stopped before all photos were moved. Cancelled, failed and unrequested photos remain candidates. |
+| `trashUncertain` | Bazı sonuçlar doğrulanamadı. İşlem kontrol edilene kadar yeni taşıma kapalı. İsteği tekrarlama. | Some results could not be confirmed. Moving more photos is blocked until the operation is checked. Do not repeat the request. |
+| `trashStartFailed` | İşlem başlatılamadı. Aday listesini yenile ve fotoğraf erişimini kontrol et. | The operation could not start. Refresh the candidate list and check photo access. |
+| `trashCounts` | Taşınan: {success}. İptal: {cancelled}. Başarısız: {failed}. Belirsiz: {unknown}. İstenmemiş: {notRequested}. | Moved: {success}. Cancelled: {cancelled}. Failed: {failed}. Uncertain: {unknown}. Not requested: {notRequested}. |
+
+## ENG-22
+
+Spec0.8/token0.2 korunur. Bekleyen işlemin kontrolü salt okunurdur; yeni sistem taşıma isteği göndermez. Belirsizlik veya okuma hatası, başarılı taşıma ya da boşalan alan olarak sunulmaz.
+
+| ARB key | TR | EN |
+|---|---|---|
+| `recoveryChecking` | Bekleyen işlem kontrol ediliyor. Yeni taşıma isteği gönderilmez. | Checking the pending operation. No new trash request is sent. |
+| `recoveryPending` | Önceki işlem tam olarak doğrulanamadı. Yeni fotoğraf taşıma kapalı. İsteği tekrarlamadan işlem durumunu kontrol edebilirsin. | An earlier operation could not be fully verified. Moving more photos is blocked. Check its status without repeating the request. |
+| `recoveryCheckStatus` | İşlem durumunu kontrol et | Check operation status |
+| `recoveryCheckFailed` | İşlem durumu kontrol edilemedi. Sonuç hâlâ belirsiz. | The operation status could not be checked. Its result is still uncertain. |
+
+## ENG-23
+
+Cursor position is separate from reviewed decisions. Skipped references keep their original undecided state.
+
+| ARB key | TR | EN |
+|---|---|---|
+| `savedSessionsTitle` | Kayıtlı oturumlar | Saved sessions |
+| `savedSessionsEmpty` | Başka kayıtlı oturum yok. | No other saved sessions. |
+| `savedSessionsLoadError` | Kayıtlı oturumlar yüklenemedi. Tekrar deneyebilirsin. | Saved sessions could not be loaded. Try again. |
+| `savedSessionsMore` | Sonraki kayıtlı oturumlar | Next saved sessions |
+| `savedSessionsPrevious` | Önceki kayıtlı oturumlar | Previous saved sessions |
+| `savedSessionLabel` | Sabit listedeki konum: {position} / {total}. | Position in the fixed list: {position} of {total}. |
+| `savedSessionsResume` | Kayıtlı oturuma devam et | Resume saved session |
+| `savedSessionSkip` | Erişilemeyen fotoğrafı atla | Skip unavailable photo |
+| `savedSessionResumeFailed` | Kayıtlı konum güncellenemedi. Yenileyip tekrar deneyebilirsin. | The saved position could not be updated. Refresh and try again. |
+
+
+## ENG-24
+
+| Key | TR | EN |
+| --- | --- | --- |
+| `resultDecisionCounts` | Toplam: {total}. Karar verilen: {processed}. Tutulan: {kept}. Aday: {candidates}. Kararsız: {unreviewed}. | Total: {total}. Decided: {processed}. Kept: {kept}. Candidates: {candidates}. Undecided: {unreviewed}. |
+| `resultPotentialBytes` | Doğrulanmış taşımalarda bilinen boyut: {bytes} bayt. Boyutu bilinmeyen: {unknown}. | Known size of verified moves: {bytes} bytes. Unknown sizes: {unknown}. |
+| `resultPotentialHelp` | Bu, metadata üzerinden potansiyel alan tahminidir. Sistem çöp kutusuna taşıma depolama alanını hemen boşaltmayabilir. | This is a potential storage estimate from metadata. Moving photos to system trash may not free storage immediately. |
+| `resultNoOperation` | Bu oturumda sistem taşıma isteği kaydedilmedi. | No system move request was recorded for this session. |
+| `resultJournalUnrecognized` | Bazı işlem kayıtları doğrulanamıyor. Bu sonuçları kesin tamamlanmış sayma. | Some operation records could not be verified. These outcomes are not confirmed complete. |
+| `resultLoadError` | Yerel oturum özeti okunamadı. Tekrar deneyebilirsin. | The local session summary could not be read. You can try again. |
+| `resultCompleted` | Oturum tamamlandı | Session completed |
+| `resultPartial` | Oturum kısmen tamamlandı | Session partially completed |
+| `resultExecuting` | İşlem sonucu bekleniyor | Waiting for the operation outcome |
+| `resultRecoveryRequired` | İşlem sonucu doğrulanmalı | The operation outcome needs verification |
+| `historyEmpty` | Henüz tamamlanmış oturum geçmişi yok. | There is no completed session history yet. |
+| `historyClear` | Yerel geçmişi temizle | Clear local history |
+| `historyClearTitle` | Yerel oturum geçmişi temizlensin mi? | Clear local session history? |
+| `historyClearBody` | Yalnız tamamlanmış oturum kayıtları kaldırılır. Fotoğraflar ve sistem çöp kutusu değişmez. Sonucu belirsiz işlemler varken geçmiş temizlenemez. | Only completed local session records are removed. Photos and system trash stay unchanged. History cannot be cleared while operation outcomes are unresolved. |
+| `historyClearFailed` | Geçmiş temizlenemedi. Bekleyen işlemleri kontrol edip tekrar deneyebilirsin. | History could not be cleared. Check pending operations before trying again. |
+| `historyCleared` | {count} yerel oturum kaydı kaldırıldı. | Removed {count} local session records. |
+| `historyMore` | Daha eski oturumlar | Older sessions |
+| `historySessionDate` | Son güncelleme: {date} | Last updated: {date} |
+
+
+## ENG-25
+
+| Key | TR | EN |
+| --- | --- | --- |
+| `settingsLoading` | Tercihler yükleniyor… | Loading preferences… |
+| `settingsLoadError` | Kayıtlı tercihler okunamadı. Tekrar deneyebilirsin. | Saved preferences could not be read. You can try again. |
+| `settingsSaveError` | Tercih kaydedilemedi. Son kayıtlı seçim korunuyor. | The preference could not be saved. The last saved choice is kept. |
+| `settingsSaving` | Tercih kaydediliyor… | Saving preference… |
+| `settingsLanguageSystem` | Cihaz dili | Device language |
+| `settingsLanguageTurkish` | Türkçe | Turkish |
+| `settingsLanguageEnglish` | İngilizce | English |
+| `settingsFavoriteProtection` | Favoriler korunur: favori olduğu bilinen fotoğraflar taşıma adayına eklenemez. Favori durumu doğrulanamayan öğeler de korunur. | Favorites are protected: known favorites cannot become move candidates. Items whose favorite status cannot be verified are protected too. |
+| `settingsHistoryRetention` | Oturum geçmişi bu cihazda saklanır. Tamamlanmış yerel kayıtları Geçmiş ekranından temizleyebilirsin; bu işlem fotoğrafları değiştirmez. | Session history stays on this device. You can clear completed local records from History; this does not change photos. |
+| `settingsPrivacy` | Fotoğraflar cihazda işlenir. Hesap veya sunucuya yükleme yoktur. Fotoğraf erişimini sistem ayarlarından yönetebilirsin. | Photos are processed on this device. No account or server upload is used. You can manage photo access in system settings. |
+| `welcomePrivacy` | Fotoğrafların cihazında kalır. Hesap veya sunucuya yükleme yoktur. Fotoğraf iznini daha sonra sistem ayarlarından değiştirebilirsin. | Your photos stay on your device. No account or server upload is used. You can change photo access later in system settings. |
+| `welcomeControls` | Sağa kaydırarak veya Tut düğmesiyle fotoğrafı sakla. Sola kaydırarak veya Aday düğmesiyle inceleme listesine ekle. Taşıma öncesinde Geri al ile kararını değiştirebilirsin. | Swipe right or choose Keep to keep a photo. Swipe left or choose Candidate to add it to your review list. Use Undo to change your choice before moving photos. |

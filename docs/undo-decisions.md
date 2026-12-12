@@ -30,4 +30,6 @@ TR/EN metinleri mevcut spec 0.8/token 0.2 üzerinde busy, uygun hedef yok, okuma
 
 ## Doğrulama sınırı
 
+ENG-18 entegrasyonu: `r1` review edit olayını geri alma önceki CANDIDATE kararını taze favori kontrolüyle geri yükler; cursor ve oturum durumu korunur. İnceleme ekranı listede kalır. Yukarıdaki REVIEW→ACTIVE/karta dönüş davranışı swipe olayları içindir. Toplu review iptali öğe bazında LIFO geri alınır. [Review sözleşmesi](review-candidates.md).
+
 Sentetik galeri portları ve gerçek SQLite ile repository, controller, widget, TR/EN ekran ve router testleri vardır. Cihaz kabulü kullanıcı tarafından ertelendi: Android **NOT RUN**. iOS **BLOCKED**: Mac/Xcode erişimi yok. Host testleri gerçek sistem izin penceresi veya cihaz performansı kanıtı değildir. Gerçek komutlar ve sonuçlar [test kanıtında](test-evidence.md), teslim/PR taslağı [ENG-17 tesliminde](eng-17-delivery.md) tutulur.

@@ -1,3 +1,7 @@
+import '../trash_execution_providers.dart';
+import '../trash_recovery_providers.dart';
+import '../domain/trash_operation_repository.dart';
+import 'widgets/trash_recovery_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,7 +66,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         _previewOpen ||
         _confirming ||
         state.busy ||
-        state.unresolved) {
+        state.retry != null ||
+        state.undoRetry != null ||
+        state.reviewRetry != null) {
       return;
     }
     final revision = ref.read(galleryPermissionProvider).revision;
@@ -159,7 +165,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         _preparing = false;
         _previewOpen = true;
       });
-      await showDialog<void>(
+      final accepted = await showDialog<bool>(
         context: context,
         animationStyle: MediaQuery.disableAnimationsOf(context)
             ? AnimationStyle.noAnimation
@@ -172,29 +178,44 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             dialogRef.watch(reviewEpochProvider);
             dialogRef.watch(swipeControllerProvider);
             final l = GalleryLocalizations.of(context);
+            final enabled = dialogRef.watch(trashExecutionEnabledProvider);
+            final recovery = dialogRef.watch(trashRecoveryControllerProvider);
             return GalleryConfirmation(
               title: l.reviewTitle,
-              message: l.reviewSelection(
-                selection.items.length,
-                selection.protectedCount,
-                selection.missingCount,
-              ),
-              confirmLabel: l.reviewFinish,
+              message:
+                  '${l.reviewSelection(selection.items.length, selection.protectedCount, selection.missingCount)}\n\n${l.trashPolicy}\n\n${enabled ? l.trashConfirmBody : l.reviewNativeUnavailable}',
+              confirmLabel: widget.onSnapshot != null
+                  ? l.reviewFinish
+                  : l.reviewSystemAction,
               onConfirm:
-                  widget.onSnapshot == null ||
+                  (widget.onSnapshot == null && !enabled) ||
+                      (widget.onSnapshot == null &&
+                          (selection.protectedCount > 0 ||
+                              selection.missingCount > 0)) ||
                       selection.items.isEmpty ||
+                      recovery.busy ||
+                      recovery.blocked ||
                       !current()
                   ? null
                   : () {
                       if (!mounted || !current()) return;
-                      widget.onSnapshot!(selection);
-                      Navigator.pop(dialog);
+                      widget.onSnapshot?.call(selection);
+                      Navigator.pop(dialog, true);
                     },
               onCancel: () => Navigator.pop(dialog),
             );
           },
         ),
       );
+      if (accepted == true &&
+          mounted &&
+          current() &&
+          widget.onSnapshot == null &&
+          ref.read(trashExecutionEnabledProvider)) {
+        await ref
+            .read(swipeControllerProvider.notifier)
+            .executeTrash(executionSnapshot(selection));
+      }
     } catch (_) {
       if (mounted) setState(() => _problem = true);
     } finally {
@@ -230,13 +251,47 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         : null;
     final write = ref.watch(swipeControllerProvider);
     final busy = _preparing || _previewOpen || _confirming || write.busy;
+    final backLocked =
+        busy ||
+        write.retry != null ||
+        write.undoRetry != null ||
+        write.reviewRetry != null;
     final locked =
         busy ||
         write.unresolved ||
         !access.canRead ||
         page == null ||
-        page.blocked;
+        page.blocked ||
+        ref.watch(trashRecoveryControllerProvider).busy ||
+        ref.watch(trashRecoveryControllerProvider).blocked;
+    final recovery = ref.watch(trashRecoveryControllerProvider);
+    final report = write.trashSessionId == widget.sessionId
+        ? write.trashReport
+        : null;
     final header = <Widget>[
+      const TrashRecoveryPanel(),
+      if (write.trashSessionId == widget.sessionId && write.busy)
+        GalleryLoadingIndicator(label: l.trashExecuting),
+      if (report != null) ...[
+        GalleryNotice(
+          message: report.status == TrashExecutionStatus.completed
+              ? l.trashComplete
+              : report.status == TrashExecutionStatus.recoveryRequired
+              ? l.trashUncertain
+              : l.trashPartial,
+        ),
+        Text(
+          l.trashCounts(
+            report.success,
+            report.cancelled,
+            report.failed,
+            report.unknown,
+            report.notRequested,
+          ),
+        ),
+      ],
+      if (report == null && (recovery.busy || recovery.blocked))
+        GalleryNotice(message: l.trashUncertain),
       if (!access.canRead)
         GalleryNotice(
           message: l.homeAccessLost,
@@ -325,7 +380,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           automaticallyImplyLeading: false,
           leading: IconButton(
             tooltip: l.commonBack,
-            onPressed: busy || write.unresolved ? null : _back,
+            onPressed: backLocked ? null : _back,
             icon: const Icon(Icons.arrow_back),
           ),
           title: Text(l.reviewTitle),
@@ -396,7 +451,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                       GalleryAction(
                         label: l.commonBack,
                         kind: GalleryActionKind.secondary,
-                        onPressed: busy || write.unresolved ? null : _back,
+                        onPressed: backLocked ? null : _back,
                       ),
                     ],
                   );

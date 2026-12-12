@@ -3,7 +3,17 @@
 Ticari mobil galeri temizleme uygulaması. MVP 1: manuel swipe, geri alma, filtreleme, oturum devamı ve kullanıcı onaylı sistem çöp kutusuna taşıma. MVP 2: cihaz üzerinde AI; bu repository başlangıç kapsamına dahil değil.
 
 ## Başlangıç
-Flutter uygulama kabuğu açılış, galeri izni ve ekran geçişlerini yönetir. Home, gerçek filtreye giriş ve aynı süreçte oluşturulan/duraklatılan oturumun DB kartını sunar. Fotoğraf ekranında Tut/Aday kararları, event ve cursor ile atomik kaydedilir; fotoğraf galeride kalır. Geri al, kararları sondan başa telafi kaydıyla geri yükler ve doğru fotoğrafa döner. Uygulama yeniden açıldığında eski oturumun keşfi ENG-23, sonuç/geçmiş ekranlarının tamamlanması sonraki görevler kapsamındadır. Aday incelemede sayfalı liste, aday çıkarma/tümünü iptal ve güvenli seçim önizlemesi sunulur; native taşıma henüz başlatılmaz. [Review sözleşmesi](docs/review-candidates.md), [ortak cihaz kabulü](docs/eng16-18-device-acceptance.md). [UI-03 bağlantı ve sınırları](docs/design/ui-03.md), [fotoğraf ekranı](docs/design/eng-15-swipe.md), [karar motoru](docs/decision-engine.md), [geri alma](docs/undo-decisions.md). ENG-16/17/18 Android tablet kabulü tamamlandı ([rapor](docs/android-eng16-18-acceptance.md)); test sonuçları [test kanıtındadır](docs/test-evidence.md).
+Normal `lib/main.dart` girişi kalıcı ilk açılış, fotoğraf izni, Home, albüm/tarih
+filtresi, gerçek fotoğraf swipe, Tut/Aday, Geri al, aday incelemesi, oturuma devam,
+sonuç/geçmiş ve ayarlar ekranlarını bağlar. Kayıtlı oturumlar yeniden açılışta
+DB'den keşfedilir; tema ve TR/EN dil tercihi kalıcıdır. [Resume](docs/resume-sessions.md),
+[sonuç/geçmiş](docs/session-results.md), [ayarlar](docs/preferences.md).
+
+Swipe yalnız karar kaydeder. Android sistem taşıma orkestrasyonu ve salt okunur
+kurtarma kodu vardır; ürün taşıma kapısı gerçek sistem kabulüne kadar kapalıdır.
+iOS native desteği BLOCKED'dır. Yerel geliştirme ile mağaza yayını farklı
+aşamalardır: [güncel teslim](docs/mvp-completion-review.md), [açık kapılar](docs/known-issues.md),
+[gereksinim–test matrisi](docs/traceability.md).
 
 Projeyi Flutter 3.44.0 ve Dart 3.12.0 ile doğrulayın. Depo kökünde şu komutları çalıştırın.
 
@@ -45,9 +55,41 @@ Yalnız üretilmiş tek fixture için debug test ekranı: `flutter run --debug -
 
 Android izin mantığı ve davranış kapısı için ürün tasarımından ayrı teknik test girişi: `flutter run --debug --target lib/main_permission_probe.dart -d DEVICE_ID`. [Sınırlar, entegrasyon ve test adımları](docs/spikes/permission-lifecycle.md). Bu ekran medya okumaz veya silmez; ürün UI onayı yerine geçmez.
 
+## ENG-19 Android native köprü
+
+`app.gallery/platform.v1` kanalında sürümlü `TrashGateway`, kalıcı native receipt
+ve Activity Result lifecycle uygulanır. Ayrı teknik hedef:
+`flutter run --debug --target lib/main_android_trash_bridge_probe.dart -d DEVICE_ID`.
+Yalnız üretilmiş, içerik hash'i doğrulanan 100 test PNG'si kullanılır; sistem
+onayını kullanıcı verir. [Sözleşme ve cihaz adımları](docs/android-trash-bridge.md).
+Ürün Review ekranındaki sistem aksiyonu kapalıdır; DB/native orkestrasyonu
+ENG-21/22 kapsamındadır. iOS native köprü bu görevde uygulanmaz.
+
 iOS izin geliştirmesi ve gerçek cihaz doğrulaması PM kararıyla ertelendi: sorumlu @cerentolunay, mevcut engel Mac/Xcode erişiminin olmaması. [ENG-07 / #8](https://github.com/cerentolunay/gallery-cleaner/issues/8) ortam/fizibiliteyi, [ENG-08 / #9](https://github.com/cerentolunay/gallery-cleaner/issues/9) izin adaptörünü takip eder. Android ilerleyebilir; iOS desteği henüz doğrulanmadı.
 
+## ENG-20 iOS destek kapısı
+
+ENG-20: iOS/native PhotoKit desteği Mac/Xcode ve gerçek cihaz kabulü gelene kadar
+kapalıdır. iOS/web/desktop trash portu native çağrı yapmadan unsupported döner;
+geçmiş işlem doğrulanamıyorsa UNKNOWN korunur. Android mevcut ENG-19 köprüsünü
+kullanır. [iOS kabul planı](docs/ios-trash-validation.md), [teslim](docs/eng-20-delivery.md).
+
+## ENG-22 bekleyen işlemleri kurtarma
+
+Uygulama açılışı, foreground dönüşü ve açık durum kontrolü önceki journal'ı salt
+okunur doğrular; hiçbir taşıma isteği tekrar gönderilmez. Kalıcı lease, item
+kanıtı ve canlı yürütmeyle ortak kilit kullanılır. İzin reddedildiğinde de
+belirsizlik açıklaması ve durum kontrolü görünür. Yerel **681/681 host test**,
+temiz analiz ve normal Android debug APK derlemesi geçti; gerçek Android
+lifecycle kabulü **NOT RUN**, iOS **BLOCKED**. Üretim taşıma kapısı false kalır.
+[Kurtarma sözleşmesi](docs/trash-recovery.md), [teslim ve sınırlar](docs/eng-22-delivery.md).
+
 ## Tasarım
+
+ENG-21 toplu onay/use case ve kalıcı parti kaydı geliştirildi. Gerçek Android
+sistem kabulü tamamlanana kadar ürün taşıma kapısı kapalıdır; iOS desteklenmez.
+[İşlem sözleşmesi ve sınırlar](docs/trash-orchestration.md),
+[ENG-21 teslimi](docs/eng-21-delivery.md).
 
 [Spec](docs/design/UI_UX_DESIGN_SPEC.md) · [Prototip](docs/design/prototype/index.html) · [Teslim](docs/design/handoff.md) · [İnceleme](docs/design/review.md)
 
@@ -57,7 +99,7 @@ Onaylı spec 0.7, ortak tema ve TR/EN l10n altyapısı için [UI-01 uygulama not
 
 ## UI-02 açılış, izin ve navigasyon
 
-Normal `lib/main.dart` girişi artık GoRouter açılış/izin kabuğunu kullanır. [UI-02 route ve entegrasyon sözleşmesi](docs/design/ui-02.md). Home ve özellik ekranlarının bir bölümü açık geliştirme yer tutucusudur; Oturum/işlem verisi ve kalıcı onboarding ilgili ENG/UI görevlerinde tamamlanacaktır; ENG-10 filtre ekranı gerçek albüm/tarih önizlemesini sağlar. UI-01 ve UI-02, Android regresyon PR #57 ile main içine birleştirildi.
+Normal `lib/main.dart` girişi artık GoRouter açılış/izin kabuğunu kullanır. [UI-02 route ve entegrasyon sözleşmesi](docs/design/ui-02.md). Özellik ekranları ve kalıcı onboarding ENG-23–25 ile gerçek veriye bağlandı; ENG-10 filtre ekranı gerçek albüm/tarih önizlemesini sağlar. UI-01 ve UI-02, Android regresyon PR #57 ile main içine birleştirildi.
 
 
 Fotoğraf işlemi yalnız sistem çöp kutusuna taşımadır; uygulama kalıcı silme veya çöp kutusunu boşaltma yapmaz. [Çöp kutusu sözleşmesi](docs/design/trash-policy.md).
@@ -85,4 +127,4 @@ Yedi tablo, ilişkiler, transaction bütünlüğü ve v1 snapshot doğrulaması 
 
 ## ENG-14 temizlik oturumu
 
-Filtre önizlemesinden Devam, metadata listesini sayfalı hazırlayıp sabit sıra ve cursor ile tek transaction'da kaydeder. Hazırlık iptal edilebilir; yarım ACTIVE oturum bırakılmaz. [Oturum, geçişler ve doğrulama sınırları](docs/cleaning-sessions.md). Home #49, fotoğraf kartı/swipe ENG-15 ve açılışta oturumu otomatik bulma ENG-23 henüz tamamlanmadı; session route'u geliştirme yer tutucusudur.
+Filtre önizlemesinden Devam, metadata listesini sayfalı hazırlayıp sabit sıra ve cursor ile tek transaction'da kaydeder. Hazırlık iptal edilebilir; yarım ACTIVE oturum bırakılmaz. [Oturum, geçişler ve doğrulama sınırları](docs/cleaning-sessions.md). Home ve gerçek swipe/karar/undo/Review akışı mevcuttur; cold-start discovery ve kalıcı tercihler sonraki teslimle bağlandı. [Güncel teslim ve açık kapılar](docs/mvp-completion-review.md).

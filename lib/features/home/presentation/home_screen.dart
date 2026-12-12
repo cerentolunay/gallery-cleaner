@@ -9,6 +9,9 @@ import '../../../l10n/gallery_localizations.dart';
 import '../../../shared/widgets/gallery_components.dart';
 import '../../cleaning/domain/cleaning_session.dart';
 import '../../cleaning/domain/session_repository.dart';
+import '../../cleaning/trash_recovery_providers.dart';
+import '../../cleaning/presentation/widgets/trash_recovery_panel.dart';
+import '../../cleaning/presentation/widgets/saved_sessions_section.dart';
 import '../../gallery/domain/permission_state.dart';
 import '../../gallery/gallery_permission_providers.dart';
 import '../application/home_overview.dart';
@@ -21,6 +24,7 @@ class HomeScreen extends ConsumerWidget {
     required this.onPermission,
     required this.onResume,
     required this.onReadOnly,
+    this.onResumeSaved,
     this.busy = false,
     super.key,
   });
@@ -30,6 +34,7 @@ class HomeScreen extends ConsumerWidget {
   final VoidCallback onPermission;
   final ValueChanged<String> onResume;
   final ValueChanged<String> onReadOnly;
+  final ValueChanged<String>? onResumeSaved;
   final bool busy;
 
   @override
@@ -45,7 +50,12 @@ class HomeScreen extends ConsumerWidget {
         access.canRead && !loading && !hint.failed && !overview.hasError
         ? overview.asData?.value
         : null;
-    final blocked = hint.blocked || blocksEditing(position?.session);
+    final recovery = ref.watch(trashRecoveryControllerProvider);
+    final blocked =
+        hint.blocked ||
+        blocksEditing(position?.session) ||
+        recovery.busy ||
+        recovery.blocked;
     Widget action(
       String label,
       VoidCallback? callback, {
@@ -56,6 +66,7 @@ class HomeScreen extends ConsumerWidget {
       kind: secondary ? GalleryActionKind.secondary : GalleryActionKind.primary,
     );
     final children = <Widget>[
+      const TrashRecoveryPanel(),
       Text(l10n.homeIntro, style: Theme.of(context).textTheme.titleLarge),
       if (!access.canRead) ...[
         GalleryNotice(
@@ -106,6 +117,12 @@ class HomeScreen extends ConsumerWidget {
           l10n.homeStart,
           busy || loading || hint.failed || blocked ? null : onStart,
         ),
+        if (onResumeSaved != null)
+          SavedSessionsSection(
+            onResume: onResumeSaved!,
+            excludeId: hint.id,
+            disabled: busy || loading || hint.failed || blocked,
+          ),
         if (problem != null)
           GalleryNotice(
             message: problem == NavigationProblem.pauseFailed

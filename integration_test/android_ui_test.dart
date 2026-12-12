@@ -1,10 +1,13 @@
 import 'dart:io';
+import 'package:drift/native.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:gallery_cleaner/app/gallery_cleaner_app.dart';
+import 'package:gallery_cleaner/app/database_providers.dart';
+import 'package:gallery_cleaner/features/cleaning/session_providers.dart';
 import 'package:gallery_cleaner/app/router.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
 import 'package:gallery_cleaner/shared/widgets/design_system_preview.dart';
@@ -16,7 +19,16 @@ void main() {
   testWidgets(
     'real Android permission guards startup without auto prompt',
     (tester) async {
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [
+          databaseExecutorFactoryProvider.overrideWithValue(
+            NativeDatabase.memory,
+          ),
+          snapshotExecutorFactoryProvider.overrideWithValue(
+            NativeDatabase.memory,
+          ),
+        ],
+      );
       addTearDown(() async {
         await tester.pumpWidget(const SizedBox());
         container.dispose();
@@ -35,6 +47,8 @@ void main() {
         ),
         findsOneWidget,
       );
+      await tester.scrollUntilVisible(find.text('Continue'), 200);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(container.read(galleryPermissionProvider).canRead, expectedRead);

@@ -25,4 +25,5 @@ enum Failure {
   staleRevision,
   eventConflict,
   favoriteProtected,
+  trashUnavailable,
 }
