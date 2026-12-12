@@ -1,5 +1,8 @@
 # ENG-17 · Kararları geri alma
 
+**Son Android kabul güncellemesi · 12 Aralık 2026:** Ürün/test kaynağı23ec0d4,544 host test ve normal/%200 yazı-yatay konfigürasyonlarında üçer cihaz senaryosu PASS. Gerçek Samsung favorisi, Android izin iptali ve yalnız5 fixture ile sınırlı regrant doğrulandı. [Güncel rapor](android-eng16-18-acceptance.md). Aşağıdaki ertelendi/NOT RUN ifadeleri önceki teslimin tarihsel durumudur; güncel Android sonucu PASS. iOS, sesli erişilebilirlik ve UI-04 tamamlandı sayılmaz.
+
+
 ENG-17 (#18), ENG-16 karar motorunun üzerinde çalışır. ADR-002/003/004/005/006 ve mevcut Drift/SQLite v1 şeması korunur. Bu özellik yalnız uygulamadaki Tut/Aday kararını geri alır; sistem çöp kutusundaki bir fotoğrafı geri getirmez.
 
 ## Hedef ve transaction

@@ -1,6 +1,6 @@
 # ENG-16 / ENG-17 / ENG-18 ortak Android cihaz kabulü
 
-12 Aralık 2026 kullanıcı kararı: ENG-18 yazılım işi tamamlandıktan sonra üç görevin fiziksel testleri birlikte yapılacak. **Henüz çalıştırılmadı (NOT RUN).** #17, #18 ve #19 bu kabul için açık tutulur. Host test ve APK derlemesi cihaz testi sayılmaz. Bu çalışma sırasında ADB, kurulum, cihaz ayarı veya galeri işlemi yapılmadı.
+12 Aralık 2026: İlk erteleme kararından sonra tablet bağlandı ve ortak Android kabulü tamamlandı. **Android PASS**; güncel sonuçlar [kabul raporunda](android-eng16-18-acceptance.md). #17/#18/#19 kapanış kanıtı bu rapor ve test-evidence.md kaydıdır. Host/APK sonucu tek başına cihaz testi sayılmadı; gerçek tablet ve normal APK favori/izin kontrolleri ayrıca yapıldı.
 
 Hedef: kullanıcının Android tableti; bağlanınca gerçek model/OS ve kurulacak commit kaydedilir. Önceki kayıt Samsung tablet/API36 olsa da yeni koşuda yeniden doğrulanır. Sadece beş geometrik ENG-05 fixture fotoğrafı kullanılır. Kişisel fotoğraflar seçilmez, kimlik/yol/içerik loglanmaz. TalkBack kullanıcı isteğiyle kapalı kalır; sesli kabul NOT RUN olarak kalır.
 
