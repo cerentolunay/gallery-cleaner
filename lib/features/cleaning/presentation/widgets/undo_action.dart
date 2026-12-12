@@ -40,7 +40,7 @@ class _UndoActionState extends ConsumerState<UndoAction> {
     final target = latest.isLoading || latest.hasError
         ? null
         : latest.asData?.value;
-    final unresolved = state.undoRetry != null || state.retry != null;
+    final unresolved = state.unresolved;
     final ownUndo = state.undoSessionId == widget.sessionId;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

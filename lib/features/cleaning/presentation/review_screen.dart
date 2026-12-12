@@ -1,0 +1,476 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme.dart';
+import '../../../core/result.dart';
+import '../../../l10n/gallery_localizations.dart';
+import '../../../shared/widgets/gallery_components.dart';
+import '../../gallery/application/gallery_read_scope.dart';
+import '../../gallery/application/gallery_thumbnail_provider.dart';
+import '../../gallery/domain/permission_state.dart';
+import '../../gallery/gallery_permission_providers.dart';
+import '../application/review_controller.dart';
+import '../application/swipe_controller.dart';
+import '../domain/cleaning_session.dart';
+import '../domain/review_repository.dart';
+import 'widgets/undo_action.dart';
+
+class ReviewScreen extends ConsumerStatefulWidget {
+  const ReviewScreen({
+    required this.sessionId,
+    required this.onBack,
+    required this.onUndone,
+    this.onSnapshot,
+    super.key,
+  });
+  final String sessionId;
+  final void Function(CleaningSession) onBack;
+  final VoidCallback onUndone;
+  // Only isolated tests supply a fake continuation. Production has no gateway.
+  final void Function(ReviewSelection)? onSnapshot;
+  @override
+  ConsumerState<ReviewScreen> createState() => _ReviewScreenState();
+}
+
+class _ReviewScreenState extends ConsumerState<ReviewScreen> {
+  int? _after, _revision;
+  final _previous = <int?>[];
+  bool _preparing = false, _confirming = false, _problem = false;
+  final _scroll = ScrollController();
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _reset() {
+    _after = null;
+    _revision = null;
+    _previous.clear();
+  }
+
+  void _top() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  Future<void> _back() async {
+    final state = ref.read(swipeControllerProvider);
+    if (_preparing || _confirming || state.busy || state.unresolved) return;
+    final revision = ref.read(galleryPermissionProvider).revision;
+    final session = await ref
+        .read(swipeControllerProvider.notifier)
+        .leaveReview(widget.sessionId);
+    if (!mounted) return;
+    final access = ref.read(galleryPermissionProvider);
+    if (session != null && access.canRead && access.revision == revision) {
+      widget.onBack(session);
+    } else {
+      setState(() => _problem = true);
+    }
+  }
+
+  Future<void> _clear(ReviewPage page) async {
+    final state = ref.read(swipeControllerProvider);
+    if (_preparing || _confirming || state.busy || state.unresolved) return;
+    final access = ref.read(galleryPermissionProvider);
+    final scope = ref.read(galleryReadScopeProvider);
+    final epoch = ref.read(reviewEpochProvider);
+    setState(() => _confirming = true);
+    try {
+      final accepted = await showDialog<bool>(
+        context: context,
+        animationStyle: MediaQuery.disableAnimationsOf(context)
+            ? AnimationStyle.noAnimation
+            : null,
+        builder: (dialog) {
+          final l = GalleryLocalizations.of(dialog);
+          return GalleryConfirmation(
+            title: l.reviewClearTitle,
+            message: l.reviewClearBody,
+            confirmLabel: l.reviewClear,
+            onConfirm: () => Navigator.pop(dialog, true),
+            onCancel: () => Navigator.pop(dialog, false),
+          );
+        },
+      );
+      if (!mounted ||
+          accepted != true ||
+          !ref.read(galleryPermissionProvider).canRead ||
+          access.revision != ref.read(galleryPermissionProvider).revision ||
+          !identical(scope, ref.read(galleryReadScopeProvider)) ||
+          epoch != ref.read(reviewEpochProvider)) {
+        return;
+      }
+      await ref.read(swipeControllerProvider.notifier).editReview(page);
+    } finally {
+      if (mounted) setState(() => _confirming = false);
+    }
+  }
+
+  Future<void> _prepare(ReviewPage page) async {
+    if (_preparing ||
+        ref.read(swipeControllerProvider).busy ||
+        ref.read(swipeControllerProvider).unresolved) {
+      return;
+    }
+    setState(() {
+      _preparing = true;
+      _problem = false;
+    });
+    final access = ref.read(galleryPermissionProvider);
+    final scope = ref.read(galleryReadScopeProvider);
+    final epoch = ref.read(reviewEpochProvider);
+    bool current() =>
+        mounted &&
+        ref.read(galleryPermissionProvider).canRead &&
+        access.revision == ref.read(galleryPermissionProvider).revision &&
+        identical(scope, ref.read(galleryReadScopeProvider)) &&
+        epoch == ref.read(reviewEpochProvider) &&
+        !ref.read(swipeControllerProvider).busy &&
+        !ref.read(swipeControllerProvider).unresolved;
+    try {
+      final result = await ref
+          .read(reviewControllerProvider)
+          .prepare(page.sessionId, page.revision);
+      if (!mounted || !current()) return;
+      if (result is! Success<ReviewSelection>) {
+        setState(() => _problem = true);
+        return;
+      }
+      final selection = result.value;
+      await showDialog<void>(
+        context: context,
+        animationStyle: MediaQuery.disableAnimationsOf(context)
+            ? AnimationStyle.noAnimation
+            : null,
+        builder: (dialog) => Consumer(
+          builder: (context, dialogRef, _) {
+            // Watching invalidation disables even a dialog already on screen.
+            dialogRef.watch(galleryPermissionProvider);
+            dialogRef.watch(galleryReadScopeProvider);
+            dialogRef.watch(reviewEpochProvider);
+            dialogRef.watch(swipeControllerProvider);
+            final l = GalleryLocalizations.of(context);
+            return GalleryConfirmation(
+              title: l.reviewTitle,
+              message: l.reviewSelection(
+                selection.items.length,
+                selection.protectedCount,
+                selection.missingCount,
+              ),
+              confirmLabel: l.reviewFinish,
+              onConfirm:
+                  widget.onSnapshot == null ||
+                      selection.items.isEmpty ||
+                      !current()
+                  ? null
+                  : () {
+                      if (!mounted || !current()) return;
+                      widget.onSnapshot!(selection);
+                      Navigator.pop(dialog);
+                    },
+              onCancel: () => Navigator.pop(dialog),
+            );
+          },
+        ),
+      );
+    } catch (_) {
+      if (mounted) setState(() => _problem = true);
+    } finally {
+      if (mounted) setState(() => _preparing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = GalleryLocalizations.of(context);
+    final access = ref.watch(galleryPermissionProvider);
+    ref.listen(reviewEpochProvider, (_, _) {
+      setState(_reset);
+      _top();
+    });
+    ref.listen(galleryReadScopeProvider, (_, _) {
+      setState(_reset);
+      _top();
+    });
+    final key = (
+      sessionId: widget.sessionId,
+      after: _after,
+      revision: _revision,
+    );
+    final asyncPage = ref.watch(reviewPageProvider(key));
+    final page = !asyncPage.isLoading && !asyncPage.hasError && access.canRead
+        ? asyncPage.asData?.value
+        : null;
+    final write = ref.watch(swipeControllerProvider);
+    final busy = _preparing || _confirming || write.busy;
+    final locked =
+        busy ||
+        write.unresolved ||
+        !access.canRead ||
+        page == null ||
+        page.blocked;
+    final header = <Widget>[
+      if (!access.canRead)
+        GalleryNotice(
+          message: l.homeAccessLost,
+          kind: GalleryNoticeKind.warning,
+        )
+      else if (asyncPage.isLoading)
+        GalleryLoadingIndicator(label: l.swipeLoading)
+      else if (asyncPage.hasError) ...[
+        GalleryNotice(message: l.reviewError, kind: GalleryNoticeKind.error),
+        GalleryAction(
+          label: l.commonRetry,
+          onPressed: busy
+              ? null
+              : () {
+                  setState(_reset);
+                  ref.invalidate(reviewPageProvider);
+                },
+        ),
+      ],
+      if (access.permission == PermissionState.limited)
+        GalleryNotice(message: l.permissionLimited),
+      if (page != null) ...[
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            l.reviewSummary(page.count, page.knownBytes, page.unknownSizes),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        Text(l.reviewSizeHelp),
+        if (page.blocked)
+          GalleryNotice(
+            message: l.reviewBlocked,
+            kind: GalleryNoticeKind.warning,
+          ),
+        if (page.count == 0) Text(l.reviewEmpty),
+        GalleryAction(
+          label: l.reviewPrepare,
+          busy: _preparing,
+          onPressed: locked || page.count == 0 ? null : () => _prepare(page),
+        ),
+        GalleryAction(
+          label: l.reviewClear,
+          kind: GalleryActionKind.secondary,
+          onPressed: locked || page.count == 0 ? null : () => _clear(page),
+        ),
+      ],
+      UndoAction(
+        sessionId: widget.sessionId,
+        disabled: busy || write.reviewRetry != null,
+        onUndone: widget.onUndone,
+      ),
+      if (write.reviewSessionId == widget.sessionId &&
+          write.failure != null) ...[
+        GalleryNotice(
+          message: write.reviewRetry != null
+              ? l.swipeUnconfirmed
+              : l.reviewError,
+          kind: GalleryNoticeKind.error,
+          announce: true,
+        ),
+        if (write.reviewRetry != null)
+          GalleryAction(
+            label: l.commonRetry,
+            onPressed: busy || !access.canRead
+                ? null
+                : () => ref.read(swipeControllerProvider.notifier).retry(),
+          ),
+      ],
+      if (busy) GalleryNotice(message: l.swipeSaving, announce: true),
+      if (_problem)
+        GalleryNotice(
+          message: l.reviewError,
+          kind: GalleryNoticeKind.error,
+          announce: true,
+        ),
+    ];
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            tooltip: l.commonBack,
+            onPressed: busy || write.unresolved ? null : _back,
+            icon: const Icon(Icons.arrow_back),
+          ),
+          title: Text(l.reviewTitle),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 608),
+              child: ListView.builder(
+                controller: _scroll,
+                padding: EdgeInsets.all(GalleryLayout.inset),
+                itemCount: (page?.items.length ?? 0) + 2,
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final child in header)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: GalleryLayout.gap),
+                            child: child,
+                          ),
+                      ],
+                    );
+                  }
+                  if (index <= (page?.items.length ?? 0)) {
+                    final item = page!.items[index - 1];
+                    return _ReviewTile(
+                      key: ValueKey(item.media.id),
+                      item: item,
+                      enabled: !locked,
+                      onRemove: () => ref
+                          .read(swipeControllerProvider.notifier)
+                          .editReview(page, remove: item.media.id),
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_previous.isNotEmpty)
+                        GalleryAction(
+                          label: l.reviewPrevious,
+                          kind: GalleryActionKind.secondary,
+                          onPressed: locked
+                              ? null
+                              : () {
+                                  setState(
+                                    () => _after = _previous.removeLast(),
+                                  );
+                                  _top();
+                                },
+                        ),
+                      if (page?.nextAfter != null)
+                        GalleryAction(
+                          label: l.reviewNext,
+                          kind: GalleryActionKind.secondary,
+                          onPressed: locked
+                              ? null
+                              : () {
+                                  setState(() {
+                                    _previous.add(_after);
+                                    _after = page.nextAfter;
+                                    _revision = page.revision;
+                                  });
+                                  _top();
+                                },
+                        ),
+                      GalleryAction(
+                        label: l.commonBack,
+                        kind: GalleryActionKind.secondary,
+                        onPressed: busy || write.unresolved ? null : _back,
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewTile extends ConsumerWidget {
+  const _ReviewTile({
+    required this.item,
+    required this.enabled,
+    required this.onRemove,
+    super.key,
+  });
+  final ReviewItem item;
+  final bool enabled;
+  final VoidCallback onRemove;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = GalleryLocalizations.of(context);
+    final fresh = ref.watch(reviewMediaProvider(item.media.id));
+    final media = fresh.asData?.value;
+    final request = (id: item.media.id, size: 192);
+    final preview = ref.watch(sizedGalleryThumbnailProvider(request));
+    return Padding(
+      padding: EdgeInsets.only(bottom: GalleryLayout.controlGap),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.reviewPhoto(item.ordinal + 1),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          if (fresh.isLoading)
+            GalleryLoadingIndicator(label: l.swipeLoading)
+          else if (fresh.hasError || media == null)
+            Text(l.reviewMissing)
+          else ...[
+            SizedBox(
+              height: 160,
+              child: preview.isLoading
+                  ? GalleryLoadingIndicator(label: l.swipeLoading)
+                  : preview.asData?.value == null
+                  ? Center(child: Text(l.reviewPreviewError))
+                  : Image.memory(
+                      preview.asData!.value!,
+                      fit: BoxFit.contain,
+                      excludeFromSemantics: true,
+                      errorBuilder: (_, _, _) => GalleryAction(
+                        label: l.commonRetry,
+                        kind: GalleryActionKind.secondary,
+                        onPressed: !enabled
+                            ? null
+                            : () {
+                                ref
+                                    .read(thumbnailLoaderProvider)
+                                    .evictCached(request);
+                                ref.invalidate(
+                                  sizedGalleryThumbnailProvider(request),
+                                );
+                              },
+                      ),
+                    ),
+            ),
+            if (media.isFavorite != false)
+              GalleryNotice(
+                message: l.reviewProtected,
+                kind: GalleryNoticeKind.protected,
+              ),
+          ],
+          if (fresh.hasError ||
+              (!fresh.isLoading && media == null) ||
+              preview.hasError ||
+              (!preview.isLoading && preview.asData?.value == null))
+            GalleryAction(
+              label: l.commonRetry,
+              kind: GalleryActionKind.secondary,
+              onPressed: !enabled
+                  ? null
+                  : () {
+                      ref.invalidate(reviewMediaProvider(item.media.id));
+                      ref.read(thumbnailLoaderProvider).evictCached(request);
+                      ref.invalidate(sizedGalleryThumbnailProvider(request));
+                    },
+            ),
+          Semantics(
+            label: l.reviewPhoto(item.ordinal + 1),
+            child: GalleryAction(
+              label: l.reviewRemove,
+              kind: GalleryActionKind.secondary,
+              onPressed: enabled ? onRemove : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

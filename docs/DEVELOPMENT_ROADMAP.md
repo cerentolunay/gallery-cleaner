@@ -610,7 +610,7 @@ ENG-16 commit e20b835 üzerine uygulanmıştır; güncel main ile çakışmasız
 
 ## ENG-18 — Review ve aday listesi
 
-**Planlanan gün:** 18 | **Bağımlılık:** ENG-17 | **Branch:** `feature/eng-18` | **Durum:** TODO
+**Planlanan gün:** 18 | **Bağımlılık:** ENG-17 | **Branch:** `feature/eng-18` | **Durum:** Implementasyon ve host kabulü yapıldı; ENG-16/17/18 ortak cihaz kabulü bekliyor. #19 açık tutulur. [Sözleşme](review-candidates.md), [tasarım eşlemesi](design/eng-18-review.md), [cihaz planı](eng16-18-device-acceptance.md).
 
 **Amaç:** Silmeden önce kullanıcının son kontrolünü sağla.
 

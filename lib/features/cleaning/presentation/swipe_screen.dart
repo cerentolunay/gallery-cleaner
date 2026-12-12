@@ -24,12 +24,14 @@ class SwipeScreen extends ConsumerStatefulWidget {
     required this.sessionId,
     required this.onBack,
     this.onDecision,
+    this.onReview,
     super.key,
   });
   final String sessionId;
   final VoidCallback onBack;
   // Optional isolated presentation-test callback; production uses the controller.
   final SessionPhotoDecision? onDecision;
+  final void Function(CleaningSession)? onReview;
 
   @override
   ConsumerState<SwipeScreen> createState() => _SwipeScreenState();
@@ -37,6 +39,7 @@ class SwipeScreen extends ConsumerStatefulWidget {
 
 class _SwipeScreenState extends ConsumerState<SwipeScreen> {
   bool _pending = false;
+  bool _reviewFailed = false;
   DecisionKey? _accepted;
   DecisionKey? _failedFor;
 
@@ -110,7 +113,14 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
         CleaningSessionStatus.active,
         CleaningSessionStatus.paused,
       ].contains(value.position.session.status)) {
-        children.add(GalleryNotice(message: l10n.sessionReadOnly));
+        children.add(
+          GalleryNotice(
+            message:
+                value.position.session.status == CleaningSessionStatus.review
+                ? l10n.homeReview
+                : l10n.sessionReadOnly,
+          ),
+        );
       } else if (value.position.total == 0) {
         children.add(Text(l10n.galleryEmpty));
       } else if (value.photo == null) {
@@ -174,6 +184,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
                 !busy &&
                 write.retry == null &&
                 write.undoRetry == null &&
+                write.reviewRetry == null &&
                 value.position.session.status == CleaningSessionStatus.active &&
                 _accepted != decisionKey(value.position) &&
                 write.committed != decisionKey(value.position),
@@ -204,14 +215,52 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
               announce: true,
             ),
           Text(l10n.candidateHelp),
-          GalleryAction(
-            label: l10n.reviewTitle,
-            onPressed: null,
-            disabledReason: l10n.swipeReviewUnavailable,
-            kind: GalleryActionKind.secondary,
-          ),
         ]);
       }
+    }
+    final currentSession = snapshot.asData?.value?.position.session;
+    if (currentSession != null &&
+        [
+          CleaningSessionStatus.active,
+          CleaningSessionStatus.paused,
+          CleaningSessionStatus.review,
+        ].contains(currentSession.status)) {
+      children.add(
+        GalleryAction(
+          label: l10n.reviewTitle,
+          kind: GalleryActionKind.secondary,
+          onPressed:
+              busy ||
+                  write.unresolved ||
+                  !access.canRead ||
+                  widget.onReview == null
+              ? null
+              : () async {
+                  final revision = ref.read(galleryPermissionProvider).revision;
+                  final session = await ref
+                      .read(swipeControllerProvider.notifier)
+                      .openReview(sessionId);
+                  if (!mounted) return;
+                  final permission = ref.read(galleryPermissionProvider);
+                  if (session != null &&
+                      permission.canRead &&
+                      permission.revision == revision) {
+                    widget.onReview?.call(session);
+                  } else {
+                    setState(() => _reviewFailed = true);
+                  }
+                },
+        ),
+      );
+    }
+    if (_reviewFailed) {
+      children.add(
+        GalleryNotice(
+          message: l10n.reviewError,
+          kind: GalleryNoticeKind.error,
+          announce: true,
+        ),
+      );
     }
     children.add(UndoAction(sessionId: sessionId, disabled: _pending));
     if (write.retry != null && access.canRead) {

@@ -512,4 +512,69 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   @override
   String get swipeReviewUnavailable =>
       'Adayları inceleme şu anda kullanılamıyor.';
+
+  @override
+  String reviewSummary(int count, int bytes, int unknown) {
+    return '$count aday · $bytes B bilinen boyut · $unknown boyutu bilinmiyor';
+  }
+
+  @override
+  String get reviewSizeHelp =>
+      'Boyutlar kayıtlı tahminlerdir. Henüz hiçbir fotoğraf çöp kutusuna taşınmadı.';
+
+  @override
+  String get reviewRemove => 'Adaydan çıkar';
+
+  @override
+  String get reviewClear => 'Tüm adayları iptal et';
+
+  @override
+  String get reviewClearTitle => 'Tüm adaylar çıkarılsın mı?';
+
+  @override
+  String get reviewClearBody =>
+      'Fotoğraflar galeride kalır ve Tut olarak kaydedilir. Geri al, yalnız kalan uygun kaydırmalar için kullanılabilir.';
+
+  @override
+  String get reviewEmpty => 'İncelenecek aday yok.';
+
+  @override
+  String get reviewNext => 'Sonraki adaylar';
+
+  @override
+  String get reviewPrevious => 'Önceki adaylar';
+
+  @override
+  String reviewPhoto(int number) {
+    return 'Fotoğraf $number';
+  }
+
+  @override
+  String get reviewPrepare => 'Seçimi kontrol et';
+
+  @override
+  String reviewSelection(int count, int protected, int missing) {
+    return '$count uygun · $protected korunan · $missing erişilemiyor. Sistem çöp kutusuna taşıma henüz kullanılamıyor.';
+  }
+
+  @override
+  String get reviewError => 'Adaylar güncellenemedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get reviewBlocked =>
+      'Bu oturumda işlem kaydı var. Adaylar değiştirilemez ve yeni işlem başlatılamaz.';
+
+  @override
+  String get reviewMissing =>
+      'Fotoğrafa erişilemiyor. İstersen adaydan çıkarabilirsin.';
+
+  @override
+  String get reviewProtected =>
+      'Favori veya favori bilgisi bilinmiyor: çöp kutusu seçimine alınmaz.';
+
+  @override
+  String get reviewPreviewError => 'Önizleme yüklenemedi.';
+
+  @override
+  String get reviewFinish => 'Seçimi hazırla';
 }
