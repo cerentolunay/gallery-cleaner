@@ -141,7 +141,12 @@ final class TrashChannel implements TrashGateway {
       }
       return TrashResult(operationId: operationId, items: outcomes);
     } on MissingPluginException {
-      return result(TrashItemStatus.failed, TrashErrorCode.unsupported);
+      return result(
+        method == 'reconcile'
+            ? TrashItemStatus.unknown
+            : TrashItemStatus.failed,
+        TrashErrorCode.unsupported,
+      );
     } catch (_) {
       // Transport loss/timeout does not cancel Android's system request.
       return result(TrashItemStatus.unknown, TrashErrorCode.unknown);

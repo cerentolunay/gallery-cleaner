@@ -246,4 +246,17 @@ void main() {
       expect(calls, isEmpty);
     },
   );
+  test(
+    'missing plugin during reconcile cannot resolve a pending operation',
+    () async {
+      failure = MissingPluginException();
+      final value = await gateway.reconcile(
+        operationId: 'op-1',
+        assetIds: [id],
+      );
+      expect(value.items[id]!.status, TrashItemStatus.unknown);
+      expect(value.items[id]!.errorCode, TrashErrorCode.unsupported);
+      expect(calls.single.method, 'reconcile');
+    },
+  );
 }
