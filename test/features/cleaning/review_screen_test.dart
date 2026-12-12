@@ -34,6 +34,7 @@ class ReviewHarness {
     bool fake = true,
     int count = 3,
     bool dark = false,
+    bool reduceMotion = true,
     double textScale = 1,
   }) async {
     await tester.runAsync(() => seedReview(f, count: count));
@@ -57,7 +58,7 @@ class ReviewHarness {
           supportedLocales: GalleryLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
-              disableAnimations: true,
+              disableAnimations: reduceMotion,
               textScaler: TextScaler.linear(textScale),
             ),
             child: child!,
@@ -261,6 +262,48 @@ void main() {
     },
   );
 
+  testWidgets(
+    'prepared preview stops busy animation while retaining its interaction lock',
+    (tester) async {
+      final h = ReviewHarness();
+      try {
+        await h.open(tester, image, fake: false, reduceMotion: false);
+        await h.tap(tester, h.l.reviewPrepare);
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, h.l.reviewPrepare),
+              )
+              .onPressed,
+          isNull,
+        );
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, h.l.reviewFinish),
+              )
+              .onPressed,
+          isNull,
+        );
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, h.l.reviewPrepare),
+              )
+              .onPressed,
+          isNotNull,
+        );
+        expect(tester.takeException(), isNull);
+      } finally {
+        await h.close(tester);
+      }
+    },
+  );
   for (final dark in [false, true]) {
     testWidgets(
       '320px/200% ${dark ? 'dark' : 'light'} review has semantics and no overflow',

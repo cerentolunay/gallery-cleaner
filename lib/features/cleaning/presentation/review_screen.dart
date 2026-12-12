@@ -35,7 +35,10 @@ class ReviewScreen extends ConsumerStatefulWidget {
 class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   int? _after, _revision;
   final _previous = <int?>[];
-  bool _preparing = false, _confirming = false, _problem = false;
+  bool _preparing = false,
+      _previewOpen = false,
+      _confirming = false,
+      _problem = false;
   final _scroll = ScrollController();
   @override
   void dispose() {
@@ -55,7 +58,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
 
   Future<void> _back() async {
     final state = ref.read(swipeControllerProvider);
-    if (_preparing || _confirming || state.busy || state.unresolved) return;
+    if (_preparing ||
+        _previewOpen ||
+        _confirming ||
+        state.busy ||
+        state.unresolved) {
+      return;
+    }
     final revision = ref.read(galleryPermissionProvider).revision;
     final session = await ref
         .read(swipeControllerProvider.notifier)
@@ -71,7 +80,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
 
   Future<void> _clear(ReviewPage page) async {
     final state = ref.read(swipeControllerProvider);
-    if (_preparing || _confirming || state.busy || state.unresolved) return;
+    if (_preparing ||
+        _previewOpen ||
+        _confirming ||
+        state.busy ||
+        state.unresolved) {
+      return;
+    }
     final access = ref.read(galleryPermissionProvider);
     final scope = ref.read(galleryReadScopeProvider);
     final epoch = ref.read(reviewEpochProvider);
@@ -109,6 +124,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
 
   Future<void> _prepare(ReviewPage page) async {
     if (_preparing ||
+        _previewOpen ||
+        _confirming ||
         ref.read(swipeControllerProvider).busy ||
         ref.read(swipeControllerProvider).unresolved) {
       return;
@@ -138,6 +155,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         return;
       }
       final selection = result.value;
+      setState(() {
+        _preparing = false;
+        _previewOpen = true;
+      });
       await showDialog<void>(
         context: context,
         animationStyle: MediaQuery.disableAnimationsOf(context)
@@ -177,7 +198,12 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     } catch (_) {
       if (mounted) setState(() => _problem = true);
     } finally {
-      if (mounted) setState(() => _preparing = false);
+      if (mounted) {
+        setState(() {
+          _preparing = false;
+          _previewOpen = false;
+        });
+      }
     }
   }
 
@@ -203,7 +229,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         ? asyncPage.asData?.value
         : null;
     final write = ref.watch(swipeControllerProvider);
-    final busy = _preparing || _confirming || write.busy;
+    final busy = _preparing || _previewOpen || _confirming || write.busy;
     final locked =
         busy ||
         write.unresolved ||
@@ -280,7 +306,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                 : () => ref.read(swipeControllerProvider.notifier).retry(),
           ),
       ],
-      if (busy) GalleryNotice(message: l.swipeSaving, announce: true),
+      if (_preparing || write.busy)
+        GalleryNotice(message: l.swipeSaving, announce: true),
       if (_problem)
         GalleryNotice(
           message: l.reviewError,
