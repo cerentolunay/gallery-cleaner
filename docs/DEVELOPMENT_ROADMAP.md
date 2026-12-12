@@ -535,7 +535,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-16 — Karar motoru ve animasyon
 
-**Planlanan gün:** 16 | **Bağımlılık:** ENG-15 | **Branch:** `feature/eng-16` | **Durum:** IN PROGRESS — kod teslimi PR #67 ile main; Android cihaz kabulü bekleniyor
+**Planlanan gün:** 16 | **Bağımlılık:** ENG-15 | **Branch:** `feature/eng-16` | **Durum:** DONE — PR #67; ortak Android kabulü PASS ([rapor](android-eng16-18-acceptance.md))
 
 [Karar sözleşmesi](decision-engine.md), [gerçek test kanıtı](test-evidence.md), [teslim taslağı](eng-16-delivery.md). İmplementasyon, cihaz kabulü veya issue'nun kapandığı anlamına gelmez.
 
@@ -573,9 +573,9 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-17 — Undo
 
-**Planlanan gün:** 17 | **Bağımlılık:** ENG-16 | **Branch:** `feature/eng-17` | **Durum:** IN PROGRESS — kod/test teslimi doğrulandı; Android cihaz kabulü ertelendi
+**Planlanan gün:** 17 | **Bağımlılık:** ENG-16 | **Branch:** `feature/eng-17` | **Durum:** DONE — PR #68; ortak Android kabulü PASS ([rapor](android-eng16-18-acceptance.md))
 
-ENG-16 commit e20b835 üzerine uygulanmıştır; güncel main ile çakışmasız birleşim, 512 host test ve APK doğrulandı. Kod teslimi issue kapanışı veya fiziksel kabul değildir. LIFO telafi, rollback/idempotency, ortak yazım kilidi ve incelemeden dönüş uygulanmıştır. [Sözleşme](undo-decisions.md), [teslim/PR taslağı](eng-17-delivery.md), [test kanıtı](test-evidence.md). Android **NOT RUN**, iOS **BLOCKED**; tam kabul tamamlanmış sayılmaz.
+ENG-16 commit e20b835 üzerine uygulanmıştır; güncel main ile çakışmasız birleşim, 512 host test ve APK doğrulandı. Kod teslimi issue kapanışı veya fiziksel kabul değildir. LIFO telafi, rollback/idempotency, ortak yazım kilidi ve incelemeden dönüş uygulanmıştır. [Sözleşme](undo-decisions.md), [teslim/PR taslağı](eng-17-delivery.md), [test kanıtı](test-evidence.md). Android kabulü ortak raporla PASS; iOS **BLOCKED** ayrı #8/#21 kapsamındadır.
 
 **Amaç:** Yanlış kaydırmayı güvenle geri al.
 
@@ -610,7 +610,7 @@ ENG-16 commit e20b835 üzerine uygulanmıştır; güncel main ile çakışmasız
 
 ## ENG-18 — Review ve aday listesi
 
-**Planlanan gün:** 18 | **Bağımlılık:** ENG-17 | **Branch:** `feature/eng-18` | **Durum:** Implementasyon ve host kabulü yapıldı; ENG-16/17/18 ortak cihaz kabulü bekliyor. #19 açık tutulur. [Sözleşme](review-candidates.md), [tasarım eşlemesi](design/eng-18-review.md), [cihaz planı](eng16-18-device-acceptance.md).
+**Planlanan gün:** 18 | **Bağımlılık:** ENG-17 | **Branch:** `feature/eng-18` | **Durum:** DONE — PR #69 implementasyon; ortak Android kabulü ve önizleme düzeltmesi PASS ([rapor](android-eng16-18-acceptance.md)). [Sözleşme](review-candidates.md), [tasarım eşlemesi](design/eng-18-review.md), [cihaz planı](eng16-18-device-acceptance.md).
 
 **Amaç:** Silmeden önce kullanıcının son kontrolünü sağla.
 

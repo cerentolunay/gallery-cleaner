@@ -22,7 +22,7 @@ Test APK'sı yalnız `adb install -r` ile kurulur; hata halinde uninstall/clear 
 | Gerçek %200 sistem yazı boyutu ve yatay görünüm | PASS — TR/EN, uygulamadaki gerçek scaler/yön assertion'larıyla |
 | Samsung Galeri'de kullanıcı tarafından favori yapılan sentetik görsel | PASS — normal APK'da düğme enabled=false/clickable=false; gerçek Android sola kaydırmada ilerleme aynı |
 | Gerçek Android ayarlarından izin iptali | PASS — native iki fotoğraf izni false, eski önizleme/fotoğraflar yok; Welcome→denied ekranı |
-| Yalnız beş fixture ile sınırlı izni geri verme ve favori temizliği | Bekleniyor — kullanıcı sistem seçicisini tamamlıyor |
+| Yalnız beş fixture ile sınırlı izni geri verme ve favori temizliği | PASS — native limited=true/full=false; yine5 fixture, favori temizliği ve aday düğmesi doğrulandı |
 | Native taşıma / kalıcı silme | Çağrılmadı; journal değişmedi |
 
 Normal görünümde üç senaryo, büyük yazı/yatay görünümde aynı üç senaryo tamamlandı (altı başarılı senaryo koşumu). Framework'ün ek teardown satırları ayrı ürün testi diye sayılmadı. Host paketinde 544/544 PASS; yeni normal animasyonlu önizleme regresyonu dahil.
@@ -34,3 +34,7 @@ Android'den izin kaldırılması işletim sistemi tarafından süreci sonlandır
 Tekrar koşum: normal APK'yı koru; journal güvenliğini doğrula; test hedefini debug derle; yalnız replace-install yap; açılmış testin VM service'ine driver ile bağlan. Büyük yazı/yatay için `--dart-define=EXPECT_LARGE_TEXT=true --dart-define=EXPECT_LANDSCAPE=true` ile yeniden derleyip gerçek cihaz font_scale=2.0/user_rotation=1 kullan. Sonunda font1.0, accelerometer_rotation0, user_rotation0, stay_on_while_plugged_in0 ve normal APK geri dönmelidir. Sistem izin pencereleri kullanıcı tarafından, yalnız sentetik görsellerle tamamlanır.
 
 Ham yerel log ve güvenli boolean yanıtları: `build/eng16-18-device/`. İlk başarısız koşular korunur. Test edilen kaynak commit'i, temiz checkout sonuçları ve son sınırlı erişim kanıtı [test kanıtına](test-evidence.md) eklenir.
+
+Nihai ürün/test kaynağı: **23ec0d4**. Sınırlı regrant yine5 görselle doğrulandı. Önceki favori kartında candidate yeniden enabled=true. Gerçek Android BACK, Home’da duraklatılmış oturumu gösterdi. Journal ve font/yön/USB/night ayarları başlangıçla eşit; normal APK tablette bırakıldı. Otomatik suite özel ürün DB’sini açmadı; normal APK kontrollerinde yalnız yeni fixture oturumları oluşturuldu ve veri sıfırlanmadı. Temiz checkout:182/0 format, temiz analiz,544/544 test ve codegen/l10n/token PASS.
+
+Temiz commit23ec0d4 normal APK: **PASS/Gradle58,2 saniye**. Kilitli paket, schema, Android/iOS native kaynak ve generated içerik farkı yok; temiz status doğrulandı.

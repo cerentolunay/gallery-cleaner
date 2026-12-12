@@ -1,5 +1,8 @@
 # ENG-18 · Aday inceleme sözleşmesi
 
+**Son Android kabul güncellemesi · 12 Aralık 2026:** Ürün/test kaynağı23ec0d4,544 host test ve normal/%200 yazı-yatay konfigürasyonlarında üçer cihaz senaryosu PASS. Gerçek Samsung favorisi, Android izin iptali ve yalnız5 fixture ile sınırlı regrant doğrulandı. [Güncel rapor](android-eng16-18-acceptance.md). Aşağıdaki ertelendi/NOT RUN ifadeleri önceki teslimin tarihsel durumudur; güncel Android sonucu PASS. iOS, sesli erişilebilirlik ve UI-04 tamamlandı sayılmaz.
+
+
 12 Aralık 2026. Issue #19; base main cee1a6f (ENG-16/17 dahil).
 
 `ReviewRepository` metadata okuma/yazma portudur; native TrashGateway yetkisi taşımaz. Riverpod composition, Drift adaptörü ve application kapsamlı SwipeController kilidi kullanılır. DB şeması, bağımlılıklar ve platform dosyaları değiştirilmez.

@@ -1,5 +1,8 @@
 # ENG-17 kod teslimi ve cihaz kabul takibi
 
+**Son Android kabul güncellemesi · 12 Aralık 2026:** Ürün/test kaynağı23ec0d4,544 host test ve normal/%200 yazı-yatay konfigürasyonlarında üçer cihaz senaryosu PASS. Gerçek Samsung favorisi, Android izin iptali ve yalnız5 fixture ile sınırlı regrant doğrulandı. [Güncel rapor](android-eng16-18-acceptance.md). Aşağıdaki ertelendi/NOT RUN ifadeleri önceki teslimin tarihsel durumudur; güncel Android sonucu PASS. iOS, sesli erişilebilirlik ve UI-04 tamamlandı sayılmaz.
+
+
 Özgün dal: `feature/eng-17`; ürün/test commit'i `cbbb2b101d2ab1fab918e047af0f2335943d5c9e`, yayın notu `ae4dbe213707f8680827b84ef7f55d8969ad856a`. Geliştirme tabanı `927425f`; gerekli ENG-16 commit'i `e20b835` [PR #67](https://github.com/cerentolunay/gallery-cleaner/pull/67) ile main'e alınmıştır.
 
 **12 Aralık güncellemesi:** Özgün dal uçları değiştirilmeden `integration/review-eng16-17` üzerinde güncel main ile birleştirildi. Çakışma veya ürün kodu uyarlaması gerekmedi; 512/512 host test, temiz analiz/codegen ve normal Android APK PASS. Teslim PR'ının tabanı main'dir. Android fiziksel kabulü önceki oturumda ertelenmiştir ve halen NOT RUN; #18 otomatik kapatılmaz. Bu kod teslimi tam cihaz veya UI-04 kabulü değildir.
