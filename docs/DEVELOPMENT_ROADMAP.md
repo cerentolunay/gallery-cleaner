@@ -535,7 +535,7 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-16 — Karar motoru ve animasyon
 
-**Planlanan gün:** 16 | **Bağımlılık:** ENG-15 | **Branch:** `feature/eng-16` | **Durum:** IN PROGRESS — yerel implementasyon / doğrulama
+**Planlanan gün:** 16 | **Bağımlılık:** ENG-15 | **Branch:** `feature/eng-16` | **Durum:** IN PROGRESS — kod teslimi PR #67 ile main; Android cihaz kabulü bekleniyor
 
 [Karar sözleşmesi](decision-engine.md), [gerçek test kanıtı](test-evidence.md), [teslim taslağı](eng-16-delivery.md). İmplementasyon, cihaz kabulü veya issue'nun kapandığı anlamına gelmez.
 
@@ -573,9 +573,9 @@ Her ENG kimliği yerel görev kimliğidir, GitHub issue numarası değildir. Gü
 
 ## ENG-17 — Undo
 
-**Planlanan gün:** 17 | **Bağımlılık:** ENG-16 | **Branch:** `feature/eng-17` | **Durum:** IN PROGRESS — yerel uygulama/test; Android cihaz kabulü ertelendi
+**Planlanan gün:** 17 | **Bağımlılık:** ENG-16 | **Branch:** `feature/eng-17` | **Durum:** IN PROGRESS — kod/test teslimi doğrulandı; Android cihaz kabulü ertelendi
 
-ENG-16'nın commit öncesi kaynakları üzerine uygulanmıştır; merge veya issue kapanışı değildir. LIFO telafi, rollback/idempotency, ortak yazım kilidi ve incelemeden dönüş uygulanmıştır. [Sözleşme](undo-decisions.md), [teslim/PR taslağı](eng-17-delivery.md), [test kanıtı](test-evidence.md). Android **NOT RUN**, iOS **BLOCKED**; tam kabul tamamlanmış sayılmaz.
+ENG-16 commit e20b835 üzerine uygulanmıştır; güncel main ile çakışmasız birleşim, 512 host test ve APK doğrulandı. Kod teslimi issue kapanışı veya fiziksel kabul değildir. LIFO telafi, rollback/idempotency, ortak yazım kilidi ve incelemeden dönüş uygulanmıştır. [Sözleşme](undo-decisions.md), [teslim/PR taslağı](eng-17-delivery.md), [test kanıtı](test-evidence.md). Android **NOT RUN**, iOS **BLOCKED**; tam kabul tamamlanmış sayılmaz.
 
 **Amaç:** Yanlış kaydırmayı güvenle geri al.
 

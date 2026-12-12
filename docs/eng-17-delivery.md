@@ -1,7 +1,8 @@
-# ENG-17 yerel teslim / PR taslağı
+# ENG-17 kod teslimi ve cihaz kabul takibi
 
-Dal: `feature/eng-17`. Geliştirme tabanı `927425f3431f4588dc45d39e6a7e4e2d2fb818af`; gerekli ENG-16 commit'i **e20b8356bc8782e4758ce553d845db5587ea5529**, ENG-17 ürün/test commit'i **cbbb2b101d2ab1fab918e047af0f2335943d5c9e**. Başlangıçta ENG-16'nın 32 dosyalık snapshot'ı kopyalanmıştı; kullanıcı 12 Aralık'ta PR isteyince bu kaynaklar ayrı commit'lere ayrıldı ve iki dal GitHub'a gönderildi. Ürün/test kaynakları test edilen manifestle aynı kaldı. ENG-17 PR tabanı `feature/eng-16` olmalıdır; yalnız 33 dosyalık ENG-17 farkı incelenir. Önce ENG-16 main'e alınmalı, ardından ENG-17 tabanı main'e çevrilip kontroller yeniden değerlendirilmelidir. Merge/kapanış yapılmadı.
+Özgün dal: `feature/eng-17`; ürün/test commit'i `cbbb2b101d2ab1fab918e047af0f2335943d5c9e`, yayın notu `ae4dbe213707f8680827b84ef7f55d8969ad856a`. Geliştirme tabanı `927425f`; gerekli ENG-16 commit'i `e20b835` [PR #67](https://github.com/cerentolunay/gallery-cleaner/pull/67) ile main'e alınmıştır.
 
+**12 Aralık güncellemesi:** Özgün dal uçları değiştirilmeden `integration/review-eng16-17` üzerinde güncel main ile birleştirildi. Çakışma veya ürün kodu uyarlaması gerekmedi; 512/512 host test, temiz analiz/codegen ve normal Android APK PASS. Teslim PR'ının tabanı main'dir. Android fiziksel kabulü önceki oturumda ertelenmiştir ve halen NOT RUN; #18 otomatik kapatılmaz. Bu kod teslimi tam cihaz veya UI-04 kabulü değildir.
 Test edilen toplam 33 Dart/ARB dosyasının normalize kaynak manifesti `build/eng17/source-manifest.json`, SHA-256 **51b36f094fdafef139bd1c88adb32ca2c483028188edebca69c14f6ab4c4850d**. Manifest yalnız tabana göre eklenen/değişen kaynakları kapsar; belgeler dahil değildir. Ayrı verification checkout aynı kaynak snapshot'ını kullanır. Manifest, commit kimliği veya temiz Git teslimi değildir.
 
 ## PR başlığı ve açıklaması
@@ -37,4 +38,4 @@ Sonraki cihaz kabulünde yalnız üretilmiş fixture albümüyle: ilk kartta dis
 
 Paket/lockfile, Drift schema v1, frozen schema ve native kod değişmez. Cold-start discovery ve belirsiz command'ın süreç yeniden açılışında keşfi ENG-23 kapsamındadır; uygulama belleğindeki retry kalıcı kuyruk olarak sunulmaz. İnceleme aday listesi ve gerçek onay ENG-18'dir. Rollback kaynak değişikliğini geri alır; kullanıcı DB'sini veya medyayı silmez.
 
-Commit/push kullanıcı yetkisiyle yapıldı. PR açıklaması eksik Android cihaz kabulü, iOS engeli, CI/insan review ve ENG-16 bağımlılığını açık tutar; issue otomatik kapanışı için `Closes` kullanılmaz. PR oluşturma için bu oturumdaki GitHub bağlantısı bekleniyor. Merge ve issue kapatma yapılmadı. Kullanıcı ENG-18'e devam edilmesini ayrıca yetkilendirdi; geliştirme ayrı `feature/eng-18` dalındadır, cihaz testi orada da ertelenmiştir.
+Commit/push ve main entegrasyonu mevcut kullanıcı yetkisiyle yürütülür. PR, Refs #18 ile fiziksel Android kabulünü açık tutar; otomatik issue kapanışı yapılmaz. Özgün feature dalları force-push edilmez. Önceki oturumda ayrı ENG-18 geliştirmesine başlanmış olduğu belirtilmiştir; bu teslimde ENG-18 ürünü eklenmez ve yerel/uzak dallarda yeni yayımlanabilir ENG-18 kodu bulunmamıştır.
