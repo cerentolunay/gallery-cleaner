@@ -741,9 +741,9 @@ ENG-19 Android köprü kabulü tamamlandı; iOS/PhotoKit kabulünün yerine geç
 
 Yerel implementasyon: `ExecuteTrash`, v1 aggregate/parti journal'ı, tek kullanımlık
 claim, ortak yazma kilidi ve Review bağlantısı hazırlandı. Ürün kapısı false;
-Android gerçek sistem kabulü NOT RUN, iOS PhotoKit/Mac doğrulaması BLOCKED.
+Android ayrı UID'de gerçek çoklu parti PASS; ürün UI/recovery kabulü açık. iOS #21 bu oturumda NOT RUN ve unsupported.
 Bu kayıt issue'nun veya bağımlılıklarının tamamlandığı anlamına gelmez.
-[Sözleşme](trash-orchestration.md), [teslim ve kanıt](eng-21-delivery.md).
+[Sözleşme](trash-orchestration.md), [güncel cihaz kanıtı](eng-21-android-acceptance.md), [tarihsel teslim](eng-21-delivery.md).
 
 **Amaç:** Review'dan gerçek sistem işlemine kontrollü geçiş.
 

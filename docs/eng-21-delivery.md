@@ -1,3 +1,5 @@
+> Güncel 13 Aralık Android çalışması: [gerçek çoklu parti kabulü ve açık ürün maddeleri](eng-21-android-acceptance.md). Aşağıdaki kayıt tarihsel snapshot'tır.
+
 > Bu belge önceki snapshot teslim kaydıdır. Güncel entegrasyon, test ve issue durumları [kapanış incelemesindedir](mvp-completion-review.md).
 
 # ENG-21 teslimi — Toplu onay orkestrasyonu
