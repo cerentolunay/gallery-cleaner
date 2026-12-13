@@ -8,7 +8,9 @@ plugins {
 val fixtureSandbox = providers.gradleProperty("galleryCleanerFixtureSandbox").orNull == "true"
 val fixtureTarget = providers.gradleProperty("target").orNull
 val orchestrationProbe = fixtureTarget == "lib/main_android_trash_orchestration_probe.dart"
+val fixtureRun = providers.gradleProperty("galleryCleanerFixtureRun").orNull ?: "1"
 if (fixtureSandbox) {
+    check(fixtureRun in setOf("1", "2") && (orchestrationProbe || fixtureRun == "1")) { "Invalid fixture run" }
     check(fixtureTarget in setOf("lib/main_android_trash_bridge_probe.dart", "lib/main_android_trash_orchestration_probe.dart")) {
         "The fixture sandbox requires a dedicated Android fixture probe target"
     }
@@ -38,8 +40,8 @@ android {
     buildTypes {
         getByName("debug") {
             if (fixtureSandbox) {
-                applicationIdSuffix = if (orchestrationProbe) ".eng21sandbox" else ".eng19sandbox"
-                manifestPlaceholders["galleryCleanerAppLabel"] = if (orchestrationProbe) "Gallery Cleaner ENG21 Test" else "Gallery Cleaner ENG19 Test"
+                applicationIdSuffix = if (orchestrationProbe) ".eng21sandbox${if (fixtureRun == "1") "" else fixtureRun}" else ".eng19sandbox"
+                manifestPlaceholders["galleryCleanerAppLabel"] = if (orchestrationProbe) "Gallery Cleaner ENG21 Test ${fixtureRun}" else "Gallery Cleaner ENG19 Test"
             }
         }
     }

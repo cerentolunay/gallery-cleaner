@@ -28,6 +28,8 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
     private val runtime: AndroidTrashRuntime, private val armRecreation: (String) -> Unit,
     private val profile: TrashFixtureProfile = TrashFixtureProfile.BRIDGE) {
     private val channel = MethodChannel(messenger, "gallery_cleaner/${profile.tag}_fixtures.v1")
+    private val album = if (profile == TrashFixtureProfile.ORCHESTRATION && activity.packageName.endsWith(".eng21sandbox2"))
+        "${profile.album}_Run2" else profile.album
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private val file = File(activity.noBackupFilesDir, "${profile.tag}-fixtures.json")
@@ -93,7 +95,7 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, "${profile.tag}_${run}_${i}.png")
                 put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/${profile.album}/")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/${album}/")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = requireNotNull(activity.contentResolver.insert(
@@ -129,7 +131,7 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
         activity.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.RELATIVE_PATH,
             MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.DISPLAY_NAME), args, null)?.use { cursor ->
             check(cursor.count == 1 && cursor.moveToFirst())
-            check(cursor.getString(0) == "Pictures/${profile.album}/" &&
+            check(cursor.getString(0) == "Pictures/${album}/" &&
                 cursor.getString(1) == "image/png" && cursor.getString(2).startsWith("${profile.tag}_"))
         } ?: error("fixture unavailable")
         val actual = requireNotNull(activity.contentResolver.openInputStream(uri)).use { it.readBytes() }

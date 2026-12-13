@@ -22,6 +22,7 @@ final class Eng21OrchestrationProbe {
     required this.permissions,
     required this.recovery,
     required this.newNonce,
+    this.nativeTimeout = const Duration(seconds: 65),
     bool Function()? isForeground,
   }) : isForeground = isForeground ?? (() => true) {
     _observed = _ObservedGateway(gateway, fixtures, () {
@@ -36,6 +37,7 @@ final class Eng21OrchestrationProbe {
   final ReconcileTrash Function(TrashGateway gateway, TrashWorkLock lock)
   recovery;
   final String Function() newNonce;
+  final Duration nativeTimeout;
   final bool Function() isForeground;
   final workLock = TrashWorkLock();
   late final _ObservedGateway _observed;
@@ -140,6 +142,7 @@ final class Eng21OrchestrationProbe {
             gateway: _observed,
             newNonce: newNonce,
             enabled: true,
+            nativeTimeout: nativeTimeout,
             workLock: workLock,
           )(
             ReviewSnapshot(
@@ -203,6 +206,7 @@ final class Eng21OrchestrationProbe {
           gateway: _observed,
           newNonce: newNonce,
           enabled: true,
+          nativeTimeout: nativeTimeout,
           workLock: workLock,
         )(
           snapshot,

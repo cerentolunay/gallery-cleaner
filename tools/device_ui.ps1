@@ -2,7 +2,7 @@ param(
   [ValidateSet('labels','tap','screenshot')][string]$Mode = 'labels',
   [string]$Label,
   [string]$Output,
-  [ValidateSet('test.gallerycleaner.gallery_cleaner','test.gallerycleaner.gallery_cleaner.eng19sandbox','test.gallerycleaner.gallery_cleaner.eng21sandbox')][string]$Package = 'test.gallerycleaner.gallery_cleaner'
+  [ValidateSet('test.gallerycleaner.gallery_cleaner','test.gallerycleaner.gallery_cleaner.eng19sandbox','test.gallerycleaner.gallery_cleaner.eng21sandbox','test.gallerycleaner.gallery_cleaner.eng21sandbox2')][string]$Package = 'test.gallerycleaner.gallery_cleaner'
 )
 $ErrorActionPreference='Stop'
 $OutputEncoding = New-Object System.Text.UTF8Encoding($false)

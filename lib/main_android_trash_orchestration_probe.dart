@@ -58,7 +58,7 @@ Future<void> main() async {
       permissions: permissions,
       isCurrent: () => foreground() && probe.hasAccess,
     );
-    const gateway = TrashChannel();
+    const gateway = TrashChannel(timeout: Duration(minutes: 5));
     probe = Eng21OrchestrationProbe(
       fixtures: fixtures,
       repository: DriftTrashOperationRepository(
@@ -69,6 +69,7 @@ Future<void> main() async {
       gateway: gateway,
       permissions: permissions,
       newNonce: _nonce,
+      nativeTimeout: const Duration(minutes: 5, seconds: 5),
       isForeground: foreground,
       recovery: (observed, lock) => ReconcileTrash(
         repository: DriftTrashRecoveryRepository(
@@ -102,7 +103,7 @@ Future<void> main() async {
 }
 
 class Eng21ProbeScreen extends StatefulWidget {
-  const Eng21ProbeScreen({required this.probe, required this.close});
+  const Eng21ProbeScreen({super.key, required this.probe, required this.close});
   final Eng21OrchestrationProbe probe;
   final Future<void> Function() close;
   @override
