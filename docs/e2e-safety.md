@@ -4,7 +4,8 @@
 native kanal fence'i, driver sonuç kontratı ve gizlilik regresyonları eklendi.
 Güncel komutlar, izolasyon ve fiziksel kabul matrisi
 [ENG-27 kabul kaydındadır](eng27-safety-acceptance.md). Aşağıdaki ilk koşu
-sayıları önceki snapshot'a aittir; yeni cihaz koşusu USB nedeniyle BLOCKED'dır.
+sayıları önceki snapshot'a aittir. Aynı gün USB düzeltildikten sonra ayrı test
+paketinde normal/offline **5/5 + 5/5** ve izin-only lifecycle kabulü tamamlandı.
 
 ## Host akışının sınırı
 
@@ -77,8 +78,12 @@ dosyaları ve galeriye dokunulmaz.
 
 ## Cihaz kabulü
 
-Gerçek Android izin popup'ı, sistem trash onayı/iptali, fixture taşıma, Activity
-recreation, foreground/background ve OS force-stop adımları **NOT RUN**.
+13 Aralık yeni koşusunda gerçek izin penceresinde ret, aynı süreçte foreground
+izin güncellemesi, izin-only force-stop/yeni süreç ve izin iptali PASS.
+Normal/offline tam-app sentetik suite 5/5 + 5/5 ve UID-log marker denetimi PASS.
+Bu koşuda gerçek sistem trash onayı/iptali ve fixture taşıma tekrarlanmadı;
+değişmeyen native kaynak için önceki ENG-19 kanıtına başvurulur. Ürün/native
+işlem sırasında OS process death ve gerçek medya ile tam-app kabulü NOT RUN.
 Yalnız hash'i doğrulanmış üretilmiş fixture ve kullanıcıdan fixture'a özel açık
 yetkiyle ilgili platform kabul planları uygulanmalıdır. Unresolved native
 journal varken veri temizleme veya istek tekrarı yapılmaz.
@@ -95,5 +100,7 @@ yerine geçmez. Gerçek kişisel fotoğraf kullanılmaz; fotoğraf kimliği/yolu
 PhotoManager logları adaptörde kapatılıyor; native journal `noBackupFilesDir`
 kullanıyor. Ana manifest INTERNET istemiyor; debug/profile manifestlerinde
 geliştirme izni var. Backup XML sözleşmesi mevcut otomatik testlerle korunuyor.
-Bu bulgular release merged manifest, gerçek logcat/ağ veya OS restore kanıtı
-değildir; bu cihaz denetimleri NOT RUN olarak kalır.
+Bu 12 Aralık statik bulguları tek başına cihaz kabulü değildir. 13 Aralıkta
+release merged manifest ve kendi UID/zaman penceresinde log marker denetimi
+[ayrıca PASS oldu](eng27-safety-acceptance.md). Gerçek ağ paket yakalama ve
+OS backup/restore hâlâ NOT RUN; bütün OS logları için garanti verilmez.

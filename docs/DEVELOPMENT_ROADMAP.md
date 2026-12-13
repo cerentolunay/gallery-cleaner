@@ -963,7 +963,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-27 — Integration ve güvenlik testleri
 
-**Planlanan gün:** 27 | **Bağımlılık:** ENG-26 | **Branch:** `feature/eng-27` | **Durum:** HOST 818 ve gizlilik regresyonları PASS; yeni cihaz koşusu USB unauthorized/BLOCKED — #28. [Güncel kabul kaydı](eng27-safety-acceptance.md).
+**Planlanan gün:** 27 | **Bağımlılık:** ENG-26 | **Branch:** `feature/eng-27` | **Durum:** HOST 818; Android normal/offline 5/5 + 5/5, izin-only lifecycle ve UID-log kontrolleri PASS — #28 / PR #74. Diğer platform ve ürün/yayın kapıları ayrı. [Güncel kabul kaydı](eng27-safety-acceptance.md).
 
 **Amaç:** Gerçek işletim sistemi davranışlarını doğrula.
 

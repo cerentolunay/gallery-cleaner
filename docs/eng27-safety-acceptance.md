@@ -56,7 +56,8 @@ ENG-19 ve ENG-27 sandbox bayrakları birlikte kullanılamaz. Sandbox için relea
 profile varyantları kapalıdır; normal `lib/main.dart` hedefi reddedilir. Paket
 kimliği `aapt dump badging` ile doğrulanmadan kurulum yapılmamalıdır. Eski
 UNKNOWN kaydını temizlemek, değiştirmek veya yeniden göndermek bu izolasyonun
-bir parçası değildir. Yeni test APK'ları **henüz kurulmadı**.
+bir parçası değildir. İlk denemede USB yetkisi nedeniyle kurulum yapılamadı;
+aynı gün bağlantı düzeltildikten sonra yalnız bu ayrı test paketine kurulum yapıldı.
 
 ```powershell
 android/gradlew.bat -p android :app:assembleDebug --offline --no-daemon '-PgalleryCleanerSafetySandbox=true' '-Ptarget=integration_test/android_mvp_synthetic_test.dart'
@@ -64,8 +65,18 @@ android/gradlew.bat -p android :app:assembleDebug --offline --no-daemon '-Pgalle
 flutter drive --no-pub -d DEVICE_ID --driver test_driver/eng27_safety_driver.dart --target integration_test/android_mvp_synthetic_test.dart --use-application-binary build/eng27/integration-sandbox.apk
 ```
 
-Driver komutu cihaz yetkisi olmadığı için **NOT RUN**. Yalnız son build çıktısı
-ve onun gerçek exit kodu kanıttır; eski response veya ekran görüntüsü sayılmaz.
+Üstteki `--use-application-binary` komutu bu koşuda kullanılmadı. Gerçek koşuda
+hash'i doğrulanmış APK bir kez kuruldu, sandbox `am force-stop` / `am start`
+ile açıldı; yalnız kendi UID logundan bulunan VM portu `adb forward tcp:0`
+ile bilgisayara yönlendirildi. İki yeni süreç için şu driver komutu exit 0 verdi:
+
+```powershell
+flutter drive --debug --no-pub --keep-app-running -d DEVICE_ID --driver test_driver/eng27_safety_driver.dart --target integration_test/android_mvp_synthetic_test.dart --use-existing-app=PRIVATE_VM_URL
+```
+
+Yerel VM bağlantı adresi dokümana eklenmez; yönlendirme her koşunun sonunda
+kaldırıldı. Her koşu ayrı yeni response üretti ve beş widget/0 hata/0 outer
+native ihlali kontratından geçti. Eski response veya ekran görüntüsü sayılmadı.
 
 ## Gizlilik ve backup politikası
 
@@ -128,27 +139,72 @@ sonra cached/uncached diff ve status boş. Bu kanıtın sonraki commit'i yalnız
 dokümanları günceller. Loglar `build/eng27/clean/` altında; bu tekrar cihaz
 veya uzaktaki CI sonucu değildir.
 
+## Aynı gün tamamlanan Android kabulü
+
+ADB servisi önce sandbox Windows hesabının anahtarıyla çalışıyordu. Normal
+Windows kullanıcı hesabında yeniden başlatıldı ve telefondaki yeni RSA onayından
+sonra bağlantı `device` oldu. SM-A336E / Android 16 / API 36 doğrudan cihazdan
+okundu. Eski uygulamanın APK'sı ve üç sabit özel veri hedefi yalnız bellekte
+hash'lendi: 6 dosya / 277290 byte; test öncesi/sonrası APK ve özel veri özetleri
+aynı. Veri, receipt veya UNKNOWN değiştirilmedi. Yeni görsel üretilmedi/taşınmadı.
+
+| Cihaz kontrolü | Gerçek sonuç |
+|---|---|
+| Beş tam-app sentetik senaryo, normal bağlantı | **5/5 PASS**, driver exit 0 / 24,4 s; 0 widget hatası / 0 outer native ihlali |
+| Aynı senaryolar uçak modunda, Wi-Fi/veri kapalı, aktif varsayılan ağ yok | **5/5 PASS**, ayrı süreç/response; exit 0 / 23,1 s |
+| Probe ilk açılış ve gerçek Android izin penceresinde Reddet | PASS; denied, kapalı erişim kapısı, marker yok, otomatik tekrar pencere yok |
+| Home'a dön → shell ile tam izin ver → uygulamaya dön | PASS; PID aynı, foreground recheck ile authorized + marker |
+| Probe `am force-stop` → tekrar aç | PASS; önce PID yokluğu, sonra farklı PID ve authorized durumu doğrulandı |
+| Yalnız seçili-medya izin bayrağı | PASS; limited + selected-only açıklaması + marker; **gerçek fotoğraf seçicisi testi değildir** |
+| Ayarlar açıkken izinleri kaldır → uygulamaya dön | PASS; OS süreci öldürdü, cold-start denied; marker yok / kapı kapalı / otomatik pencere yok |
+| Kendi UID/zaman penceresine filtreli log marker denetimi | PASS; normal 170, offline 165, probe 683 satır; her pencerede bütün tanımlı hassas marker sayaçları 0 |
+| Geçici ayarlar ve eski uygulama koruması | PASS; stay-awake 0, uçak modu kapalı, Wi-Fi 0, mobil veri 1 başlangıç değerlerine döndü; orijinal APK/özel veri aynı |
+
+Force-stop kanıtı izin-only probe'a aittir; ürün SQLite/native journal'ının OS
+process-death kabulü olarak sunulmaz. Tam-app beşli suite SQLite close/reopen ve
+yeni Riverpod scope ile UNKNOWN/partial/kayıp-aday davranışını Android'de doğrular;
+galeri/native portları yine fake'tir. Seçili-medya bayrağı `pm grant/revoke` ile
+doğrulandı; kişisel fotoğraf seçicisi veya seçili asset erişim sınırı denenmedi.
+
+Log denetimi yalnız yakalanan UID/zaman aralığındaki bilinen marker kümesini
+kapsar; bütün OS logları için garanti değildir. Audit JSON'undaki release izin/
+backup alanları kaynak XML politikasına aittir; çalıştırılan debug sandbox'ın
+INTERNET iznini veya ağ trafiğini ölçmez. Offline koşu ağ olmadan işlevi doğrular;
+paket yakalama veya upload yapılmadığının trafik kanıtı değildir.
+
+Hazırlıkta UID alanının Android 16'da `appId` olarak değişmesi, 30 s APK aktarım
+timeout'u, UI hazır olmadan alınan geçersiz hierarchy ve ağın kapanmasını
+beklemeden yapılan offline ön kontrol başarısız oldu. Yardımcılar düzeltildi;
+kurulu APK hash'i doğrulanarak gereksiz kurulumdan kaçınıldı, UI/ağ hazır olana
+kadar beklendi. Bu denemeler başarılı test sayılmadı. İlk geri alma Wi-Fi'yi
+açmıştı; fark yakalanıp 0'a geri döndürüldü ve son ayar eşitliği doğrulandı.
+
+[Makine tarafından okunabilir, hassas içerik içermeyen cihaz kanıtı](evidence/eng27-android-safety.json).
+Ham UI hiyerarşisi/logcat diske yazılmadı; yerel driver logları ve response'lar
+`build/eng27/device/` altında. Kaynak/kod CI koşusu
+[49100656338](https://github.com/cerentolunay/gallery-cleaner/actions/runs/49100656338)
+verify, android-debug ve GitGuardian kontrollerinde PASS; sonraki kanıt commit'inin
+CI sonucu merge öncesinde ayrıca kontrol edilir.
+
 ## Fiziksel kabul matrisi ve açık işler
 
 | Platform / senaryo | Durum ve sınır |
 |---|---|
-| Yeni ENG-27 / SM-A336E | **BLOCKED — USB unauthorized**; yeni suite/probe kurulumu ve cihaz testleri NOT RUN |
-| Gerçek Android onay/iptal/busy/Activity yenilemesi | Önceki [ENG-19 telefon](eng19-lifecycle-recovery.md) ve [tablet](eng-19-android-acceptance.md) kaydı PASS; yeni ENG-27 full-app kabulü değildir |
-| Gerçek izin iptali/limited, OS force-stop, uçak modunda uygulama, UID-filtreli logcat | Yeni ENG-27 koşusu NOT RUN; host fake/reopen bu sonuçların yerine geçmez |
+| Yeni ENG-27 / SM-A336E | PASS — normal/offline 5/5 + 5/5 sentetik tam-app ve izin-only lifecycle kontrolleri |
+| Gerçek Android onay/iptal/busy/Activity yenilemesi | Önceki [ENG-19 telefon](eng19-lifecycle-recovery.md) ve [tablet](eng-19-android-acceptance.md) kaydı PASS; o tabandan beri Kotlin/native ve ürün lib içeriği değişmedi. Bu yeni full-app gerçek MediaStore kabulü değildir |
+| Gerçek izin reddi/iptali, izin-only OS force-stop, offline ve UID-filtreli logcat | PASS, yukarıdaki kapsamla; limited bayrağı PASS, bu koşuda gerçek seçici NOT RUN |
+| Ürün/native işlem sırasında OS process death, gerçek medya ile tam-app taşıma | NOT RUN; [ürün native kabul kapısı](known-issues.md) ve #50 açık, taşıma kapısı false |
 | Android 11–12 / 13, başka üretici | NOT RUN — uygun cihaz yok |
 | iOS limited/iCloud/VoiceOver | BLOCKED — bu Windows ortamında Mac/Xcode/cihaz doğrulaması yok; #8/#21 takip edilir |
 | Gerçek OS backup/restore, fiziksel TalkBack/büyük metin | NOT RUN; statik politika/host widget kanıtı yerlerine geçmez |
 
-Yeni cihaz koşusunda yalnız sandbox kurulmalı; USB yetkisi ve paket kimliği,
-eski uygulama/journal'ın korunması, beş driver sonucu ve kendi UID'inin log
-marker'ları doğrulanmalı. İzin probe'da başlangıç ret, sınırlı izin bayrağı,
-OS iptali ve process yeniden açılışı ayrı kaydedilmeli; gerçek sistem seçicisi
-ile ADB izin bayrağı birbirinin kanıtı sayılmamalı. Uçak modu ve telefonun diğer
-geçici ayarları önce/sonra kaydedilip geri alınmalı. Fotoğraf taşıma bu yeni
-ENG-27 suite'inin işlemi değildir.
-
-Issue #28 ve UI-04 #50 açık kalır. CI/PR sonucu GitHub'dan ayrıca okunur; yerel
-PASS uzaktaki CI veya insan APPROVE sonucu sayılmaz. Rollback test/config/araç
+Yeni cihaz koşularında aynı sandbox/koruma kuralları uygulanmalı. Fotoğraf
+taşıma bu yeni ENG-27 suite'inin işlemi değildir. ENG-27 Android/fake regresyon
+teslimi [PR #74](https://github.com/cerentolunay/gallery-cleaner/pull/74) ile
+tamamlanır; erişilemeyen platformlar yukarıda açık işaretlidir. UI-04 #50 ve
+ürün/yayın kapıları bu issue kapanışıyla tamamlanmış sayılmaz. İnsan APPROVE
+kaydı var denmez; PM bu tur test sonrası merge ve #28 kapanışına açık yetki verdi.
+CI sonucu gerçek head üzerinden ayrıca okunur. Rollback test/config/araç
 kodunu geri alır; uygulama verisi, native kayıt veya galeri temizlemez.
 
 ## Kaynaklar
