@@ -55,6 +55,7 @@ final class _FixtureGallery implements GalleryRepository {
   _FixtureGallery(this.preview);
   final Uint8List preview;
   int resolves = 0, thumbnails = 0, forbiddenPermissionRequests = 0;
+  final unavailable = <MediaId>{};
   final photos = List<MediaRef>.generate(
     3,
     (index) => MediaRef(
@@ -121,13 +122,14 @@ final class _FixtureGallery implements GalleryRepository {
   @override
   Future<Result<MediaRef?>> resolve(MediaId id) async {
     resolves++;
+    if (unavailable.contains(id)) return const Success(null);
     return Success(photos.where((photo) => photo.id == id).firstOrNull);
   }
 
   @override
   Future<Result<Uint8List?>> thumbnail(MediaId id, {required int size}) async {
     thumbnails++;
-    return Success(preview);
+    return Success(unavailable.contains(id) ? null : preview);
   }
 
   @override
@@ -201,6 +203,10 @@ final class _FixtureTrashGateway implements TrashGateway {
 
 final class _MvpApp {
   _MvpApp(this.directory, Uint8List png) : gallery = _FixtureGallery(png);
+  static const _physicalChannels = [
+    MethodChannel('app.gallery/platform.v1'),
+    MethodChannel('com.fluttercandies/photo_manager'),
+  ];
   final Directory directory;
   final _FixtureGallery gallery;
   final permissions = FakeGalleryPermissionGateway();
@@ -214,7 +220,10 @@ final class _MvpApp {
   GalleryLocalizations strings(WidgetTester tester) =>
       GalleryLocalizations.of(tester.element(find.byType(Scaffold).last));
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(
+    WidgetTester tester, {
+    bool enableSyntheticTrash = true,
+  }) async {
     _database = AppDatabase(
       NativeDatabase(File('${directory.path}/mvp.sqlite')),
     );
@@ -246,18 +255,21 @@ final class _MvpApp {
         galleryPermissionGatewayProvider.overrideWithValue(permissions),
         trashGatewayProvider.overrideWithValue(trash),
         // Only this isolated synthetic workflow can cross the production gate.
-        trashExecutionEnabledProvider.overrideWithValue(true),
+        // Omitting the override exercises the real, closed production default.
+        if (enableSyntheticTrash)
+          trashExecutionEnabledProvider.overrideWithValue(true),
       ],
     );
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('app.gallery/platform.v1'),
-      (_) async {
+    for (final channel in _physicalChannels) {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        _,
+      ) async {
         unexpectedNativeCalls++;
         throw StateError(
-          'Synthetic E2E must never reach the physical native bridge',
+          'Synthetic E2E must never reach physical media or trash APIs',
         );
-      },
-    );
+      });
+    }
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: scope,
@@ -405,10 +417,12 @@ final class _MvpApp {
     expect(gallery.forbiddenPermissionRequests, 0);
     expect(permissions.settingsCalls, 0);
     expect(permissions.manageCalls, 0);
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('app.gallery/platform.v1'),
-      null,
-    );
+    for (final channel in _physicalChannels) {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      );
+    }
     final name = directory.uri.pathSegments
         .where((part) => part.isNotEmpty)
         .last;
@@ -630,6 +644,335 @@ void main() {
           ))!,
           hasLength(5),
         );
+        expect(tester.takeException(), isNull);
+      } finally {
+        await app.close(tester);
+      }
+    },
+  );
+
+  testWidgets(
+    'the real production gate keeps a confirmed fixture selection unavailable',
+    (tester) async {
+      final app = await fixture(tester);
+      try {
+        await app.open(tester, enableSyntheticTrash: false);
+        await app.reachReview(tester);
+        expect(app.scope.read(trashExecutionEnabledProvider), isFalse);
+        await app.tap(tester, app.strings(tester).reviewPrepare);
+        await _until(
+          tester,
+          () => find.byType(AlertDialog).evaluate().isNotEmpty,
+          'Production-gated review did not show its app confirmation',
+        );
+        expect(
+          find.textContaining(app.strings(tester).reviewNativeUnavailable),
+          findsOneWidget,
+        );
+        final action = find.widgetWithText(
+          FilledButton,
+          app.strings(tester).reviewSystemAction,
+        );
+        expect(tester.widget<FilledButton>(action).onPressed, isNull);
+        await tester.tap(action, warnIfMissed: false);
+        await tester.pump();
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await app.tap(tester, app.strings(tester).commonCancel);
+        await _until(
+          tester,
+          () => find.byType(AlertDialog).evaluate().isEmpty,
+          'Production-gated app confirmation did not close',
+        );
+        expect(app.trash.capabilitiesCalls, 0);
+        expect(app.trash.requests, isEmpty);
+        expect(app.trash.reconciles, isEmpty);
+        expect(app.permissions.requestCalls, 1);
+        await tester.runAsync(() async {
+          expect(
+            await app.database.select(app.database.trashOperations).get(),
+            isEmpty,
+          );
+          expect(
+            await app.database.select(app.database.trashItems).get(),
+            isEmpty,
+          );
+          expect(
+            (await app.database.select(app.database.decisionEvents).get())
+                .length,
+            5,
+          );
+          expect(
+            (await app.database
+                    .select(app.database.cleaningSessions)
+                    .getSingle())
+                .status,
+            'review',
+          );
+        });
+        expect(tester.takeException(), isNull);
+      } finally {
+        await app.close(tester);
+      }
+    },
+  );
+
+  testWidgets(
+    'UNKNOWN reopened without permission stays pending until read-only regrant recovery',
+    (tester) async {
+      final app = (await fixture(tester))..trash.unknownRequest = true;
+      try {
+        await app.open(tester);
+        final id = await app.reachReview(tester);
+        await app.confirm(tester);
+        expect(app.trash.requests, hasLength(1));
+        final original = app.trash.requests.single;
+        final journalIds = (await tester.runAsync(
+          () => app.database.select(app.database.trashOperations).get(),
+        ))!.map((row) => row.id).toSet();
+        final receiptKeys = (await tester.runAsync(
+          () => app.database.select(app.database.trashItems).get(),
+        ))!.map((row) => (row.operationId, row.mediaId)).toSet();
+        expect(journalIds, hasLength(2));
+        expect(receiptKeys, hasLength(2));
+        final capabilities = app.trash.capabilitiesCalls;
+        final resolves = app.gallery.resolves;
+        final thumbnails = app.gallery.thumbnails;
+
+        Future<void> expectPendingJournal() async {
+          expect(
+            app.scope.read(trashRecoveryControllerProvider).blocked,
+            isTrue,
+          );
+          expect(app.trash.requests, hasLength(1));
+          expect(app.trash.capabilitiesCalls, capabilities);
+          expect(app.trash.reconciles, isEmpty);
+          expect(app.permissions.requestCalls, 1);
+          expect(app.gallery.resolves, resolves);
+          expect(app.gallery.thumbnails, thumbnails);
+          await tester.runAsync(() async {
+            final operations = await app.database
+                .select(app.database.trashOperations)
+                .get();
+            expect(operations.length, journalIds.length);
+            expect(
+              operations.every(
+                (row) =>
+                    journalIds.contains(row.id) &&
+                    row.state == 'UNKNOWN' &&
+                    row.finishedAt == null,
+              ),
+              isTrue,
+            );
+            final items = await app.database
+                .select(app.database.trashItems)
+                .get();
+            expect(items.length, receiptKeys.length);
+            expect(
+              items.every(
+                (row) =>
+                    receiptKeys.contains((row.operationId, row.mediaId)) &&
+                    row.status == 'unknown' &&
+                    row.verifiedAt == null,
+              ),
+              isTrue,
+            );
+            expect(
+              (await app.database
+                      .select(app.database.cleaningSessions)
+                      .getSingle())
+                  .status,
+              'recoveryRequired',
+            );
+            expect(
+              (await app.database.select(app.database.decisionEvents).get())
+                  .length,
+              5,
+            );
+          });
+        }
+
+        await app.closeScope(tester);
+        app.permissions.access = accessFor(PermissionState.denied);
+        // Recovery must work independently of the closed production gate.
+        await app.open(tester, enableSyntheticTrash: false);
+        await _until(
+          tester,
+          () =>
+              app.path == '/session/$id/result' &&
+              find
+                  .text(app.strings(tester).recoveryPending)
+                  .evaluate()
+                  .isNotEmpty,
+          'Denied cold start did not expose the persisted read-only result',
+        );
+        expect(app.scope.read(galleryPermissionProvider).canRead, isFalse);
+        expect(app.scope.read(trashExecutionEnabledProvider), isFalse);
+        await expectPendingJournal();
+        await app.tap(tester, app.strings(tester).goHome);
+        await _until(
+          tester,
+          () =>
+              app.path == '/permission' &&
+              find
+                  .text(app.strings(tester).recoveryCheckStatus)
+                  .evaluate()
+                  .isNotEmpty,
+          'Permission route did not preserve the recovery action',
+        );
+        expect(find.text(app.strings(tester).recoveryPending), findsOneWidget);
+        await app.tap(tester, app.strings(tester).recoveryCheckStatus);
+        await _until(
+          tester,
+          () => !app.scope.read(trashRecoveryControllerProvider).busy,
+          'Denied read-only recovery did not finish its status check',
+        );
+        await expectPendingJournal();
+
+        app.permissions.access = accessFor(PermissionState.authorized);
+        await app.tap(tester, app.strings(tester).permissionRefresh);
+        await _until(
+          tester,
+          () =>
+              app.path == '/home' &&
+              app.scope.read(galleryPermissionProvider).canRead,
+          'Refreshing the regranted permission did not admit Home',
+        );
+        await expectPendingJournal();
+        app.trash.settle = true;
+        await app.tap(tester, app.strings(tester).recoveryCheckStatus);
+        await _until(
+          tester,
+          () =>
+              !app.scope.read(trashRecoveryControllerProvider).busy &&
+              !app.scope.read(trashRecoveryControllerProvider).blocked,
+          'Regranted read-only recovery did not settle verified receipts',
+        );
+        expect(app.trash.requests, hasLength(1));
+        expect(app.permissions.requestCalls, 1);
+        expect(app.trash.reconciles, hasLength(1));
+        expect(
+          app.trash.reconciles.every(
+            (call) =>
+                call.operationId == original.operationId &&
+                call.media.length == original.media.length &&
+                call.media.every(original.media.contains),
+          ),
+          isTrue,
+        );
+        expect(app.gallery.resolves, resolves);
+        expect(app.gallery.thumbnails, thumbnails);
+        expect(app.scope.read(trashExecutionEnabledProvider), isFalse);
+        expect(app.scope.read(trashWorkLockProvider).busy, isFalse);
+        await tester.runAsync(() async {
+          final operations = await app.database
+              .select(app.database.trashOperations)
+              .get();
+          expect(operations.length, journalIds.length);
+          expect(
+            operations.every(
+              (row) => journalIds.contains(row.id) && row.finishedAt != null,
+            ),
+            isTrue,
+          );
+          final items = await app.database
+              .select(app.database.trashItems)
+              .get();
+          expect(items.length, receiptKeys.length);
+          expect(
+            items.every(
+              (row) =>
+                  receiptKeys.contains((row.operationId, row.mediaId)) &&
+                  row.status == 'success' &&
+                  row.verifiedAt != null,
+            ),
+            isTrue,
+          );
+          expect(
+            (await app.database
+                    .select(app.database.cleaningSessions)
+                    .getSingle())
+                .status,
+            'completed',
+          );
+          expect(
+            (await app.database.select(app.database.decisionEvents).get())
+                .length,
+            5,
+          );
+        });
+        expect(tester.takeException(), isNull);
+      } finally {
+        await app.close(tester);
+      }
+    },
+  );
+
+  testWidgets(
+    'a fixture removed after app preview rejects the full selection before journaling',
+    (tester) async {
+      final app = await fixture(tester);
+      try {
+        await app.open(tester);
+        await app.reachReview(tester);
+        await app.tap(tester, app.strings(tester).reviewPrepare);
+        await _until(
+          tester,
+          () => find.byType(AlertDialog).evaluate().isNotEmpty,
+          'App preview did not freeze the candidate selection',
+        );
+        final action = find.widgetWithText(
+          FilledButton,
+          app.strings(tester).reviewSystemAction,
+        );
+        expect(tester.widget<FilledButton>(action).onPressed, isNotNull);
+        app.gallery.unavailable.add(app.gallery.photos.first.id);
+        await app.tap(tester, app.strings(tester).reviewSystemAction);
+        await _until(
+          tester,
+          () =>
+              !app.scope.read(swipeControllerProvider).busy &&
+              app.scope.read(swipeControllerProvider).failure ==
+                  Failure.galleryUnavailable,
+          'Fresh missing media did not reject the app-confirmed selection',
+        );
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(app.scope.read(swipeControllerProvider).trashReport, isNull);
+        expect(
+          app.scope.read(trashRecoveryControllerProvider).blocked,
+          isFalse,
+        );
+        expect(app.trash.capabilitiesCalls, 1);
+        expect(app.trash.requests, isEmpty);
+        expect(app.trash.reconciles, isEmpty);
+        expect(app.permissions.requestCalls, 1);
+        await tester.runAsync(() async {
+          expect(
+            await app.database.select(app.database.trashOperations).get(),
+            isEmpty,
+          );
+          expect(
+            await app.database.select(app.database.trashItems).get(),
+            isEmpty,
+          );
+          expect(
+            (await app.database.select(app.database.decisionEvents).get())
+                .length,
+            5,
+          );
+          expect(
+            (await app.database.select(app.database.sessionItems).get())
+                .where((row) => row.decision == 'candidate')
+                .length,
+            2,
+          );
+          expect(
+            (await app.database
+                    .select(app.database.cleaningSessions)
+                    .getSingle())
+                .status,
+            'review',
+          );
+        });
         expect(tester.takeException(), isNull);
       } finally {
         await app.close(tester);

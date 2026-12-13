@@ -1163,3 +1163,87 @@ tam host 802/802 PASS / 73 s (komut toplamı 92,2 s); token check exit 0.
 Generated/lockfile içerik farkı yok; eşit üç generated dosyanın LF/CRLF stat bilgisi
 yenilenip cached/uncached diff ve status boşluğu doğrulandı. Sonraki commit yalnız
 bu kanıtı kaydeder; CI sonucu GitHub'dan ayrıca okunur.
+
+## ENG-27 entegrasyon ve gizlilik — 13 Aralık 2026
+
+Taban main `9019806`, dal `feature/eng-27`. Mevcut iki tam-app/dosya SQLite
+senaryosu korundu; default kapalı taşıma kapısı, UNKNOWN→denied reopen→regrant
+salt okunur kontrol ve önizleme sonrası kayıp aday için üç senaryo eklendi.
+PhotoManager/trash kanalı engellenir; driver eksik rapor veya yakalanmış ihlali
+PASS saymaz. Beş native hata/manifest gizlilik testi ve beş driver rapor testi
+eklendi. Üretim kapısı false; lib/pubspec/lockfile/schema değişmedi.
+
+Hedefli E2E 5/5 PASS; privacy 5/5 PASS; tam host **818/818 PASS / 74 s**;
+son `flutter analyze --no-pub lib test integration_test test_driver tools`
+No issues found / 5,8 s; format 254 dosya/0 değişiklik. Python audit testleri
+**8/8 PASS**. Normal ve iki sandbox APK hedefi PASS; aapt normal/test kimliğini
+ayırdı. Native XML **40/40 PASS**, failure/error/skip 0. Yalnız release manifest
+işleme ve audit PASS: ağ/geniş yönetim izni yok; legacy/cloud/device-transfer
+DB dizin dışlamaları bağlı. Signing/release APK/mağaza işlemi yok.
+
+İlk analyze gereksiz import nedeniyle FAIL; düzeltildi. İlk `--offline` release
+manifest görevi eksik Maven cache nedeniyle FAIL; aynı mevcut bağımlılıklarla ağ
+erişimli koşu PASS. İlk loglar korundu. Driver review'unda yanlış0 ve teardown
+yanlışPASS riski yakalandı; sayaç ve negatif sonuç kontratıyla giderildi.
+
+Telefon ilk salt okunur kontrolde 100 native UNKNOWN/iki receipt/DB pending0
+gösterdi; APK değiştirilmedi. Yeni test kimliği `.eng27sandbox` hazırlanmış olsa
+da ADB tekrarlarında **unauthorized** kaldı; yeni APK kurulum/cihaz/privacy/OS
+testleri **NOT RUN — USB BLOCKED**. Galeriye taşıma veya veri/journal temizleme
+yapılmadı. Önceki ENG-19 cihaz kabulü yeni full-app koşusunun yerine geçmez.
+Issue #28/#50 açık kalır. [Dosyalar, komutlar, artefact ve matris](eng27-safety-acceptance.md).
+
+ENG-27 kaynak commit'i `442594ec5202b58a81b8acf6a3349933872aecbd`, ayrı temiz
+checkout'ta da PASS: kilitli offline pub get, build_runner / 54,4 s komut süresi,
+gen-l10n; format 254 dosya/0 değişiklik; analyze No issues found / 4,3 s;
+tam host **818/818 PASS** / 56 s test sayacı (72,5 s komut süresi); token check
+exit 0; Python 8/8 ve kaynak manifest audit PASS. Generated/lockfile içerik
+farkı yok. Üç içerikçe eşit generated dosyanın LF/CRLF stat bilgisi yenilenince
+cached/uncached diff ve status boş doğrulandı. Sonraki commit yalnız bu kanıtı
+kaydeder; USB hâlâ unauthorized, cihaz kabulü NOT RUN kalır.
+
+### ENG-27 — Aynı gün tamamlanan Android koşusu ve teslim
+
+Yukarıdaki USB engeli sonradan giderildi: ADB normal Windows hesabında yeniden
+başlatılıp yeni RSA penceresi onaylandı. SM-A336E / Android 16 / API 36,
+yalnız `.eng27sandbox`. Test edilen kaynak `82205f7` (kod `442594e`); yeni
+ürün/Kotlin/şema/lockfile farkı yok. Eski uygulama üstüne kurulum yapılmadı.
+
+`flutter drive --debug --no-pub --keep-app-running -d DEVICE_ID --driver
+test_driver/eng27_safety_driver.dart --target
+integration_test/android_mvp_synthetic_test.dart --use-existing-app=PRIVATE_VM_URL`
+normal bağlantıda **5/5 PASS / 24,4 s**, uçak modunda **5/5 PASS / 23,1 s**,
+iki ayrı süreç/benzersiz response ile exit 0. Her raporda 5 widget, 0 hata,
+0 outer native ihlali var. Offline ön koşulunda uçak modu açık, Wi-Fi/veri
+kapalı ve aktif varsayılan ağ yokluğu doğrulandı. Bu, trafik yakalama değildir.
+
+İzin-only probe: başlangıç denied; gerçek Android penceresinde Reddet;
+Home → tam izin ver → aynı PID ile foreground authorized; force-stop sonrası
+PID yokluğu ve farklı PID ile authorized; yalnız selected permission flag ile
+limited; ayarlar açıkken iki izin kaldırılıp cold-start denied PASS. Ret/iptalde
+marker yok, kapı kapalı ve otomatik izin penceresi yok. OS revoke süreci öldürdü;
+bu adım aynı-süreç güncellemesi diye sunulmadı. Gerçek fotoğraf seçicisi bu koşuda
+NOT RUN; sınırlı bayrak ile seçili asset erişim sınırı eşdeğer sayılmadı.
+
+Kendi UID/zaman aralığı log marker denetimi: normal 170, offline 165, probe
+683 satır; bütün tanımlı hassas marker/satır sayaçları 0. Kaynak release XML
+politikası debug runtime'ın ağ izni/trafiğiyle karıştırılmadı. Eski APK ve üç
+sabit özel veri hedefi test öncesi/sonrası byte özetleri aynı (6 dosya,
+277290 byte). Stay-awake 0, uçak modu kapalı, Wi-Fi 0, mobil veri 1 geri alındı.
+Yeni görsel üretme/taşıma veya receipt/UNKNOWN temizliği yapılmadı.
+
+Hazırlık UID parser/aktarımı timeout/UI-idle/ağ geçişi engelleri başarılı
+senaryo sayılmadı; düzeltilip yalnız eksik koşular tekrarlandı. İlk Wi-Fi geri
+alma farkı yakalanıp düzeltildi; son ayarlar ve orijinal paket koruması PASS.
+Kaynak CI [49100656338](https://github.com/cerentolunay/gallery-cleaner/actions/runs/49100656338)
+PASS (verify, android-debug, GitGuardian); kanıt commit'i CI sonucu merge öncesi
+yeniden okunur. [PR #74](https://github.com/cerentolunay/gallery-cleaner/pull/74),
+[ayrıntılı sınırlar](eng27-safety-acceptance.md),
+[hassas içerik içermeyen cihaz JSON'u](evidence/eng27-android-safety.json).
+
+Native onay/iptal için değişmeyen Kotlin tabanının önceki ENG-19 telefon/tablet
+kanıtı referanstır; yeni full-app gerçek MediaStore kabulü denmedi. Ürün/native
+işlem sırasında process death, gerçek medya ile tam-app taşıma, diğer API/OEM,
+gerçek OS restore, ağ paket yakalama ve insan erişilebilirlik kabulü NOT RUN;
+iOS BLOCKED. #28 Android/fake regresyon teslimi bunları tamamlanmış saymaz;
+#50 ve ürün/yayın kapıları açık, ürün taşıma kapısı false kalır.

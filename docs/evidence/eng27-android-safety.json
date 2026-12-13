@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "issue": 28,
+  "pullRequest": 74,
+  "date": "2026-12-13",
+  "testedSourceCommit": "82205f7728ac264c6552a8454f0a8bd3b3cce69c",
+  "sourceImplementationCommit": "442594ec5202b58a81b8acf6a3349933872aecbd",
+  "device": {
+    "manufacturer": "Samsung",
+    "model": "SM-A336E",
+    "android": "16",
+    "api": 36
+  },
+  "package": "test.gallerycleaner.gallery_cleaner.eng27sandbox",
+  "syntheticApplicationRuns": {
+    "online": {
+      "step": "online",
+      "exit": 0,
+      "seconds": 24.4,
+      "newResponseCount": 1,
+      "reportValid": true,
+      "eng27": {
+        "syntheticOnly": true,
+        "outerBoundaryCalls": 0,
+        "widgetResults": 5,
+        "widgetFailures": 0
+      }
+    },
+    "offline": {
+      "step": "offline",
+      "exit": 0,
+      "seconds": 23.1,
+      "newResponseCount": 1,
+      "reportValid": true,
+      "eng27": {
+        "syntheticOnly": true,
+        "outerBoundaryCalls": 0,
+        "widgetResults": 5,
+        "widgetFailures": 0
+      }
+    }
+  },
+  "offlinePrecondition": {
+    "airplaneEnabled": true,
+    "defaultNetworkAbsent": true
+  },
+  "permissionLifecycle": [
+    {
+      "step": "initial-denied",
+      "passed": true,
+      "state": {
+        "probeVisible": true,
+        "knownLabels": [
+          "ENG-08 permission probe",
+          "Permission: denied",
+          "Foreground: true",
+          "Action in flight: false",
+          "Access gate closed. No media shown.",
+          "Request photo access",
+          "Open app settings",
+          "Manage selected photos",
+          "Refresh permission"
+        ],
+        "permissionDialog": false,
+        "fullGranted": false,
+        "limitedGranted": false,
+        "denied": true,
+        "accessMarker": false,
+        "closedGate": true
+      }
+    },
+    {
+      "step": "real-system-deny",
+      "passed": true,
+      "state": {
+        "probeVisible": true,
+        "knownLabels": [
+          "ENG-08 permission probe",
+          "Permission: denied",
+          "Foreground: true",
+          "Action in flight: false",
+          "Access gate closed. No media shown.",
+          "Request photo access",
+          "Open app settings",
+          "Manage selected photos",
+          "Refresh permission"
+        ],
+        "permissionDialog": false,
+        "fullGranted": false,
+        "limitedGranted": false,
+        "denied": true,
+        "accessMarker": false,
+        "closedGate": true
+      }
+    },
+    {
+      "step": "full-grant-resume",
+      "passed": true,
+      "sameProcess": true,
+      "state": {
+        "probeVisible": true,
+        "knownLabels": [
+          "ENG-08 permission probe",
+          "Permission: authorized",
+          "Foreground: true",
+          "Action in flight: false",
+          "Synthetic access marker",
+          "Full photo permission granted.",
+          "Request photo access",
+          "Open app settings",
+          "Manage selected photos",
+          "Refresh permission"
+        ],
+        "permissionDialog": false,
+        "fullGranted": true,
+        "limitedGranted": false,
+        "denied": false,
+        "accessMarker": true,
+        "closedGate": false
+      }
+    },
+    {
+      "step": "force-stop-relaunch",
+      "passed": true,
+      "pidAbsentAfterStop": true,
+      "newProcess": true,
+      "state": {
+        "probeVisible": true,
+        "knownLabels": [
+          "ENG-08 permission probe",
+          "Permission: authorized",
+          "Foreground: true",
+          "Action in flight: false",
+          "Synthetic access marker",
+          "Full photo permission granted.",
+          "Request photo access",
+          "Open app settings",
+          "Manage selected photos",
+          "Refresh permission"
+        ],
+        "permissionDialog": false,
+        "fullGranted": true,
+        "limitedGranted": false,
+        "denied": false,
+        "accessMarker": true,
+        "closedGate": false
+      }
+    },
+    {
+      "step": "selected-permission-flag",
+      "passed": true,
+      "processKilledByRevoke": true,
+      "actualPickerTest": false,
+      "state": {
+        "probeVisible": true,
+        "knownLabels": [
+          "ENG-08 permission probe",
+          "Permission: limited",
+          "Foreground: true",
+          "Action in flight: false",
+          "Synthetic access marker",
+          "Limited access: selected photos only.",
+          "Request photo access",
+          "Open app settings",
+          "Manage selected photos",
+          "Refresh permission"
+        ],
+        "permissionDialog": false,
+        "fullGranted": false,
+        "limitedGranted": true,
+        "denied": false,
+        "accessMarker": true,
+        "closedGate": false
+      }
+    },
+    {
+      "step": "revoke-settings-return",
+      "passed": true,
+      "processKilledByRevoke": true,
+      "noAutomaticDialog": true,
+      "state": {
+        "probeVisible": true,
+        "knownLabels": [
+          "ENG-08 permission probe",
+          "Permission: denied",
+          "Foreground: true",
+          "Action in flight: false",
+          "Access gate closed. No media shown.",
+          "Request photo access",
+          "Open app settings",
+          "Manage selected photos",
+          "Refresh permission"
+        ],
+        "permissionDialog": false,
+        "fullGranted": false,
+        "limitedGranted": false,
+        "denied": true,
+        "accessMarker": false,
+        "closedGate": true
+      }
+    },
+    {
+      "step": "original-preserved",
+      "passed": true
+    },
+    {
+      "step": "stay-awake-restored",
+      "passed": true
+    }
+  ],
+  "uidFilteredLogMarkerAudits": {
+    "online": {
+      "logcatChecked": true,
+      "logLineCount": 170,
+      "sensitiveLineCount": 0,
+      "mediaPathCount": 0,
+      "mediaUriCount": 0,
+      "databaseMarkerCount": 0,
+      "fixtureIdCount": 0,
+      "syntheticCanaryCount": 0
+    },
+    "offline": {
+      "logcatChecked": true,
+      "logLineCount": 165,
+      "sensitiveLineCount": 0,
+      "mediaPathCount": 0,
+      "mediaUriCount": 0,
+      "databaseMarkerCount": 0,
+      "fixtureIdCount": 0,
+      "syntheticCanaryCount": 0
+    },
+    "permission": {
+      "logcatChecked": true,
+      "logLineCount": 683,
+      "sensitiveLineCount": 0,
+      "mediaPathCount": 0,
+      "mediaUriCount": 0,
+      "databaseMarkerCount": 0,
+      "fixtureIdCount": 0,
+      "syntheticCanaryCount": 0
+    }
+  },
+  "staticManifestAuditSeparateFromDebugRuntime": true,
+  "debugNetworkPermissionIsDevelopmentOnly": true,
+  "originalApkAndPrivateStateUnchanged": true,
+  "temporarySettingsRestored": true,
+  "settingsBefore": {
+    "stayAwake": "0",
+    "airplane": "disabled",
+    "wifi": "0",
+    "mobileData": "1"
+  },
+  "settingsAfter": {
+    "stayAwake": "0",
+    "airplane": "disabled",
+    "wifi": "0",
+    "mobileData": "1"
+  },
+  "productAndKotlinSourceUnchangedSinceNativeAcceptedBase": true,
+  "nativeConsentCancelEvidence": "docs/eng-19-android-acceptance.md and docs/eng19-lifecycle-recovery.md; historical unchanged native implementation, not new full-app MediaStore acceptance",
+  "notRun": [
+    "actual selected-photo picker in this run",
+    "product/native journal process death during an OS consent prompt",
+    "real-media full-app trash execution",
+    "Android 11-13 and another manufacturer",
+    "real OS backup restore",
+    "network packet capture",
+    "physical TalkBack/large text"
+  ],
+  "blocked": [
+    "iOS: no Mac/Xcode/device access in this Windows environment"
+  ],
+  "productTrashGate": false
+}
