@@ -1168,3 +1168,9 @@ bu kanıtı kaydeder; CI sonucu GitHub'dan ayrıca okunur.
 ## ENG-21 — Android gerçek çoklu parti · 13 Aralık 2026
 
 Kaynak 45dca53 / tekrar kabulü 1a6c5db. Tam host **836/836 PASS**, analiz temiz; normal ve iki sandbox APK PASS, native **40/40 PASS**. SM-X610 / API36 üzerinde app Vazgeç sıfır native; sistem iptali 100 CANCELLED+101 NOT_REQUESTED; ikinci parti iptali 100 SUCCESS+100 CANCELLED+1 NOT_REQUESTED; kalan 101 için 100+1 SUCCESS. Run2 toplam 5 terminal receipt / 0 UNKNOWN. Terminal force-stop ve read-only kontrol journal'ı değiştirmedi; normal uygulama journal'ı aynı, stay-awake 0'a alındı. İlk koşuda100 UNKNOWN → açık read-only ile 100 SUCCESS + 101 NOT_REQUESTED; planlanan ikinci iptal o koşuda FAIL kaldı, kayıtlar korunur. Ürün kapısı false, ürün UI/recovery ve iOS NOT RUN; #22 açık. [Komutlar, başarısız ilk denemeler ve sınırlar](eng-21-android-acceptance.md).
+
+Bağımsız temiz checkout `1a6c5db`: locked offline pub get, build_runner,
+gen-l10n, format, analyze, token check PASS; host **836/836 PASS** / 137,2 s
+komut süresi; normal APK PASS / 86,1 s; native **40/40 PASS** / 33,4 s,
+0 failure/error/skip. Generated/lockfile içerik farkı ve son status boş.
+Sonraki commit yalnız bu kanıtı kaydeder; GitHub CI ayrıca PR #75'ten izlenir.

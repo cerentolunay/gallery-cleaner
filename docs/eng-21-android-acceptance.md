@@ -46,7 +46,14 @@ Bu uzatma ilk denemedeki belirsizliğin kesin nedeninin bulunduğu anlamına gel
 - İlk widget kontrolü pause sırasında çizilmeyen frame'i beklediği için FAIL;
   gerçek resume sonrası disabled/enabled kontrolüyle düzeltildi. Eksik widget key
   analiz uyarısı giderildi. Başarısız denemeler PASS sayılmadı.
-- Bağımsız temiz checkout sonuçları aşağıya tamamlanınca kaydedilecektir.
+- Bağımsız temiz checkout `1a6c5db`: locked offline pub get PASS / 5,8 s;
+  build_runner PASS / 94,4 s; gen-l10n PASS / 2,7 s; format PASS / 2,9 s;
+  analyze temiz / 12,4 s; **836/836 host PASS** (test içi 108 s, komut 137,2 s);
+  token check PASS / 1,9 s; normal APK PASS / 86,1 s; native **40/40 PASS** /
+  33,4 s, sıfır failure/error/skip. Generated/lockfile içerik farkı yok.
+  Aynı içerikli üç generated dosyanın LF/CRLF stat bilgisi yenilendi; cached
+  diff boş. Yalnız bu geçici checkout'ta oluşan android/.kotlin cache'i kaldırıldı;
+  çalışma ağacı temiz doğrulandı. Sonraki commit'ler yalnız belge/kanıt içerir.
 
 ## Cihaz — SM-X610, Android 16 / API 36, user 0
 
