@@ -1192,3 +1192,12 @@ da ADB tekrarlarında **unauthorized** kaldı; yeni APK kurulum/cihaz/privacy/OS
 testleri **NOT RUN — USB BLOCKED**. Galeriye taşıma veya veri/journal temizleme
 yapılmadı. Önceki ENG-19 cihaz kabulü yeni full-app koşusunun yerine geçmez.
 Issue #28/#50 açık kalır. [Dosyalar, komutlar, artefact ve matris](eng27-safety-acceptance.md).
+
+ENG-27 kaynak commit'i `442594ec5202b58a81b8acf6a3349933872aecbd`, ayrı temiz
+checkout'ta da PASS: kilitli offline pub get, build_runner / 54,4 s komut süresi,
+gen-l10n; format 254 dosya/0 değişiklik; analyze No issues found / 4,3 s;
+tam host **818/818 PASS** / 56 s test sayacı (72,5 s komut süresi); token check
+exit 0; Python 8/8 ve kaynak manifest audit PASS. Generated/lockfile içerik
+farkı yok. Üç içerikçe eşit generated dosyanın LF/CRLF stat bilgisi yenilenince
+cached/uncached diff ve status boş doğrulandı. Sonraki commit yalnız bu kanıtı
+kaydeder; USB hâlâ unauthorized, cihaz kabulü NOT RUN kalır.

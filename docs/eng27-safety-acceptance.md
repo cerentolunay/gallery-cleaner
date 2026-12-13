@@ -117,6 +117,17 @@ APK SHA-256 (yalnız yerel debug artefact'ları):
 
 Loglar ve APK'lar Git dışı `build/eng27/`, ilk komutlar `build-eng27-*.log` altında.
 
+Kaynak commit'i `442594ec5202b58a81b8acf6a3349933872aecbd`, ayrı temiz checkout'ta
+CONTRIBUTING sırasıyla tekrar doğrulandı: kilitli offline pub get PASS;
+build_runner PASS / 54,4 s komut süresi; gen-l10n PASS; format 254 dosya /
+0 değişiklik; analyze No issues found / 4,3 s; tam host **818/818 PASS** /
+56 s test sayacı, 72,5 s komut süresi; token check exit 0. Python testleri
+8/8 ve kaynak manifest audit'i tekrar PASS oldu. Generated/lockfile içerik
+farkı yok; üç eşit generated dosyanın Windows LF/CRLF stat bilgisi yenilendikten
+sonra cached/uncached diff ve status boş. Bu kanıtın sonraki commit'i yalnız
+dokümanları günceller. Loglar `build/eng27/clean/` altında; bu tekrar cihaz
+veya uzaktaki CI sonucu değildir.
+
 ## Fiziksel kabul matrisi ve açık işler
 
 | Platform / senaryo | Durum ve sınır |
