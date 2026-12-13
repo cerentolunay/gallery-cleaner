@@ -963,7 +963,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-27 — Integration ve güvenlik testleri
 
-**Planlanan gün:** 27 | **Bağımlılık:** ENG-26 | **Branch:** `feature/eng27` | **Durum:** HOST ve Android sentetik E2E PASS; gerçek OS/privacy matrisi açık — #28
+**Planlanan gün:** 27 | **Bağımlılık:** ENG-26 | **Branch:** `feature/eng-27` | **Durum:** HOST 818 ve gizlilik regresyonları PASS; yeni cihaz koşusu USB unauthorized/BLOCKED — #28. [Güncel kabul kaydı](eng27-safety-acceptance.md).
 
 **Amaç:** Gerçek işletim sistemi davranışlarını doğrula.
 

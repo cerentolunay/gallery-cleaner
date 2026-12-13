@@ -1163,3 +1163,32 @@ tam host 802/802 PASS / 73 s (komut toplamı 92,2 s); token check exit 0.
 Generated/lockfile içerik farkı yok; eşit üç generated dosyanın LF/CRLF stat bilgisi
 yenilenip cached/uncached diff ve status boşluğu doğrulandı. Sonraki commit yalnız
 bu kanıtı kaydeder; CI sonucu GitHub'dan ayrıca okunur.
+
+## ENG-27 entegrasyon ve gizlilik — 13 Aralık 2026
+
+Taban main `9019806`, dal `feature/eng-27`. Mevcut iki tam-app/dosya SQLite
+senaryosu korundu; default kapalı taşıma kapısı, UNKNOWN→denied reopen→regrant
+salt okunur kontrol ve önizleme sonrası kayıp aday için üç senaryo eklendi.
+PhotoManager/trash kanalı engellenir; driver eksik rapor veya yakalanmış ihlali
+PASS saymaz. Beş native hata/manifest gizlilik testi ve beş driver rapor testi
+eklendi. Üretim kapısı false; lib/pubspec/lockfile/schema değişmedi.
+
+Hedefli E2E 5/5 PASS; privacy 5/5 PASS; tam host **818/818 PASS / 74 s**;
+son `flutter analyze --no-pub lib test integration_test test_driver tools`
+No issues found / 5,8 s; format 254 dosya/0 değişiklik. Python audit testleri
+**8/8 PASS**. Normal ve iki sandbox APK hedefi PASS; aapt normal/test kimliğini
+ayırdı. Native XML **40/40 PASS**, failure/error/skip 0. Yalnız release manifest
+işleme ve audit PASS: ağ/geniş yönetim izni yok; legacy/cloud/device-transfer
+DB dizin dışlamaları bağlı. Signing/release APK/mağaza işlemi yok.
+
+İlk analyze gereksiz import nedeniyle FAIL; düzeltildi. İlk `--offline` release
+manifest görevi eksik Maven cache nedeniyle FAIL; aynı mevcut bağımlılıklarla ağ
+erişimli koşu PASS. İlk loglar korundu. Driver review'unda yanlış0 ve teardown
+yanlışPASS riski yakalandı; sayaç ve negatif sonuç kontratıyla giderildi.
+
+Telefon ilk salt okunur kontrolde 100 native UNKNOWN/iki receipt/DB pending0
+gösterdi; APK değiştirilmedi. Yeni test kimliği `.eng27sandbox` hazırlanmış olsa
+da ADB tekrarlarında **unauthorized** kaldı; yeni APK kurulum/cihaz/privacy/OS
+testleri **NOT RUN — USB BLOCKED**. Galeriye taşıma veya veri/journal temizleme
+yapılmadı. Önceki ENG-19 cihaz kabulü yeni full-app koşusunun yerine geçmez.
+Issue #28/#50 açık kalır. [Dosyalar, komutlar, artefact ve matris](eng27-safety-acceptance.md).

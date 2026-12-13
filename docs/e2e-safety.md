@@ -1,5 +1,11 @@
 # ENG-27 — Sentetik uçtan uca güvenlik senaryoları
 
+13 Aralık güncellemesi: mevcut iki akış korunup üç negatif tam-app senaryosu,
+native kanal fence'i, driver sonuç kontratı ve gizlilik regresyonları eklendi.
+Güncel komutlar, izolasyon ve fiziksel kabul matrisi
+[ENG-27 kabul kaydındadır](eng27-safety-acceptance.md). Aşağıdaki ilk koşu
+sayıları önceki snapshot'a aittir; yeni cihaz koşusu USB nedeniyle BLOCKED'dır.
+
 ## Host akışının sınırı
 
 `test/app/mvp_flow_test.dart`, gerçek `GalleryCleanerApp`, GoRouter, Riverpod

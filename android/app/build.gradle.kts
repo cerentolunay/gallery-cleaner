@@ -6,10 +6,18 @@ plugins {
 
 // Opt-in debug fixture isolation. The ordinary application ID stays unchanged.
 val fixtureSandbox = providers.gradleProperty("galleryCleanerFixtureSandbox").orNull == "true"
+val safetySandbox = providers.gradleProperty("galleryCleanerSafetySandbox").orNull == "true"
+check(!(fixtureSandbox && safetySandbox)) { "Select only one isolated test application" }
 if (fixtureSandbox) {
     check(providers.gradleProperty("target").orNull == "lib/main_android_trash_bridge_probe.dart") {
         "The ENG-19 sandbox requires the dedicated fixture probe target"
     }
+}
+if (safetySandbox) {
+    check(providers.gradleProperty("target").orNull in setOf(
+        "integration_test/android_mvp_synthetic_test.dart",
+        "lib/main_permission_probe.dart"
+    )) { "The ENG-27 sandbox requires a synthetic integration or permission-only target" }
 }
 
 android {
@@ -40,6 +48,10 @@ android {
                 applicationIdSuffix = ".eng19sandbox"
                 manifestPlaceholders["galleryCleanerAppLabel"] = "Gallery Cleaner ENG19 Test"
             }
+            if (safetySandbox) {
+                applicationIdSuffix = ".eng27sandbox"
+                manifestPlaceholders["galleryCleanerAppLabel"] = "Gallery Cleaner ENG27 Test"
+            }
         }
     }
 
@@ -47,7 +59,7 @@ android {
 
 androidComponents {
     beforeVariants(selector().all()) { variant ->
-        if (fixtureSandbox && variant.buildType != "debug") variant.enable = false
+        if ((fixtureSandbox || safetySandbox) && variant.buildType != "debug") variant.enable = false
     }
 }
 
