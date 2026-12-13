@@ -6,12 +6,13 @@ plugins {
 
 // Opt-in debug fixture isolation. The ordinary application ID stays unchanged.
 val fixtureSandbox = providers.gradleProperty("galleryCleanerFixtureSandbox").orNull == "true"
+val fixtureTarget = providers.gradleProperty("target").orNull
+val orchestrationProbe = fixtureTarget == "lib/main_android_trash_orchestration_probe.dart"
 if (fixtureSandbox) {
-    check(providers.gradleProperty("target").orNull == "lib/main_android_trash_bridge_probe.dart") {
-        "The ENG-19 sandbox requires the dedicated fixture probe target"
+    check(fixtureTarget in setOf("lib/main_android_trash_bridge_probe.dart", "lib/main_android_trash_orchestration_probe.dart")) {
+        "The fixture sandbox requires a dedicated Android fixture probe target"
     }
 }
-
 android {
     namespace = "test.gallerycleaner.gallery_cleaner"
     compileSdk = flutter.compileSdkVersion
@@ -37,8 +38,8 @@ android {
     buildTypes {
         getByName("debug") {
             if (fixtureSandbox) {
-                applicationIdSuffix = ".eng19sandbox"
-                manifestPlaceholders["galleryCleanerAppLabel"] = "Gallery Cleaner ENG19 Test"
+                applicationIdSuffix = if (orchestrationProbe) ".eng21sandbox" else ".eng19sandbox"
+                manifestPlaceholders["galleryCleanerAppLabel"] = if (orchestrationProbe) "Gallery Cleaner ENG21 Test" else "Gallery Cleaner ENG19 Test"
             }
         }
     }

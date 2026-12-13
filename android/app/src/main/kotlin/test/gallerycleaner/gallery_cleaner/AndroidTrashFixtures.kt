@@ -19,13 +19,18 @@ import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.Executors
 
+enum class TrashFixtureProfile(val tag: String, val count: Int, val album: String) {
+    BRIDGE("eng19", 100, "GalleryCleaner_ENG19_Fixtures"),
+    ORCHESTRATION("eng21", 201, "GalleryCleaner_ENG21_Fixtures")
+}
 /** Debug-only generated-image catalog. Never enumerates personal albums. */
 class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMessenger,
-    private val runtime: AndroidTrashRuntime, private val armRecreation: (String) -> Unit) {
-    private val channel = MethodChannel(messenger, "gallery_cleaner/eng19_fixtures.v1")
+    private val runtime: AndroidTrashRuntime, private val armRecreation: (String) -> Unit,
+    private val profile: TrashFixtureProfile = TrashFixtureProfile.BRIDGE) {
+    private val channel = MethodChannel(messenger, "gallery_cleaner/${profile.tag}_fixtures.v1")
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
-    private val file = File(activity.noBackupFilesDir, "eng19-fixtures.json")
+    private val file = File(activity.noBackupFilesDir, "${profile.tag}-fixtures.json")
     private var closed = false
     private fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).toList()
     private fun png(): ByteArray {
@@ -84,11 +89,11 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
         val bytes = png()
         val entries = JSONArray()
         val run = UUID.randomUUID().toString()
-        for (i in 1..100) {
+        for (i in 1..profile.count) {
             val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, "eng19_${run}_${i}.png")
+                put(MediaStore.MediaColumns.DISPLAY_NAME, "${profile.tag}_${run}_${i}.png")
                 put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/GalleryCleaner_ENG19_Fixtures/")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/${profile.album}/")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = requireNotNull(activity.contentResolver.insert(
@@ -102,7 +107,7 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
     private fun catalog(verifyMedia: Boolean = false): Map<String, Any?> {
         val json = JSONObject(file.readText())
         val entries = json.getJSONArray("refs")
-        check(entries.length() == 100)
+        check(entries.length() == profile.count)
         val expected = if (verifyMedia) hash(png()) else null
         val refs = (0 until entries.length()).map { i ->
             val value = entries.getJSONObject(i)
@@ -112,7 +117,7 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
             if (verifyMedia) verifyFixture(ref, requireNotNull(expected))
             ref.wire()
         }
-        check(refs.map { it["nativeId"] }.distinct().size == 100)
+        check(refs.map { it["nativeId"] }.distinct().size == profile.count)
         val operation = if (json.has("operationId")) json.getString("operationId") else null
         check(operation == null || TrashProtocol.validOperation(operation))
         return mapOf("refs" to refs, "operationId" to operation)
@@ -124,8 +129,8 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
         activity.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.RELATIVE_PATH,
             MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.DISPLAY_NAME), args, null)?.use { cursor ->
             check(cursor.count == 1 && cursor.moveToFirst())
-            check(cursor.getString(0) == "Pictures/GalleryCleaner_ENG19_Fixtures/" &&
-                cursor.getString(1) == "image/png" && cursor.getString(2).startsWith("eng19_"))
+            check(cursor.getString(0) == "Pictures/${profile.album}/" &&
+                cursor.getString(1) == "image/png" && cursor.getString(2).startsWith("${profile.tag}_"))
         } ?: error("fixture unavailable")
         val actual = requireNotNull(activity.contentResolver.openInputStream(uri)).use { it.readBytes() }
         check(hash(actual) == expected)

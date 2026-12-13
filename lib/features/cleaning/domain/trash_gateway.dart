@@ -21,3 +21,9 @@ abstract interface class TrashGateway {
     required List<MediaId> assetIds,
   });
 }
+
+/// Optional read-only lifecycle gate for platforms that show a system Activity.
+/// It must never request permissions, submit trash or reconcile an operation.
+abstract interface class TrashConfirmationGate {
+  Future<bool> waitUntilReady();
+}

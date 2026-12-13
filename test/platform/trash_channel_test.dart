@@ -259,4 +259,90 @@ void main() {
       expect(calls.single.method, 'reconcile');
     },
   );
+  test(
+    'readiness waits by reading state only, never resubmitting trash',
+    () async {
+      var polls = 0;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        return {'version': 1, 'ready': ++polls >= 2};
+      });
+      expect(
+        await const TrashChannel(
+          readinessTimeout: Duration(seconds: 1),
+          readinessPollInterval: Duration(milliseconds: 1),
+        ).waitUntilReady(),
+        isTrue,
+      );
+      expect(calls.length, 2);
+      expect(
+        calls.every(
+          (c) =>
+              c.method == 'canPresentTrash' &&
+              (c.arguments as Map).length == 1 &&
+              (c.arguments as Map)['version'] == 1,
+        ),
+        isTrue,
+      );
+    },
+  );
+  test(
+    'invalid readiness envelopes stop without a mutation or retry',
+    () async {
+      for (final raw in [
+        null,
+        [],
+        {'version': 1.0, 'ready': true},
+        {'version': 2, 'ready': true},
+        {'version': 1, 'ready': 'true'},
+        {'version': 1},
+      ]) {
+        calls.clear();
+        payload = raw;
+        expect(await gateway.waitUntilReady(), isFalse);
+        expect(calls.length, 1);
+        expect(calls.single.method, 'canPresentTrash');
+      }
+    },
+  );
+  test('missing readiness method stops without any trash request', () async {
+    failure = MissingPluginException();
+    expect(await gateway.waitUntilReady(), isFalse);
+    expect(calls.single.method, 'canPresentTrash');
+  });
+  test(
+    'hanging readiness response has a bounded deadline and ignores late state',
+    () async {
+      final reply = Completer<Object?>();
+      messenger.setMockMethodCallHandler(channel, (call) {
+        calls.add(call);
+        return reply.future;
+      });
+      expect(
+        await const TrashChannel(
+          readinessTimeout: Duration(milliseconds: 10),
+        ).waitUntilReady(),
+        isFalse,
+      );
+      reply.complete({'version': 1, 'ready': true});
+      await Future<void>.delayed(Duration.zero);
+      expect(calls.length, 1);
+      expect(calls.single.method, 'canPresentTrash');
+    },
+  );
+  test('invalid readiness timing never crosses the channel', () async {
+    expect(
+      await const TrashChannel(
+        readinessTimeout: Duration.zero,
+      ).waitUntilReady(),
+      isFalse,
+    );
+    expect(
+      await const TrashChannel(
+        readinessPollInterval: Duration.zero,
+      ).waitUntilReady(),
+      isFalse,
+    );
+    expect(calls, isEmpty);
+  });
 }

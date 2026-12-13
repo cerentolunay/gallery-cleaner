@@ -1,13 +1,13 @@
 param(
   [ValidateSet('labels','tap','screenshot')][string]$Mode = 'labels',
   [string]$Label,
-  [string]$Output
+  [string]$Output,
+  [ValidateSet('test.gallerycleaner.gallery_cleaner','test.gallerycleaner.gallery_cleaner.eng19sandbox','test.gallerycleaner.gallery_cleaner.eng21sandbox')][string]$Package = 'test.gallerycleaner.gallery_cleaner'
 )
 $ErrorActionPreference='Stop'
 $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 $adb=if ($env:ANDROID_HOME) { Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe' } elseif ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe' } else { 'adb' }
-$package='test.gallerycleaner.gallery_cleaner'
 $focus=(& $adb shell dumpsys window | Select-String 'mCurrentFocus') -join ''
 if (-not $focus.Contains($package)) { throw 'Expected the test app in foreground; refusing to inspect other apps' }
 if ($Mode -eq 'screenshot') {
