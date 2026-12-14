@@ -737,11 +737,11 @@ ENG-19 Android köprü kabulü tamamlandı; iOS/PhotoKit kabulünün yerine geç
 
 ## ENG-21 — Toplu onay ve silme orkestrasyonu
 
-**Planlanan gün:** 21 | **Bağımlılık:** ENG-20 | **Branch:** `feature/eng-21` | **Durum:** Kod/test hazır; gerçek ürün native orkestrasyonu kabulü açık — #22
+**Planlanan gün:** 21 | **Bağımlılık:** ENG-20 | **Branch:** `feature/eng-21` | **Durum:** Android orkestrasyon ve kontrollü Review cihaz kabulü PASS; PR #75 teslim/CI — #22
 
 Yerel implementasyon: `ExecuteTrash`, v1 aggregate/parti journal'ı, tek kullanımlık
 claim, ortak yazma kilidi ve Review bağlantısı hazırlandı. Ürün kapısı false;
-Android ayrı UID'de gerçek çoklu parti PASS; ürün UI/recovery kabulü açık. iOS #21 bu oturumda NOT RUN ve unsupported.
+Android ayrı UID'de gerçek çoklu parti ve kontrollü Review cihaz regresyonu PASS. Ürün recovery #23 ve son UI #50 açık; iOS #21 unsupported.
 Bu kayıt issue'nun veya bağımlılıklarının tamamlandığı anlamına gelmez.
 [Sözleşme](trash-orchestration.md), [güncel cihaz kanıtı](eng-21-android-acceptance.md), [tarihsel teslim](eng-21-delivery.md).
 

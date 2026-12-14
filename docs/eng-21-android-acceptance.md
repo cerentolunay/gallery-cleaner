@@ -131,3 +131,67 @@ koşuda **NOT RUN**; ilgili host testleri cihaz kabulü yerine sayılmaz.
 Sistem penceresi açıkken process death bu ENG-21 koşusunda NOT RUN.
 Ürün kapısı açılmadı, iOS onaylanmadı, issue #22 kapatılmadı. Önceki
 ENG-19 bridge/lifecycle kabulü kendi kanıtında kalır. Sonraki issue başlatılmadı.
+## 14 Aralık 2026 — güncel main entegrasyonu ve Review cihaz regresyonu
+
+PR #74 / main `c3f5b28` ENG-27 güvenlik teslimi `dad4884` ile birleştirildi.
+Gradle sandbox ve test-evidence çakışmaları her iki görevin guard/kanıtları
+korunarak çözüldü. ENG-27'nin ayrı UID/debug-only ve yanlış hedef/mixed flag
+reddi korunur; normal applicationId değişmez. Yeni Review hedefi yalnız
+`.eng21uisandbox` paketine kurulur; ENG-19/21 gerçek medya test UID'leri değişmez.
+Kaynak `e015f88`.
+
+- Tam birleşik host regresyonu **852/852 PASS**, test sayacı 99 s.
+- `flutter analyze --no-pub`: No issues found / 49,7 s.
+- Yeni üç etkileşim testi ve önceki on screen testi **13/13 host PASS**.
+  İlk a11y testinde SemanticsHandle test bitmeden kapanmadığı için FAIL;
+  try/finally ile açık kaynak kapatılması düzeltildi. Bu ilk hata PASS sayılmadı.
+- Ayrı UI debug APK PASS / Gradle 1 dk 40 sn.
+- SM-X610 / Android16 API36: **13/13 Review senaryosu PASS**, driver exit 0,
+  32 s cihaz test sayacı. Framework tearDownAll ayrı sayaç artırır; 14 senaryo
+  olarak sunulmaz. JSON: syntheticOnly=true, widgetResults=13,
+  widgetFailures=0, nativeBoundaryCalls=0.
+- Onay penceresinde izin epoch değişimi ve sonradan favori olma, iki hızlı
+  confirm tap'i, pending durumda undo/edit/ikinci confirm kilidi, uygulama iptali,
+  UNKNOWN'da retry engeli/çıkış, TR/EN 320 px/%200 sonuçlar, semantik label,
+  Tab focus, Escape iptali ve reduced motion sıfır transition doğrulandı.
+- Bu suite gerçek ürün Review bileşenlerini ve SQLite'ı çalıştırır; galeri,
+  permission ve trash portları kontrollü fake'tir. Yeni kişisel/gerçek medya
+  erişimi veya çöp kutusu isteği yapılmadı. Gerçek OS izin/favori değişimi kabulü
+  olarak etiketlenmez; gerçek çoklu parti MediaStore kanıtı yukarıdaki Run2'dir.
+- Normal uygulamanın native journal'ı değişmedi: 3 terminal / 0 unresolved;
+  özet yine `75213B0E9021040CD19D77E350751821E3FAB12D02C80E16145D71E0A4893D5F`.
+  Geçici stay-awake başlangıç değeri 0'a döndürüldü. VM URL/cihaz kimliği ve ham
+  kişisel medya loglanmadı; yalnız own UID VM logu bellekte okundu, forward kaldırıldı.
+
+[Onaylı spec/frame/component ve TR/EN eşlemesi](design/eng-21-confirmation.md).
+Önceki günün ürün UI NOT RUN kaydı tarihsel olarak korundu; bu controlled-port
+cihaz regresyonu artık PASS. Gerçek OS process-death/recovery kabulü #23, insan
+TalkBack ve tüm ürün son UI karşılaştırması #50, iOS native #21 altında açıktır.
+ENG-21 Android bounded orchestration kabulü bunlarla aynı iş sayılmaz; ürün
+kapısı false kalır. Sonraki issue başlatılmadı. CI ve merge sonucu PR #75'ten
+ayrıca okunur; eski commit'in yeşil CI'ı yeni commit için kanıt sayılmaz.
+### Son kaynak temiz checkout doğrulaması · 14 Aralık
+
+Bağımsız temiz checkout `e015f88`: locked offline pub get PASS / 8,5 s;
+build_runner PASS / 70,7 s; gen-l10n PASS / 2 s; format PASS / 2,2 s;
+analyze temiz / 10 s; **852/852 host PASS** (93 s test sayacı, 120,2 s komut);
+token check PASS / 1,4 s; normal APK PASS / 95,5 s; **40/40 native PASS** /
+31 s, XML'de sıfır failure/error/skip. Generated ve lockfile içerik farkı yok;
+aynı içerikli üç generated dosyanın LF/CRLF stat bilgisi yenilendi, cached diff
+ve son status boş. Loglar ve normal APK ayrı yedeklendi. Sonraki değişiklikler
+belge/kanıt içindir; kaynak kodu değiştirmez.
+
+Gradle debug-only görev kontrolü PASS; mixed fixture+safety bayrağı ve sandbox
+altında normal main hedefi beklenen guard ile reddedildi. Normal applicationId
+korundu. Python privacy audit yerelde çalıştırılmadı (yerel Python yürütücüsü
+kullanılamıyor); güncel CI'ın zorunlu privacy audit adımı ayrıca izlenir.
+
+Cihaz komutu: opt-in safety sandbox ile
+`-Ptarget=integration_test/android_eng21_review_test.dart` debug APK üretildi;
+aapt tam `.eng21uisandbox` paketini doğruladı, yalnız bu UID kuruldu. Kendi PID
+logundan VM portu bellekte bulundu; `flutter drive --debug --no-pub
+--keep-app-running --driver test_driver/eng21_review_driver.dart --target
+integration_test/android_eng21_review_test.dart --use-existing-app=PRIVATE_VM_URL`
+ile sonuç kontratı doğrulandı. Özel VM bağlantısı ve cihaz seri numarası
+belgeye konulmaz. Testten sonra mevcut normal uygulama açıldı; normal APK/veri
+üzerine kurulum yapılmadı. [Sayısal cihaz kanıtı](evidence/eng21-ui-android.json).
