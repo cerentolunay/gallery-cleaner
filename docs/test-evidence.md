@@ -1247,3 +1247,95 @@ işlem sırasında process death, gerçek medya ile tam-app taşıma, diğer API
 gerçek OS restore, ağ paket yakalama ve insan erişilebilirlik kabulü NOT RUN;
 iOS BLOCKED. #28 Android/fake regresyon teslimi bunları tamamlanmış saymaz;
 #50 ve ürün/yayın kapıları açık, ürün taşıma kapısı false kalır.
+
+## ENG-28 — 14 Aralık 2026 Android profile ve temiz checkout
+
+Issue #29, dal `feature/eng-28`, kaynak commit
+`769a6810ecf6062851a49de7f3b4ea674fbe915c`. Değişiklikler: Android Gradle'da
+opt-in debug/profile `.eng28sandbox` kimliği ve canonical hedef kapısı;
+`android_eng28_performance_test.dart` + `eng28_synthetic_gallery.dart`;
+`eng28_profile_driver.dart` + katı rapor kontratı ve 7 negatif/pozitif kontrat
+testi. Üretim `lib/`, native Kotlin, bağımlılık/lockfile ve şema değişmedi.
+Cache/prefetch/animasyon için ölçümsüz optimizasyon yapılmadı.
+
+Fiziksel Samsung SM-A336E / Android 16 / API 36 / arm64-v8a; Flutter 3.44.0,
+Dart 3.12.0; gerçek 384×853,333 / DPR 2,8125 / 60 Hz ve font ölçeği 1,1.
+JDK: Android Studio JBR. Ana komutlar depo kökünden:
+
+```powershell
+android/gradlew.bat -p android :app:assembleProfile --offline --no-daemon '-PgalleryCleanerPerformanceSandbox=true' '-Ptarget=integration_test/android_eng28_performance_test.dart' '-Ptarget-platform=android-arm64'
+flutter drive --profile --no-pub --keep-app-running -d DEVICE_ID --driver test_driver/eng28_profile_driver.dart --target integration_test/android_eng28_performance_test.dart --use-existing-app=PRIVATE_VM_URL
+android/gradlew.bat -p android :app:testDebugUnitTest :app:assembleDebug --offline --no-daemon '-Ptarget=lib/main.dart'
+```
+
+Profile build **PASS / 81,0 s**; APK SHA-256
+`e77c136ee9d2649e8a4320e037cb8a7c2e7f9d214dab05bce85f8aa1f6f5b08f`.
+147 kaynak byte hash'i derleme boyunca/teslimde aynı. `aapt` ile sandbox kimliği
+doğrulanıp yalnız o paket kuruldu. Drive mevcut VM'ye bağlandı; yeniden normal
+APK derleyip kurmadı. Üç ayrı süreç/benzersiz response: normal **99,0 s**,
+normal tekrar **103,2 s**, gerçek Android azaltılmış hareket **71,7 s**; hepsi
+exit 0. Her raporda 1 widget / 0 failure, 10 warmup + 150 swipe + 7 Undo,
+5 frame fazı + 6 ACK ile eşleşen main-isolate bellek örneği var. 167 karar
+olayı / cursor 153, 300 item, native medya/trash/izin mutasyonu sayısı 0 ve
+ürün kapısının false olduğu doğrulandı.
+
+Ölçülen swipe fazlarında normal 1 / normal 2 / azaltılmış hareket koşularında
+sırasıyla 4730/5017/3266 frame; build/raster 16.667 µs aşımı her koşuda 0/0,
+total-span aşımı 7/4/6. Total-span düşen frame sayısı değildir. Timing listener,
+1,2 s drain aralığını içerir; action elapsed süresi bu aralığı içermez. Bu
+alanlardan FPS hesaplanmadı. Süreç RSS yüksek su seviyesi sırasıyla
+294,51/294,83/272,89 MiB. Gözlenen en yüksek encoded değeri 56.690 byte / 10
+kayıt, decoded değeri 30 MiB / 10 kayıt; navigation/dispose noktalarında
+encoded/decoded/live değerleri 0. Altı örnek ve zorlanmamış GC ile leak yok
+sonucu çıkarılmadı. Başlangıç thermal status 0, batarya sıcaklığı 29,7–31,5 °C;
+low-RAM değeri false, RAM/thermal stres yapılmadı.
+
+İlk offline profile build eksik Flutter engine Maven cache'i nedeniyle FAIL;
+aynı kilitli sürümlerle çevrim içi build PASS / 111,8 s. İlk cihaz denemesi
+erken router okuması, ikincisi henüz çizilmeyen metinde `.last` nedeniyle
+FAIL / 45,8 s ve 45,7 s; gerçek metrics/frame/hit-test ve yeni PhotoCard kimliği
+beklemeleriyle düzeltildi. Eksik koşuda cleanup ACK beklemez; başarısız response
+korunur.
+İlk hareket azaltma denemesinde driver tamamlandı fakat yalnız animator
+scale 0, Flutter bayrağını açmadı; **azaltılmış hareket kabulü FAIL** sayıldı.
+Kurulu SDK kaynağından transition scale doğrulanıp 0 ile `disableAnimations=true`
+koşusu PASS. İlk analiz uyarıları düzeltildi; son hedefli analyze PASS / 3,0 s.
+
+Normal debug build + native test **PASS / 66,0 s**, Kotlin XML **40/40**,
+failure/error/skip 0; `aapt` normal uygulama kimliğini doğruladı. Normal APK
+telefona kurulmadı. Gradle izolasyonu **10/10 PASS**: yanlış hedef, opt-in
+yokluğu, relative/absolute alias, yanlış boolean, karışık sandbox ve release
+8 beklenen ret; normal/profile yapılandırmaları için 2 beklenen kabul.
+
+Temiz detached `769a681` checkout'unda CONTRIBUTING sırası:
+
+| Gerçek komut | Sonuç / komut süresi |
+|---|---|
+| `flutter pub get --offline` | PASS / 9,4 s; lockfile içerik farkı yok |
+| `dart run build_runner build` | PASS / 77,3 s |
+| `flutter gen-l10n` | PASS / 1,2 s |
+| `dart format --output=none --set-exit-if-changed lib test integration_test test_driver` | PASS / 1,3 s; 259 dosya / 0 değişiklik |
+| `flutter analyze --no-pub` | PASS / 9,7 s; analyzer 7,7 s, No issues found |
+| `flutter test --no-pub --reporter expanded` | **825/825 PASS / 86,6 s**; test sayacı 66 s; 50k metadata / 1000 sayfa ve 50k receipt senaryoları dahil |
+| `dart run tools/generate_design_tokens.dart --check` | PASS / 3,1 s |
+| `python -X utf8 -B -m unittest discover -s tools -p test_audit_android_privacy.py -v` | **8/8 PASS / 0,4 s** |
+
+İlk checkout status'unda üç generated dosyanın LF/CRLF stat farkı görüldü;
+normalize blob hash'leri commit ile aynıydı. Yalnız index stat yenilendi;
+cached/uncached diff ve status boş. Generated/lockfile içeriği değişmedi. İlk
+yerel tam test paketi 824/824 PASS idi; yeni latency kontrat testiyle son sayı 825.
+
+Orijinal APK ve üç özel veri hedefinin hash'i koşu öncesi/sonrası aynı:
+6 dosya / 277.290 byte. Eski 100 UNKNOWN kaydı korunur; galeriye yeni dosya,
+taşıma/kalıcı silme, veri/journal temizliği yok. Kendi test UID/zaman aralığında
+151/151/152 log satırı; tanımlı URI/yol/DB/canary/fixture marker sayısı 0. Bu ağ
+paketi veya tüm OS logları denetimi değildir. Stay-awake 0, animator unset,
+window/transition 1,0 ve font ölçeği 1,1 olarak yeniden doğrulandı; sandbox
+durduruldu ve telefon Home ekranına döndü.
+
+[Protokol, metrikler, UI eşlemesi ve rollback](performance.md),
+[source→APK→response ve temiz checkout JSON'u](evidence/eng28-android-profile.json).
+Native MediaStore/photo_manager/Glide, gerçek büyük cihaz galerisi, Result/dolu
+History, cold-start, düşük RAM/thermal stres, DevTools GUI ve uzun süreli leak
+kabulü **NOT RUN**; iOS **BLOCKED**. #29/NFR-02 ve #50'nin bu kapıları açık;
+issue kapanışı veya ENG-29'a geçiş yapılmadı. Signing/beta/yayın kapısı açılmadı.

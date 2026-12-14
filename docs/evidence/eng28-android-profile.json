@@ -1,0 +1,1627 @@
+{
+  "schemaVersion": 1,
+  "issue": 29,
+  "eng": "ENG-28",
+  "date": "2026-12-14",
+  "sourceCommit": "769a6810ecf6062851a49de7f3b4ea674fbe915c",
+  "baseCommit": "c3f5b2817f493860a4830ae1afbe06fdfd46a1fe",
+  "build": {
+    "flutter": "3.44.0",
+    "dart": "3.12.0",
+    "mode": "profile",
+    "targetPlatform": "android-arm64",
+    "target": "integration_test/android_eng28_performance_test.dart",
+    "gradleOptIn": "galleryCleanerPerformanceSandbox=true",
+    "package": "test.gallerycleaner.gallery_cleaner.eng28sandbox",
+    "sha256": "e77c136ee9d2649e8a4320e037cb8a7c2e7f9d214dab05bce85f8aa1f6f5b08f",
+    "profile": true,
+    "bytes": 86292135
+  },
+  "sourceManifestSha256": "023ce53e70ff1c62857662521b51d80d0c4323d3f089e21aafd996fcd89a2c30",
+  "sourceFiles": {
+    "android/app/build.gradle.kts": "aedd9ef99a6e2d8e4f3537f75c5077a1780c68b63d85c90bef76fe6edf0b369a",
+    "integration_test/android_eng28_performance_test.dart": "c099e68c7f781f1caf4765321a1e756155484001bd7df3c270775f09b77d4048",
+    "integration_test/support/eng28_synthetic_gallery.dart": "da91fe198c7c95bee71af0c3e4be94587f877953a141ef7787e8eda9c60cba8c",
+    "lib/app/data/drift_launch_state_source.dart": "e24e67e5a5efe47786ff0063c177fa4207a18730ce6576c463268bd44b750db6",
+    "lib/app/data/preferences_welcome_state_source.dart": "0606f230bab75fc4fd19aaf2751345d41a8f792122473e7c180b4140f5bdc506",
+    "lib/app/database_providers.dart": "7efc2a072c94c4d95d72f25ef0a71226fdb55a7c1647b630f199e9038170f952",
+    "lib/app/design_tokens.g.dart": "32b80ee27ef70477aeced9ba46f52bc534622813803c491faeaa03b4b9cc9391",
+    "lib/app/gallery_cleaner_app.dart": "f0ecbb94956d1c0bdae5c41d14999a31d7538a0b4cbdc9d022b634d6edbe5a6f",
+    "lib/app/navigation/app_routes.dart": "2fc4a8516e72f6c0a410a9289570e9c7ab5524a933ad94dfc5241c257043ba43",
+    "lib/app/navigation/launch_controller.dart": "fc9d9e7f470219da29cb7b40f6e0fee1935741fee78910fe83654130802927f1",
+    "lib/app/navigation/launch_state_source.dart": "b74e0a7bcc9764ccecfa15db0397cea0282fa3af25d7f8be4582b69a3d843312",
+    "lib/app/navigation/navigation_actions.dart": "3ecd4caa52eb900118f0713db2400aee6018f6571a3c61aae49fb559b484085f",
+    "lib/app/presentation/app_permission_lifecycle.dart": "97be9ab67fb9058fa6b5349687915f76b4c15294d897a1320aa12e24c83fdb89",
+    "lib/app/presentation/app_route_screen.dart": "06559ff6851c27b6145d57736c27b5288957c30a5aed9dc7ee4d30625173fce6",
+    "lib/app/presentation/app_trash_recovery.dart": "ed481db951657c7435af15ba9a7f9a9e78cdb6055ba3c38c1da9a3c7b2def580",
+    "lib/app/router.dart": "b851f31409a266f18cdad7e21635ef05731f6096489dfc2889b5c9d41ffa7bf4",
+    "lib/app/theme.dart": "aa883328540af5a9e889ba1f18ea08827351b8e7fefe844c71cc5b653a8531ec",
+    "lib/core/clock.dart": "96f3d34c8980ee4df24af1fb1eee075f411a3522056e17c746f3645dc9a56ff1",
+    "lib/core/result.dart": "871bf309968a96774a8bad9a13d2571ea7c8a7d5b215570bb0ec3b7696a32438",
+    "lib/features/cleaning/application/android_trash_bridge_probe.dart": "65030e75f9752c8249e79eb85fe2560b954a9a5013bd43973d3cc318271b50f1",
+    "lib/features/cleaning/application/execute_trash.dart": "36d2bd0e706601cfdfd67411ac17b6c08077290107fc870221001a63f6e0ba5d",
+    "lib/features/cleaning/application/recent_session.dart": "7d50fe1a0c8a81d545f9e57c620667f3f164178de15cd210ce29d4a798f72694",
+    "lib/features/cleaning/application/reconcile_trash.dart": "c9552dae0a613b2f75163483e21aa653d9545f0fd0021f3c4227d6930a230cf5",
+    "lib/features/cleaning/application/record_decision.dart": "7361b97faebbc8fc8c2211134ae562ec05d3ed401c5b30c9d963c07028ab4587",
+    "lib/features/cleaning/application/resume_session.dart": "f247a3b6f09457db6074d06dec2e98445ea0edeb2516afa9c5f82be2321ff657",
+    "lib/features/cleaning/application/review_controller.dart": "c91a427efedb2ffd2f4f55d9d143d15f117fcebc9858d4b4ea10fc24335990b9",
+    "lib/features/cleaning/application/session_controller.dart": "ac6f5610b46deb66750c495ba0651b790fca5aa26b1d3374c31dadc777a799a0",
+    "lib/features/cleaning/application/session_preparation.dart": "9e587e3314430b9157c9caca5a7bdefa4f59a807a5e1c1f42eff58ad1c168c27",
+    "lib/features/cleaning/application/swipe_controller.dart": "19361cfb895e330f8111b0fe16721ee0220c706fd666fd2d7bd193683cbd4911",
+    "lib/features/cleaning/application/swipe_snapshot.dart": "675b840018f475204b8cc65f653b735fbce9f88dcb9a7e7f862717eaed1c8a4d",
+    "lib/features/cleaning/application/trash_work_lock.dart": "01ba22cba45acdd2c18a72ca72e26bb1edb327cc08a51a3b5091935a684f1bcc",
+    "lib/features/cleaning/application/undo_decision.dart": "ed48614948321b4054eafaa7556077667c57f99082d1af64801c12bf458e9ef4",
+    "lib/features/cleaning/data/android_trash_fixture_port.dart": "d57b73d2f11f274de4e271136256d4040cdd2f2a2174d74ce12c0c639df3545f",
+    "lib/features/cleaning/data/android_trash_probe_gateway.dart": "1c5632c5aae1238c831bcd2c607be3c0d7aaa6182401cfa3c84fc0f057ec8e0d",
+    "lib/features/cleaning/data/drift_decision_repository.dart": "ee3c85cc0c99734ba198746c7363b8d3bf6cf29e679bd649fecd8571caca9112",
+    "lib/features/cleaning/data/drift_resume_repository.dart": "96ff13e9c8b48fb41a29afe0b7c31c00f78742fa549172ac0c1039f669f793b4",
+    "lib/features/cleaning/data/drift_review_repository.dart": "5d4a62615792a664b4881c7fe5abcd813d5aa8fe8173008deb0429a7ccd3ea8e",
+    "lib/features/cleaning/data/drift_session_repository.dart": "a9524f3aac72ce594685a3b398779b2e7d417fcde3ee9228538fdf57a103a343",
+    "lib/features/cleaning/data/drift_session_results_repository.dart": "83b94e6dbb321c4a4d5940f1f8b198d1a88a1194921afb79830d48014682a033",
+    "lib/features/cleaning/data/drift_trash_operation_repository.dart": "04a818a7209777915dfeaf4ef0b77f81e384e434e2308bd85cd88890100a94c6",
+    "lib/features/cleaning/data/drift_trash_recovery_repository.dart": "e9d336ba575b6f0375617f06417662a535274f1f8d45d801f3de86062ddeac0c",
+    "lib/features/cleaning/data/drift_undo_repository.dart": "d1149d111aeafba9a7dbccfefd88c9b6d4040964a761bb2fca3d4f4167c90453",
+    "lib/features/cleaning/data/unsupported_trash_gateway.dart": "4950e2fd37f3a19b589a7b3c66b407092090c1f342cca75f8e59e32f7975a95e",
+    "lib/features/cleaning/domain/cleaning_repository.dart": "10d6c62150fd3e1724bee614493642948c35a8c45911ad417e2a0e3104d78920",
+    "lib/features/cleaning/domain/cleaning_session.dart": "c618013e28ef74740aba011bd7a8636f31ede436e40f023b6468b10c6633e1f5",
+    "lib/features/cleaning/domain/decision_repository.dart": "70a9fdd32e2191809fe534a3f0ddb5c38f15d68b82134f069735bb44c596d510",
+    "lib/features/cleaning/domain/resume_repository.dart": "225b8435e9ff14c6704541271d3233b943d6cb206dbf977d80cd06de9941fe8b",
+    "lib/features/cleaning/domain/review_repository.dart": "e796c520e91e1e1f03a9750dfe1701e03db4de02c872baa9fedd6a2744aa2972",
+    "lib/features/cleaning/domain/session_repository.dart": "3cb3f40d05fb8ec0c1c55374df266fba817b4ead987cf8d2a2f5985fb072dc6b",
+    "lib/features/cleaning/domain/session_results_repository.dart": "4d0169300ec7b0f580d563a224f42df1177769f5d551724ea1408af4f0cd18c4",
+    "lib/features/cleaning/domain/swipe_decision.dart": "914d7af75d0791f0a636023e0d65d59db2dfcc9bd5490390813ba24caa5a0e7b",
+    "lib/features/cleaning/domain/trash_fixture_port.dart": "03517d9ec72c11fb4aa8517634771ada14e7a4c84d3d232bb700443edaf62615",
+    "lib/features/cleaning/domain/trash_gateway.dart": "47ae181d1bfa04bfd6fd0185a0a383322059a6b9b9eda6a3459c75e0504a1cd0",
+    "lib/features/cleaning/domain/trash_operation_repository.dart": "c7220cb3d5994de37932a515f4cc5dcbf7b9db075a4f9254fc0cd89453f0ec81",
+    "lib/features/cleaning/domain/trash_probe_gateway.dart": "613395cd3f89430f22b7f2af1f5d2fbd0b0648c55ad212aa4ec465d3db4510b3",
+    "lib/features/cleaning/domain/trash_recovery_repository.dart": "3f690d78df24295b81fc0cff61ec4ef4909ff1e188b0d01aa7efe6b7d32f4f8c",
+    "lib/features/cleaning/domain/trash_result.dart": "2d7519b7bac8ef031b8dfa50a37d2c1df6b7df822822098dbdf4d7cd7cf7ab60",
+    "lib/features/cleaning/domain/undo_repository.dart": "af75bba7239fd0b366d6ffe738a2662f70e9523f687fcda5c757ca29b1c1d107",
+    "lib/features/cleaning/presentation/history_screen.dart": "a13ec74f40c2696369f3ad04fb917fcc231c0b7c6de2424d36e973d9661bb8c6",
+    "lib/features/cleaning/presentation/result_screen.dart": "6e3e5b2595f42dde65de5d5a5c520a65b07190c2e8eff2f0b359033ac8e0330f",
+    "lib/features/cleaning/presentation/review_screen.dart": "657346d4ea86bc3639a2534260c3f37574606dd7dc8fbc0b94a059ad0072b532",
+    "lib/features/cleaning/presentation/swipe_screen.dart": "77dc0cea463d02149912bf1c3a92e0b16601c0f26d81bb09ca517c3fde4f94ee",
+    "lib/features/cleaning/presentation/trash_probe_screen.dart": "26c25cddadd52f684329c76661b4a4faa1dcd04948fdb096325cbbbf217916ed",
+    "lib/features/cleaning/presentation/widgets/photo_card.dart": "3cb93e63c933a919a68afc57797a3dd2a26c0b83db1824af2c7fc4a242801ac8",
+    "lib/features/cleaning/presentation/widgets/saved_sessions_section.dart": "d2a4dcb228a77c11e0c74312b331538a5aa0154ff59fd1375c5d8adb4d80f676",
+    "lib/features/cleaning/presentation/widgets/swipe_motion.dart": "dbc6142a0a4fe388074286bacfe7eabe6bb2a25330e5b4e9a0fb44372252efb4",
+    "lib/features/cleaning/presentation/widgets/trash_recovery_panel.dart": "c05e8dd84bb388246df3a1191a61b6bcf861b2d9750f9e81dd7b3c874478c9a7",
+    "lib/features/cleaning/presentation/widgets/undo_action.dart": "2efd565db8125ce429f71965a62052e3e565adeff3d592664505de6842c4d3eb",
+    "lib/features/cleaning/resume_providers.dart": "16600a4dac608dfb81521f43fa9aa8f1ffd44e2f7f07d4d7b3cfc4c9eccd35d8",
+    "lib/features/cleaning/review_providers.dart": "1d34e50ce231de858f933e15cc0ee8f2c7a60a87e5979f053ff85d0db66ff1a9",
+    "lib/features/cleaning/session_providers.dart": "5d83cf51014eba80775ff40107ebdd16a71a3cdebb7b26d869098d92a85e6db6",
+    "lib/features/cleaning/session_results_providers.dart": "f2e200f623c26ec6db5e038daa6bb879eb5e15c3a5e91a7f8d8d62614794c4a1",
+    "lib/features/cleaning/trash_execution_providers.dart": "d70a6a84c004937af85acdd44815bbcba117be57c51ae9a0344405eb5d7c2e06",
+    "lib/features/cleaning/trash_gateway_provider.dart": "defc6e2850b9b683529d43c87aa723888ad2f3aed85fbc17ef99f8b926648ab1",
+    "lib/features/cleaning/trash_probe_providers.dart": "5abf20d81fdfcc9738da2dbdaba78cd9b93f4d0b959299494ae6d1a50c63e10c",
+    "lib/features/cleaning/trash_recovery_providers.dart": "c213044c0aa550dd8184e75e36a9c06606a9decf272e78872a0fa7a0b630c4af",
+    "lib/features/gallery/application/gallery_albums_provider.dart": "7418c940917835114d4693b68516ca8d5931f05a307b7a3dc231d035ba0f654b",
+    "lib/features/gallery/application/gallery_controller.dart": "434a5df240b7f4ad1d0f0411c004d71f283334c86c275c1162c62abe63497bbd",
+    "lib/features/gallery/application/gallery_permission_controller.dart": "65b2784a8971b2c56cd0962be5af080c61da2500d5a9cc6e61ef8f479aa19db3",
+    "lib/features/gallery/application/gallery_read_scope.dart": "8382c5fe3d2cf5968718ade809a3d4b9b6d2345c5e51b3adb2d8a9dc57ddc799",
+    "lib/features/gallery/application/gallery_thumbnail_provider.dart": "08a487c368bb718a1cb1bb8f058f3f54be46f5af0a98ff367f5dd6c717c88fae",
+    "lib/features/gallery/application/paged_gallery_controller.dart": "2247903d76e2096afdf4efabbea81d97ebe86767ac74786faad63d22cfc20612",
+    "lib/features/gallery/data/android_gallery_permission_gateway.dart": "0fee22d819650726b8c22734a2720b47d56f48fad8ece4c58ca6e830b8d2ef30",
+    "lib/features/gallery/data/device_gallery_repository.dart": "d2cca7616a595e678f2f151438ba27df43ce6e49d42fced1954a9efc1c274234",
+    "lib/features/gallery/data/fake_gallery_preview_source.dart": "d19179e1dca79f106aee9a4612fea51cc551fa5a7e22443a911d6e9a072ddba8",
+    "lib/features/gallery/data/fake_gallery_repository.dart": "ed4361ba2ffe7c6890ed7121601a55cbbf9bf7bc380529661980a6079ded62ae",
+    "lib/features/gallery/data/photo_manager_gallery_probe_source.dart": "376662f95e76b4e9c516074057ec7bd40d9615b72aa18fd30268e072627d0ac6",
+    "lib/features/gallery/data/thumbnail_loader.dart": "7483faaa3addde7b21d57581ac3b28f97404bd9d712c5a56c3ca00a7c7d3a536",
+    "lib/features/gallery/domain/asset_page.dart": "9cb57259e3fad65dd9eea25b65845a8cb103111328ba725e36a88aaa7adb74d8",
+    "lib/features/gallery/domain/gallery_filter.dart": "50024f04418380cf9ce326a70e9cf9948cd20bc3c2de2bcd726114386b5d3eb7",
+    "lib/features/gallery/domain/gallery_permission_gateway.dart": "73b7928576051ab27d79754949a95fdc154f96003bbb3dc5d9174a07a712b995",
+    "lib/features/gallery/domain/gallery_preview_source.dart": "f9c03c9dfe91fc67d1a25358d036fca025b398e0660eee1115eb2013e26d40d5",
+    "lib/features/gallery/domain/gallery_probe_source.dart": "a5603ec73049aa13225bc47d052da1e5e7f0a571c797ee3aa9b3b2122bc3060b",
+    "lib/features/gallery/domain/gallery_repository.dart": "9f621f7c58b02b821450abf44d71706a5fd3cd0088e886e46be831a98b03b91e",
+    "lib/features/gallery/domain/media_id.dart": "cea32234b768bd642a4022d26837f0f0447f6ec1ed0152575e85fccd46a56035",
+    "lib/features/gallery/domain/media_ref.dart": "a7dcfe334a9f5a28249c16c75d7bb1c9f93e4c5897676d55e7b1c50929595529",
+    "lib/features/gallery/domain/permission_state.dart": "3670488dca503ef7d8372ad3d1cef0f45690e7fe4d7fd1e560b66b870e069e26",
+    "lib/features/gallery/gallery_permission_providers.dart": "f726cdbd3d12ec14d975da3bf95c2d13d87a4e461d7a2b0436c3816cfd860f94",
+    "lib/features/gallery/gallery_preview_providers.dart": "0d0639fd9fed544f4f16d539787396134e586b8a5fd659e47710c4fbbb64f40a",
+    "lib/features/gallery/gallery_probe_providers.dart": "6d0e4b7cc95bda2903dbe19ebd0a991f139babee14a5e8a950e0676a62cdd707",
+    "lib/features/gallery/gallery_repository_providers.dart": "76127deb7e4b5659cba7c84bca33049c9d119601efd32f3745137b9a4b23eae7",
+    "lib/features/gallery/presentation/android_gallery_probe_screen.dart": "d14a60def4e262dab58eedee37ab74332bbf6c302327837763a3559d1071dc04",
+    "lib/features/gallery/presentation/filter_screen.dart": "d1eba6368b545cbb8ab758f10eb4cd661c8e66e7bf5e0d84ce79a8fdd2a21848",
+    "lib/features/gallery/presentation/gallery_permission_gate.dart": "566aa87619fcadee28416a37cbd3db18983b81b502b6f454ce593588597460fb",
+    "lib/features/gallery/presentation/gallery_permission_probe_screen.dart": "bb5cf4a56303c741ed8f7fa04058dd0c11a23315e8df39a701060744e40dfb97",
+    "lib/features/gallery/presentation/gallery_preview_screen.dart": "eac6dd1740e693641e86901a876ed4c3db2002f08984e929bd0c2ce9d91b358f",
+    "lib/features/gallery/presentation/gallery_repository_probe_screen.dart": "eb6ac025d153e3f75ce66c504250cf42b816dee4fd57b692a2f8450c70945bf7",
+    "lib/features/home/application/home_overview.dart": "94240fdf189d3e7e6f17721738a537beeddee956463be4c4aff2179a03d8a8ee",
+    "lib/features/home/presentation/home_screen.dart": "2dbc52eceb469ae25f7c6067eacdb2b543095029636cd2c016a84c112121e888",
+    "lib/features/settings/application/preferences_controller.dart": "9e77069d43e9f286eec61f92ccb7ad3beb15912d408505bd1611c2aa015c52b9",
+    "lib/features/settings/data/drift_preferences_repository.dart": "41e63579605ebacf735ca0af726fa24ea210adb1d8a34a15194931446c3074f9",
+    "lib/features/settings/domain/app_preferences.dart": "b20ee5e51657aff7132373d5f54fac13d1f86a28a7aa9d67cbfdf99e183a1d43",
+    "lib/features/settings/domain/preferences_repository.dart": "b4c9067c605976d69813896d43109e1c94eaa8300f62aa4c9687f6ec98877c33",
+    "lib/features/settings/preferences_providers.dart": "87090a38d1227bbd5f8e9be9da9242983ac1edefc803627c4439d713671f7e53",
+    "lib/features/settings/presentation/settings_screen.dart": "800bee4f8fd86a2f22e77636dacac0628cfe833cb3226386dff2ca3cf03cee92",
+    "lib/infrastructure/database/app_database.dart": "565c9d0763605ef670a2999a7cb591ebe602218d04d783664c17cc99781e893e",
+    "lib/infrastructure/database/app_database.g.dart": "deabe3c04a3da6b52715d9ec550f3269d3fd6b68308314bc9a2b972c1dbf745a",
+    "lib/infrastructure/database/bootstrap_database.dart": "ddf427fa8b1cfa4f459144763085ae5c041dac029f64a8d5322d2badd9da0f56",
+    "lib/infrastructure/database/bootstrap_database.g.dart": "aa75e55609f227e5235c4a906533f1aaa8c074b30ef0b0ee28c6263f07373943",
+    "lib/infrastructure/database/database_connection.dart": "74c2babdbbdc9a73e4a571526fe6f7b337ff986558b63ca0015669c9b20f0742",
+    "lib/infrastructure/database/database_converters.dart": "5759313b89345499e0768d7b1d99cf1ac9a28fb54d8e27efe4b7c36251385e11",
+    "lib/infrastructure/database/database_migrations.dart": "27b7cd5c93b0059f61d834026375b0287e939fd5d4faed4c05c3102a8835c2a6",
+    "lib/infrastructure/database/snapshot_staging_database.dart": "42e2540fad998caf578dc9e02a07e74ccfb0b32ff0ed696f227ece3d4a0a059d",
+    "lib/infrastructure/database/snapshot_staging_database.g.dart": "0de1bbcad9c7f209e6b33d6a281cca4ed92799e0006d6cc4e0af9e6b50a9b038",
+    "lib/infrastructure/database/tables/cleaning_sessions.dart": "72e0438d372e0e2bdadbe1eae194c91942df30b6f065bc854a7536675415c17e",
+    "lib/infrastructure/database/tables/decision_events.dart": "c4e80e88b77c456e23f6026b56014cffa6e4465b0495d7c6f65d2f733a742c8f",
+    "lib/infrastructure/database/tables/media_refs.dart": "e6fd4a79c5947e44179791c33985348c1705739489e839780290d5ec5a1e681f",
+    "lib/infrastructure/database/tables/session_items.dart": "ae132dec072e66423fedae52b936b4fb5d96b7f304aaf319623e81816e9ec2d1",
+    "lib/infrastructure/database/tables/settings.dart": "20bce24e74b125bf339fcdfa2e6364ae159b6ea9160b142487e53132abf21d81",
+    "lib/infrastructure/database/tables/trash_items.dart": "be4b18ab3d3846a2a02a57e36b0bda28c4241e64627443e64df6542b6a6a2d4a",
+    "lib/infrastructure/database/tables/trash_operations.dart": "c073de6400588f368c21a4b396273a30558fdf0bc1d37744147ae6a80e5a3d6c",
+    "lib/l10n/gallery_localizations.dart": "5ae14215489fba392b1a52ec8478ee7863e02f646bd5fcf78f78f46c7548ebcf",
+    "lib/l10n/gallery_localizations_en.dart": "c2bf49ecee718ae14d4b356e6f98737052db88ab4f81edaa7aee71568cb688f0",
+    "lib/l10n/gallery_localizations_tr.dart": "8a498dd4b5222cbad94ee762b2e50b5e34d7935338cfe17019a215a5ecdae7f5",
+    "lib/main.dart": "3025a6e845935051eb0210c9247e3346e67dd7221c3632904a2e97ee54fe714e",
+    "lib/main_android_gallery_spike.dart": "49cc84d44af076b74b06c9359aa17f3685872fa8b800338cb9a7d2728171a45a",
+    "lib/main_android_trash_bridge_probe.dart": "160cbcdb804d46d88db3d5bcfafe69ce68318d521b5560ae45fd32eada23eb39",
+    "lib/main_android_trash_spike.dart": "3445f6a95461e1f57c166b437830681331772f8b2214b289d18de6f68204f903",
+    "lib/main_design_system.dart": "a79f3a38c492729c91e934609ee4291d2462b3c2947f3ae090b41e1455ca4ab6",
+    "lib/main_gallery_repository_probe.dart": "36abc24791973b284bc3347291dbfc15afdd8fad2a86c5992bea47c39aa853f7",
+    "lib/main_permission_probe.dart": "146e6bae2d930c7636b52275e320e1ebc59269fe96c1320717f7efe156dac65b",
+    "lib/platform/trash_channel.dart": "7d28764aac22063b1db419e8c02c1e3fd27dc017e7bd302e722e77e011618e3a",
+    "lib/platform/trash_gateway_factory.dart": "936596520afa6d3b68befadb2f6029e6460308328faf68112a1e00dc6c3c2c0c",
+    "lib/shared/widgets/design_system_preview.dart": "57e29ed69509e02b07d2afc84a9f18917a7d83d0dc87fab9b156e660316e9d76",
+    "lib/shared/widgets/gallery_components.dart": "3fd425c22099f41139d50bb58a8fb16d41bfe593e444da7cfbac505f5b3c3b77",
+    "test_driver/eng28_profile_contract.dart": "285e5e51baa301bb222d04c4152a35473215e495cd03f1864aec03736b77e27a",
+    "test_driver/eng28_profile_driver.dart": "f237eb7216715820f6a0290167255c3f29ed6a36501c86baa36e40a6dc01ff5b"
+  },
+  "device": {
+    "model": "SM-A336E",
+    "manufacturer": "Samsung",
+    "android": "16",
+    "api": 36,
+    "abi": "arm64-v8a",
+    "MemTotalKiB": 5518072,
+    "fontScale": 1.1
+  },
+  "runs": {
+    "baseline-3": {
+      "status": "PASS",
+      "driver": {
+        "run": "baseline-3",
+        "exit": 0,
+        "seconds": 99.0,
+        "responseCount": 1,
+        "responseFile": "profile-response-1797235369757.json"
+      },
+      "responseSha256": "d03cce412d33c739d23d4a70b7b7078b59a01305ccb8f80c865a9510718828c7",
+      "artifactSha256": "e77c136ee9d2649e8a4320e037cb8a7c2e7f9d214dab05bce85f8aa1f6f5b08f",
+      "sourceManifestSha256": "023ce53e70ff1c62857662521b51d80d0c4323d3f089e21aafd996fcd89a2c30",
+      "context": {
+        "batteryLevel": 61,
+        "batteryTemperature": 297,
+        "MemAvailableKiB": 1455932,
+        "thermalStatus": 0,
+        "lowRamDeviceFlag": false,
+        "animatorScale": "null"
+      },
+      "after": {
+        "stayAwake": "0",
+        "animatorScale": "null",
+        "windowScale": "1.0",
+        "transitionScale": "1.0",
+        "fontScale": "1.1",
+        "batteryLevel": 62,
+        "batteryTemperature": 297,
+        "settingsRestored": true
+      },
+      "privacyAudit": {
+        "backupRulesLinked": true,
+        "cloudDirectoryExcluded": true,
+        "dataRulesLinked": true,
+        "databaseMarkerCount": 0,
+        "deviceTransferDirectoryExcluded": true,
+        "fixtureIdCount": 0,
+        "forbiddenPermissionCount": 0,
+        "inputsValid": true,
+        "internetPermissionCount": 0,
+        "legacyDirectoryExcluded": true,
+        "logLineCount": 151,
+        "logcatChecked": true,
+        "manifestPolicyPassed": true,
+        "mediaPathCount": 0,
+        "mediaUriCount": 0,
+        "passed": true,
+        "readOnly": true,
+        "releaseVariant": false,
+        "sensitiveLineCount": 0,
+        "syntheticCanaryCount": 0,
+        "eng28FixtureMarkerCount": 0
+      },
+      "eng28": {
+        "profileMode": true,
+        "syntheticOnly": true,
+        "resultMeasurement": "NOT RUN: no synthetic terminal result was seeded",
+        "fixtureCount": 300,
+        "warmupSwipes": 10,
+        "completedSwipes": 150,
+        "undoCount": 7,
+        "pngTemplateCount": 4,
+        "pngTemplateSizes": [
+          192,
+          384,
+          768,
+          1024
+        ],
+        "pngLargestWidth": 768,
+        "pngLargestHeight": 1024,
+        "framePhases": [
+          {
+            "phase": "warmup",
+            "frameCount": 367,
+            "elapsedUs": 4989927,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 367,
+              "p50": 2276,
+              "p90": 4047,
+              "p99": 7934,
+              "max": 9128,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 367,
+              "p50": 2492,
+              "p90": 3526,
+              "p99": 6840,
+              "max": 9442,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 367,
+              "p50": 5630,
+              "p90": 8498,
+              "p99": 12880,
+              "max": 16987,
+              "over16667": 1,
+              "overDisplayBudget": 1
+            }
+          },
+          {
+            "phase": "swipes_1_25",
+            "frameCount": 822,
+            "elapsedUs": 12568676,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 822,
+              "p50": 2445,
+              "p90": 3920,
+              "p99": 7249,
+              "max": 8529,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 822,
+              "p50": 2397,
+              "p90": 3521,
+              "p99": 6965,
+              "max": 8427,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 822,
+              "p50": 5846,
+              "p90": 8042,
+              "p99": 11369,
+              "max": 17083,
+              "over16667": 1,
+              "overDisplayBudget": 1
+            }
+          },
+          {
+            "phase": "swipes_26_75",
+            "frameCount": 1569,
+            "elapsedUs": 25154850,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 1569,
+              "p50": 2414,
+              "p90": 3932,
+              "p99": 6948,
+              "max": 10436,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 1569,
+              "p50": 2282,
+              "p90": 3570,
+              "p99": 6763,
+              "max": 11740,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 1569,
+              "p50": 5823,
+              "p90": 8161,
+              "p99": 11238,
+              "max": 19080,
+              "over16667": 1,
+              "overDisplayBudget": 1
+            }
+          },
+          {
+            "phase": "swipes_76_150",
+            "frameCount": 2339,
+            "elapsedUs": 37838936,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 2339,
+              "p50": 2562,
+              "p90": 3998,
+              "p99": 6768,
+              "max": 9838,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 2339,
+              "p50": 2190,
+              "p90": 3382,
+              "p99": 5768,
+              "max": 13491,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 2339,
+              "p50": 5766,
+              "p90": 8100,
+              "p99": 11138,
+              "max": 26563,
+              "over16667": 5,
+              "overDisplayBudget": 5
+            }
+          },
+          {
+            "phase": "review_navigation",
+            "frameCount": 90,
+            "elapsedUs": 306399,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 90,
+              "p50": 339,
+              "p90": 2992,
+              "p99": 11046,
+              "max": 11046,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 90,
+              "p50": 2278,
+              "p90": 3650,
+              "p99": 6643,
+              "max": 6643,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 90,
+              "p50": 5147,
+              "p90": 8991,
+              "p99": 19487,
+              "max": 19487,
+              "over16667": 1,
+              "overDisplayBudget": 1
+            }
+          }
+        ],
+        "checkpoints": [
+          {
+            "sequence": 1,
+            "phase": "warmup",
+            "encodedBytes": 5669,
+            "encodedEntries": 1,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 3145728,
+            "imageCacheEntries": 1,
+            "liveImages": 1,
+            "pendingImages": 0,
+            "rssBytes": 240979968,
+            "peakRssBytes": 270540800,
+            "done": false
+          },
+          {
+            "sequence": 2,
+            "phase": "swipes_25",
+            "encodedBytes": 11338,
+            "encodedEntries": 2,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 6291456,
+            "imageCacheEntries": 2,
+            "liveImages": 1,
+            "pendingImages": 0,
+            "rssBytes": 244674560,
+            "peakRssBytes": 296792064,
+            "done": false
+          },
+          {
+            "sequence": 3,
+            "phase": "swipes_75",
+            "encodedBytes": 11338,
+            "encodedEntries": 2,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 6291456,
+            "imageCacheEntries": 2,
+            "liveImages": 1,
+            "pendingImages": 0,
+            "rssBytes": 240828416,
+            "peakRssBytes": 308817920,
+            "done": false
+          },
+          {
+            "sequence": 4,
+            "phase": "swipes_150",
+            "encodedBytes": 56690,
+            "encodedEntries": 10,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 31457280,
+            "imageCacheEntries": 10,
+            "liveImages": 1,
+            "pendingImages": 0,
+            "rssBytes": 265248768,
+            "peakRssBytes": 308817920,
+            "done": false
+          },
+          {
+            "sequence": 5,
+            "phase": "after_navigation",
+            "encodedBytes": 0,
+            "encodedEntries": 0,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 0,
+            "imageCacheEntries": 0,
+            "liveImages": 0,
+            "pendingImages": 0,
+            "rssBytes": 230498304,
+            "peakRssBytes": 308817920,
+            "done": false
+          },
+          {
+            "sequence": 6,
+            "phase": "disposed",
+            "encodedBytes": 0,
+            "encodedEntries": 0,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 0,
+            "imageCacheEntries": 0,
+            "liveImages": 0,
+            "pendingImages": 0,
+            "rssBytes": 229007360,
+            "peakRssBytes": 308817920,
+            "done": true
+          }
+        ],
+        "latencies": {
+          "startupUs": 320390,
+          "snapshotPreparationUs": 526358,
+          "reviewNavigationUs": 306394,
+          "gestureToCommitUs": {
+            "sampleCount": 150,
+            "p50": 421811,
+            "p90": 425291,
+            "p99": 440542,
+            "max": 441870,
+            "over16667": 150,
+            "overDisplayBudget": 150
+          },
+          "gestureToReadyUs": {
+            "sampleCount": 150,
+            "p50": 485556,
+            "p90": 487372,
+            "p99": 504209,
+            "max": 504629,
+            "over16667": 150,
+            "overDisplayBudget": 150
+          },
+          "undoToReadyUs": {
+            "sampleCount": 7,
+            "p50": 101013,
+            "p90": 132945,
+            "p99": 132945,
+            "max": 132945,
+            "over16667": 7,
+            "overDisplayBudget": 7
+          }
+        },
+        "refreshRateHz": 60.0,
+        "viewportWidth": 384.0,
+        "viewportHeight": 853.3333333333334,
+        "devicePixelRatio": 2.8125,
+        "disableAnimations": false,
+        "thumbnailReads": 175,
+        "pageReads": 8,
+        "permissionMutationCalls": 0,
+        "nativeBoundaryCalls": 0,
+        "trashCalls": 0,
+        "widgetResults": 1,
+        "widgetFailures": 0
+      },
+      "vmMemory": {
+        "completed": true,
+        "error": false,
+        "samples": [
+          {
+            "sequence": 1,
+            "phase": "warmup",
+            "heapBytes": 20561792,
+            "externalBytes": 15072,
+            "heapCapacity": 23191552
+          },
+          {
+            "sequence": 2,
+            "phase": "swipes_25",
+            "heapBytes": 21589584,
+            "externalBytes": 15232,
+            "heapCapacity": 23191552
+          },
+          {
+            "sequence": 3,
+            "phase": "swipes_75",
+            "heapBytes": 18781424,
+            "externalBytes": 7840,
+            "heapCapacity": 21618688
+          },
+          {
+            "sequence": 4,
+            "phase": "swipes_150",
+            "heapBytes": 17820816,
+            "externalBytes": 4896,
+            "heapCapacity": 18997248
+          },
+          {
+            "sequence": 5,
+            "phase": "after_navigation",
+            "heapBytes": 19185488,
+            "externalBytes": 13120,
+            "heapCapacity": 21094400
+          },
+          {
+            "sequence": 6,
+            "phase": "disposed",
+            "heapBytes": 20298576,
+            "externalBytes": 11328,
+            "heapCapacity": 22667264
+          }
+        ]
+      }
+    },
+    "baseline-4": {
+      "status": "PASS",
+      "driver": {
+        "run": "baseline-4",
+        "exit": 0,
+        "seconds": 103.2,
+        "responseCount": 1,
+        "responseFile": "profile-response-1797235821570.json"
+      },
+      "responseSha256": "0cdd9bcc197c814e1ea1329bd00f7c8b9e582d35923aa4717c870f62198bcb06",
+      "artifactSha256": "e77c136ee9d2649e8a4320e037cb8a7c2e7f9d214dab05bce85f8aa1f6f5b08f",
+      "sourceManifestSha256": "023ce53e70ff1c62857662521b51d80d0c4323d3f089e21aafd996fcd89a2c30",
+      "context": {
+        "batteryLevel": 64,
+        "batteryTemperature": 310,
+        "MemAvailableKiB": 1632404,
+        "thermalStatus": 0,
+        "lowRamDeviceFlag": false,
+        "animatorScale": "null",
+        "transitionScale": "1.0"
+      },
+      "after": {
+        "stayAwake": "0",
+        "animatorScale": "null",
+        "windowScale": "1.0",
+        "transitionScale": "1.0",
+        "fontScale": "1.1",
+        "batteryLevel": 65,
+        "batteryTemperature": 315,
+        "settingsRestored": true
+      },
+      "privacyAudit": {
+        "backupRulesLinked": true,
+        "cloudDirectoryExcluded": true,
+        "dataRulesLinked": true,
+        "databaseMarkerCount": 0,
+        "deviceTransferDirectoryExcluded": true,
+        "fixtureIdCount": 0,
+        "forbiddenPermissionCount": 0,
+        "inputsValid": true,
+        "internetPermissionCount": 0,
+        "legacyDirectoryExcluded": true,
+        "logLineCount": 151,
+        "logcatChecked": true,
+        "manifestPolicyPassed": true,
+        "mediaPathCount": 0,
+        "mediaUriCount": 0,
+        "passed": true,
+        "readOnly": true,
+        "releaseVariant": false,
+        "sensitiveLineCount": 0,
+        "syntheticCanaryCount": 0,
+        "eng28FixtureMarkerCount": 0
+      },
+      "eng28": {
+        "profileMode": true,
+        "syntheticOnly": true,
+        "resultMeasurement": "NOT RUN: no synthetic terminal result was seeded",
+        "fixtureCount": 300,
+        "warmupSwipes": 10,
+        "completedSwipes": 150,
+        "undoCount": 7,
+        "pngTemplateCount": 4,
+        "pngTemplateSizes": [
+          192,
+          384,
+          768,
+          1024
+        ],
+        "pngLargestWidth": 768,
+        "pngLargestHeight": 1024,
+        "framePhases": [
+          {
+            "phase": "warmup",
+            "frameCount": 388,
+            "elapsedUs": 5309000,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 388,
+              "p50": 2467,
+              "p90": 4003,
+              "p99": 8749,
+              "max": 9579,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 388,
+              "p50": 2544,
+              "p90": 3552,
+              "p99": 7764,
+              "max": 10308,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 388,
+              "p50": 6358,
+              "p90": 9183,
+              "p99": 13161,
+              "max": 13791,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            }
+          },
+          {
+            "phase": "swipes_1_25",
+            "frameCount": 884,
+            "elapsedUs": 13505115,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 884,
+              "p50": 2639,
+              "p90": 4173,
+              "p99": 8457,
+              "max": 10189,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 884,
+              "p50": 2505,
+              "p90": 3438,
+              "p99": 9634,
+              "max": 10304,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 884,
+              "p50": 6805,
+              "p90": 9398,
+              "p99": 13248,
+              "max": 14867,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            }
+          },
+          {
+            "phase": "swipes_26_75",
+            "frameCount": 1648,
+            "elapsedUs": 26350069,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 1648,
+              "p50": 2613,
+              "p90": 4064,
+              "p99": 8394,
+              "max": 10855,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 1648,
+              "p50": 2415,
+              "p90": 3262,
+              "p99": 8514,
+              "max": 12911,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 1648,
+              "p50": 6590,
+              "p90": 9127,
+              "p99": 13017,
+              "max": 16897,
+              "over16667": 2,
+              "overDisplayBudget": 2
+            }
+          },
+          {
+            "phase": "swipes_76_150",
+            "frameCount": 2485,
+            "elapsedUs": 40455922,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 2485,
+              "p50": 2677,
+              "p90": 4229,
+              "p99": 8384,
+              "max": 9900,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 2485,
+              "p50": 2478,
+              "p90": 3329,
+              "p99": 9005,
+              "max": 11515,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 2485,
+              "p50": 6902,
+              "p90": 9365,
+              "p99": 13152,
+              "max": 19392,
+              "over16667": 2,
+              "overDisplayBudget": 2
+            }
+          },
+          {
+            "phase": "review_navigation",
+            "frameCount": 89,
+            "elapsedUs": 353665,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 89,
+              "p50": 445,
+              "p90": 4131,
+              "p99": 13380,
+              "max": 13380,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 89,
+              "p50": 3020,
+              "p90": 3635,
+              "p99": 6588,
+              "max": 6588,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 89,
+              "p50": 5727,
+              "p90": 10462,
+              "p99": 18166,
+              "max": 18166,
+              "over16667": 2,
+              "overDisplayBudget": 2
+            }
+          }
+        ],
+        "checkpoints": [
+          {
+            "sequence": 1,
+            "phase": "warmup",
+            "encodedBytes": 22676,
+            "encodedEntries": 4,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 12582912,
+            "imageCacheEntries": 4,
+            "liveImages": 1,
+            "pendingImages": 0,
+            "rssBytes": 237109248,
+            "peakRssBytes": 267419648,
+            "done": false
+          },
+          {
+            "sequence": 2,
+            "phase": "swipes_25",
+            "encodedBytes": 11338,
+            "encodedEntries": 2,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 6291456,
+            "imageCacheEntries": 2,
+            "liveImages": 1,
+            "pendingImages": 0,
+            "rssBytes": 239648768,
+            "peakRssBytes": 282124288,
+            "done": false
+          },
+          {
+            "sequence": 3,
+            "phase": "swipes_75",
+            "encodedBytes": 17007,
+            "encodedEntries": 3,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 9437184,
+            "imageCacheEntries": 3,
+            "liveImages": 1,
+            "pendingImages": 0,
+            "rssBytes": 237281280,
+            "peakRssBytes": 309149696,
+            "done": false
+          },
+          {
+            "sequence": 4,
+            "phase": "swipes_150",
+            "encodedBytes": 17007,
+            "encodedEntries": 3,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 9437184,
+            "imageCacheEntries": 3,
+            "liveImages": 1,
+            "pendingImages": 0,
+            "rssBytes": 240906240,
+            "peakRssBytes": 309149696,
+            "done": false
+          },
+          {
+            "sequence": 5,
+            "phase": "after_navigation",
+            "encodedBytes": 0,
+            "encodedEntries": 0,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 0,
+            "imageCacheEntries": 0,
+            "liveImages": 0,
+            "pendingImages": 0,
+            "rssBytes": 230965248,
+            "peakRssBytes": 309149696,
+            "done": false
+          },
+          {
+            "sequence": 6,
+            "phase": "disposed",
+            "encodedBytes": 0,
+            "encodedEntries": 0,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 0,
+            "imageCacheEntries": 0,
+            "liveImages": 0,
+            "pendingImages": 0,
+            "rssBytes": 229871616,
+            "peakRssBytes": 309149696,
+            "done": true
+          }
+        ],
+        "latencies": {
+          "startupUs": 261830,
+          "snapshotPreparationUs": 355049,
+          "reviewNavigationUs": 353659,
+          "gestureToCommitUs": {
+            "sampleCount": 150,
+            "p50": 441814,
+            "p90": 446806,
+            "p99": 455724,
+            "max": 456460,
+            "over16667": 150,
+            "overDisplayBudget": 150
+          },
+          "gestureToReadyUs": {
+            "sampleCount": 150,
+            "p50": 518725,
+            "p90": 526721,
+            "p99": 538420,
+            "max": 540175,
+            "over16667": 150,
+            "overDisplayBudget": 150
+          },
+          "undoToReadyUs": {
+            "sampleCount": 7,
+            "p50": 134849,
+            "p90": 168083,
+            "p99": 168083,
+            "max": 168083,
+            "over16667": 7,
+            "overDisplayBudget": 7
+          }
+        },
+        "refreshRateHz": 60.0,
+        "viewportWidth": 384.0,
+        "viewportHeight": 853.3333333333334,
+        "devicePixelRatio": 2.8125,
+        "disableAnimations": false,
+        "thumbnailReads": 168,
+        "pageReads": 8,
+        "permissionMutationCalls": 0,
+        "nativeBoundaryCalls": 0,
+        "trashCalls": 0,
+        "widgetResults": 1,
+        "widgetFailures": 0
+      },
+      "vmMemory": {
+        "completed": true,
+        "error": false,
+        "samples": [
+          {
+            "sequence": 1,
+            "phase": "warmup",
+            "heapBytes": 19987760,
+            "externalBytes": 12256,
+            "heapCapacity": 22142976
+          },
+          {
+            "sequence": 2,
+            "phase": "swipes_25",
+            "heapBytes": 19745424,
+            "externalBytes": 9952,
+            "heapCapacity": 21094400
+          },
+          {
+            "sequence": 3,
+            "phase": "swipes_75",
+            "heapBytes": 22492816,
+            "externalBytes": 20064,
+            "heapCapacity": 24764416
+          },
+          {
+            "sequence": 4,
+            "phase": "swipes_150",
+            "heapBytes": 21142336,
+            "externalBytes": 13632,
+            "heapCapacity": 22142976
+          },
+          {
+            "sequence": 5,
+            "phase": "after_navigation",
+            "heapBytes": 21945600,
+            "externalBytes": 17248,
+            "heapCapacity": 23715840
+          },
+          {
+            "sequence": 6,
+            "phase": "disposed",
+            "heapBytes": 23072208,
+            "externalBytes": 15456,
+            "heapCapacity": 24764416
+          }
+        ]
+      }
+    },
+    "reduced-motion-2": {
+      "status": "PASS",
+      "driver": {
+        "run": "reduced-motion-2",
+        "exit": 0,
+        "seconds": 71.7,
+        "responseCount": 1,
+        "responseFile": "profile-response-1797235676127.json"
+      },
+      "responseSha256": "3fcd0a1edc7ea7f890aa20026a7bf28bfd36463b8f8a8b090bbcd1508c5353bc",
+      "artifactSha256": "e77c136ee9d2649e8a4320e037cb8a7c2e7f9d214dab05bce85f8aa1f6f5b08f",
+      "sourceManifestSha256": "023ce53e70ff1c62857662521b51d80d0c4323d3f089e21aafd996fcd89a2c30",
+      "context": {
+        "batteryLevel": 63,
+        "batteryTemperature": 298,
+        "MemAvailableKiB": 1788924,
+        "thermalStatus": 0,
+        "lowRamDeviceFlag": false,
+        "animatorScale": "null",
+        "transitionScale": "0"
+      },
+      "after": {
+        "stayAwake": "0",
+        "animatorScale": "null",
+        "windowScale": "1.0",
+        "transitionScale": "1.0",
+        "fontScale": "1.1",
+        "batteryLevel": 63,
+        "batteryTemperature": 306,
+        "settingsRestored": true
+      },
+      "privacyAudit": {
+        "backupRulesLinked": true,
+        "cloudDirectoryExcluded": true,
+        "dataRulesLinked": true,
+        "databaseMarkerCount": 0,
+        "deviceTransferDirectoryExcluded": true,
+        "fixtureIdCount": 0,
+        "forbiddenPermissionCount": 0,
+        "inputsValid": true,
+        "internetPermissionCount": 0,
+        "legacyDirectoryExcluded": true,
+        "logLineCount": 152,
+        "logcatChecked": true,
+        "manifestPolicyPassed": true,
+        "mediaPathCount": 0,
+        "mediaUriCount": 0,
+        "passed": true,
+        "readOnly": true,
+        "releaseVariant": false,
+        "sensitiveLineCount": 0,
+        "syntheticCanaryCount": 0,
+        "eng28FixtureMarkerCount": 0
+      },
+      "eng28": {
+        "profileMode": true,
+        "syntheticOnly": true,
+        "resultMeasurement": "NOT RUN: no synthetic terminal result was seeded",
+        "fixtureCount": 300,
+        "warmupSwipes": 10,
+        "completedSwipes": 150,
+        "undoCount": 7,
+        "pngTemplateCount": 4,
+        "pngTemplateSizes": [
+          192,
+          384,
+          768,
+          1024
+        ],
+        "pngLargestWidth": 768,
+        "pngLargestHeight": 1024,
+        "framePhases": [
+          {
+            "phase": "warmup",
+            "frameCount": 268,
+            "elapsedUs": 3217434,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 268,
+              "p50": 1239,
+              "p90": 3554,
+              "p99": 8447,
+              "max": 9301,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 268,
+              "p50": 2488,
+              "p90": 3190,
+              "p99": 6397,
+              "max": 10521,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 268,
+              "p50": 4848,
+              "p90": 8303,
+              "p99": 14453,
+              "max": 21804,
+              "over16667": 1,
+              "overDisplayBudget": 1
+            }
+          },
+          {
+            "phase": "swipes_1_25",
+            "frameCount": 565,
+            "elapsedUs": 8230778,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 565,
+              "p50": 2299,
+              "p90": 4503,
+              "p99": 9113,
+              "max": 9663,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 565,
+              "p50": 2536,
+              "p90": 3652,
+              "p99": 6089,
+              "max": 9389,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 565,
+              "p50": 6091,
+              "p90": 9056,
+              "p99": 13745,
+              "max": 14623,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            }
+          },
+          {
+            "phase": "swipes_26_75",
+            "frameCount": 1092,
+            "elapsedUs": 16980998,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 1092,
+              "p50": 2427,
+              "p90": 5071,
+              "p99": 8700,
+              "max": 10799,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 1092,
+              "p50": 2391,
+              "p90": 3116,
+              "p99": 5260,
+              "max": 11065,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 1092,
+              "p50": 6166,
+              "p90": 9402,
+              "p99": 14322,
+              "max": 24646,
+              "over16667": 4,
+              "overDisplayBudget": 4
+            }
+          },
+          {
+            "phase": "swipes_76_150",
+            "frameCount": 1609,
+            "elapsedUs": 25768959,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 1609,
+              "p50": 2569,
+              "p90": 5478,
+              "p99": 9288,
+              "max": 10626,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 1609,
+              "p50": 2435,
+              "p90": 3178,
+              "p99": 4025,
+              "max": 8474,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 1609,
+              "p50": 6352,
+              "p90": 9504,
+              "p99": 13629,
+              "max": 30169,
+              "over16667": 2,
+              "overDisplayBudget": 2
+            }
+          },
+          {
+            "phase": "review_navigation",
+            "frameCount": 96,
+            "elapsedUs": 342410,
+            "displayBudgetUs": 16666.666666666668,
+            "buildUs": {
+              "sampleCount": 96,
+              "p50": 389,
+              "p90": 2290,
+              "p99": 12561,
+              "max": 12561,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "rasterUs": {
+              "sampleCount": 96,
+              "p50": 2491,
+              "p90": 3533,
+              "p99": 4922,
+              "max": 4922,
+              "over16667": 0,
+              "overDisplayBudget": 0
+            },
+            "totalSpanUs": {
+              "sampleCount": 96,
+              "p50": 4545,
+              "p90": 7349,
+              "p99": 17284,
+              "max": 17284,
+              "over16667": 2,
+              "overDisplayBudget": 2
+            }
+          }
+        ],
+        "checkpoints": [
+          {
+            "sequence": 1,
+            "phase": "warmup",
+            "encodedBytes": 11338,
+            "encodedEntries": 2,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 6291456,
+            "imageCacheEntries": 2,
+            "liveImages": 0,
+            "pendingImages": 0,
+            "rssBytes": 238206976,
+            "peakRssBytes": 254296064,
+            "done": false
+          },
+          {
+            "sequence": 2,
+            "phase": "swipes_25",
+            "encodedBytes": 11338,
+            "encodedEntries": 2,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 6291456,
+            "imageCacheEntries": 2,
+            "liveImages": 0,
+            "pendingImages": 0,
+            "rssBytes": 235745280,
+            "peakRssBytes": 254296064,
+            "done": false
+          },
+          {
+            "sequence": 3,
+            "phase": "swipes_75",
+            "encodedBytes": 17007,
+            "encodedEntries": 3,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 9437184,
+            "imageCacheEntries": 3,
+            "liveImages": 0,
+            "pendingImages": 0,
+            "rssBytes": 236621824,
+            "peakRssBytes": 286150656,
+            "done": false
+          },
+          {
+            "sequence": 4,
+            "phase": "swipes_150",
+            "encodedBytes": 11338,
+            "encodedEntries": 2,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 6291456,
+            "imageCacheEntries": 2,
+            "liveImages": 0,
+            "pendingImages": 0,
+            "rssBytes": 238030848,
+            "peakRssBytes": 286150656,
+            "done": false
+          },
+          {
+            "sequence": 5,
+            "phase": "after_navigation",
+            "encodedBytes": 0,
+            "encodedEntries": 0,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 0,
+            "imageCacheEntries": 0,
+            "liveImages": 0,
+            "pendingImages": 0,
+            "rssBytes": 240861184,
+            "peakRssBytes": 286150656,
+            "done": false
+          },
+          {
+            "sequence": 6,
+            "phase": "disposed",
+            "encodedBytes": 0,
+            "encodedEntries": 0,
+            "active": 0,
+            "pending": 0,
+            "imageCacheBytes": 0,
+            "imageCacheEntries": 0,
+            "liveImages": 0,
+            "pendingImages": 0,
+            "rssBytes": 236294144,
+            "peakRssBytes": 286150656,
+            "done": true
+          }
+        ],
+        "latencies": {
+          "startupUs": 233212,
+          "snapshotPreparationUs": 300773,
+          "reviewNavigationUs": 342404,
+          "gestureToCommitUs": {
+            "sampleCount": 150,
+            "p50": 242795,
+            "p90": 259940,
+            "p99": 264310,
+            "max": 265723,
+            "over16667": 150,
+            "overDisplayBudget": 150
+          },
+          "gestureToReadyUs": {
+            "sampleCount": 150,
+            "p50": 319160,
+            "p90": 337778,
+            "p99": 354732,
+            "max": 354866,
+            "over16667": 150,
+            "overDisplayBudget": 150
+          },
+          "undoToReadyUs": {
+            "sampleCount": 7,
+            "p50": 123214,
+            "p90": 168408,
+            "p99": 168408,
+            "max": 168408,
+            "over16667": 7,
+            "overDisplayBudget": 7
+          }
+        },
+        "refreshRateHz": 60.0,
+        "viewportWidth": 384.0,
+        "viewportHeight": 853.3333333333334,
+        "devicePixelRatio": 2.8125,
+        "disableAnimations": true,
+        "thumbnailReads": 171,
+        "pageReads": 7,
+        "permissionMutationCalls": 0,
+        "nativeBoundaryCalls": 0,
+        "trashCalls": 0,
+        "widgetResults": 1,
+        "widgetFailures": 0
+      },
+      "vmMemory": {
+        "completed": true,
+        "error": false,
+        "samples": [
+          {
+            "sequence": 1,
+            "phase": "warmup",
+            "heapBytes": 22988432,
+            "externalBytes": 26016,
+            "heapCapacity": 24764416
+          },
+          {
+            "sequence": 2,
+            "phase": "swipes_25",
+            "heapBytes": 20172096,
+            "externalBytes": 11584,
+            "heapCapacity": 21618688
+          },
+          {
+            "sequence": 3,
+            "phase": "swipes_75",
+            "heapBytes": 18965264,
+            "externalBytes": 6816,
+            "heapCapacity": 20570112
+          },
+          {
+            "sequence": 4,
+            "phase": "swipes_150",
+            "heapBytes": 17975744,
+            "externalBytes": 5728,
+            "heapCapacity": 19521536
+          },
+          {
+            "sequence": 5,
+            "phase": "after_navigation",
+            "heapBytes": 21102704,
+            "externalBytes": 16160,
+            "heapCapacity": 24764416
+          },
+          {
+            "sequence": 6,
+            "phase": "disposed",
+            "heapBytes": 17385440,
+            "externalBytes": 5056,
+            "heapCapacity": 20045824
+          }
+        ]
+      }
+    }
+  },
+  "failedPreparation": [
+    {
+      "run": "baseline-1",
+      "driverExit": 1,
+      "reason": "test read initial empty GoRouter matches; fixed"
+    },
+    {
+      "run": "baseline-2",
+      "driverExit": 1,
+      "reason": "test evaluated last finder before matching text rendered; fixed"
+    },
+    {
+      "run": "reduced-motion-1",
+      "driverExit": 0,
+      "modeAccepted": false,
+      "reason": "animator scale alone did not enable Flutter disableAnimations; excluded from reduced-motion evidence"
+    }
+  ],
+  "gradleGuards": [
+    {
+      "guard": "wrong-target",
+      "exit": 1,
+      "expectedSuccess": false,
+      "passed": true,
+      "seconds": 29.2
+    },
+    {
+      "guard": "missing-opt-in",
+      "exit": 1,
+      "expectedSuccess": false,
+      "passed": true,
+      "seconds": 8.8
+    },
+    {
+      "guard": "relative-alias",
+      "exit": 1,
+      "expectedSuccess": false,
+      "passed": true,
+      "seconds": 8.5
+    },
+    {
+      "guard": "absolute-alias",
+      "exit": 1,
+      "expectedSuccess": false,
+      "passed": true,
+      "seconds": 9.4
+    },
+    {
+      "guard": "invalid-opt-in",
+      "exit": 1,
+      "expectedSuccess": false,
+      "passed": true,
+      "seconds": 9.0
+    },
+    {
+      "guard": "mixed-eng19",
+      "exit": 1,
+      "expectedSuccess": false,
+      "passed": true,
+      "seconds": 8.8
+    },
+    {
+      "guard": "mixed-eng27",
+      "exit": 1,
+      "expectedSuccess": false,
+      "passed": true,
+      "seconds": 9.2
+    },
+    {
+      "guard": "release-disabled",
+      "exit": 1,
+      "expectedSuccess": false,
+      "passed": true,
+      "seconds": 14.2
+    },
+    {
+      "guard": "normal-config",
+      "exit": 0,
+      "expectedSuccess": true,
+      "passed": true,
+      "seconds": 20.7
+    },
+    {
+      "guard": "profile-config",
+      "exit": 0,
+      "expectedSuccess": true,
+      "passed": true,
+      "seconds": 19.9
+    }
+  ],
+  "nativeTests": {
+    "passed": 40,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "normalDebug": {
+    "package": "test.gallerycleaner.gallery_cleaner",
+    "matchesNormal": true,
+    "sha256": "4eb71faff179b73af66d24d58e1292254b5186121de44b295363ad7da60d851a",
+    "installed": false
+  },
+  "originalApplication": {
+    "replaced": false,
+    "privateStateCompared": true,
+    "unchanged": true,
+    "fixedTargetCount": 3,
+    "fileCount": 6,
+    "byteCount": 277290
+  },
+  "limits": [
+    "Generated PNGs and fake media repository; no real MediaStore/photo_manager/Glide thumbnail performance.",
+    "Frame callback includes 1.2 second drain outside action elapsedUs. Do not calculate FPS from frameCount/elapsedUs.",
+    "totalSpan budget exceedances are not direct dropped-frame counts.",
+    "VM memory covers main isolate; process RSS differs from heap/decoded/encoded counters and GPU totals.",
+    "Six checkpoints without forced GC do not establish absence of a memory leak.",
+    "Real cold-start, Result/populated History, 50k device decode, low-RAM stress and thermal throttling: NOT RUN.",
+    "iOS: BLOCKED; native/full-app trash/release gates remain closed."
+  ],
+  "cleanCheckout": [
+    {
+      "step": "pub-get",
+      "exit": 0,
+      "seconds": 9.4
+    },
+    {
+      "step": "build-runner",
+      "exit": 0,
+      "seconds": 77.3
+    },
+    {
+      "step": "gen-l10n",
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "step": "format",
+      "exit": 0,
+      "seconds": 1.3
+    },
+    {
+      "step": "analyze",
+      "exit": 0,
+      "seconds": 9.7
+    },
+    {
+      "step": "host-tests",
+      "exit": 0,
+      "seconds": 86.6
+    },
+    {
+      "step": "design-tokens",
+      "exit": 0,
+      "seconds": 3.1
+    },
+    {
+      "step": "privacy-tests",
+      "exit": 0,
+      "seconds": 0.4
+    }
+  ],
+  "cleanState": {
+    "step": "clean-content",
+    "diffExit": 0,
+    "statusEmpty": true,
+    "initialStatOnlyFiles": 3,
+    "normalizedGeneratedBlobHashesMatched": true,
+    "indexContentChanged": false
+  },
+  "cleanup": {
+    "testApplicationStopped": true,
+    "returnedToHome": true,
+    "originalFinalComparisonPassed": true,
+    "temporarySettingsRestored": true
+  }
+}

@@ -998,7 +998,7 @@ yeni commit'in temiz checkout doğrulaması henüz yoktur.
 
 ## ENG-28 — Performans optimizasyonu
 
-**Planlanan gün:** 28 | **Bağımlılık:** ENG-27 | **Branch:** `feature/eng28` | **Durum:** HOST 50K ölçümü PASS; gerçek cihaz profile/frame/memory açık — #29
+**Planlanan gün:** 28 | **Bağımlılık:** ENG-27 | **Branch:** `feature/eng-28` | **Durum:** HOST 50K ve Android sentetik PNG profile/frame/memory 3 koşu PASS; gerçek galeri, Result/dolu History ve düşük RAM kabulü açık — #29. [Ölçüm ve sınırlar](performance.md).
 
 **Amaç:** Büyük galeride akıcı ve düşük kaynak tüketimli deneyim sağla.
 
