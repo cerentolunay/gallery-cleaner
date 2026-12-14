@@ -42,7 +42,7 @@ class GalleryPermissionProbeScreen extends ConsumerWidget {
       Text('Foreground: ${state.foreground}'),
       Text('Action in flight: ${state.actionInFlight}'),
       if (state.access?.supported == false)
-        const Text('Android adapter only. Platform unsupported.'),
+        const Text('Photo permission testing is unavailable on this platform.'),
       if (state.problem != null)
         Text('Permission operation unavailable: ${state.problem!.name}'),
       if (accessible) ...[

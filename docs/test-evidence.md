@@ -1289,3 +1289,47 @@ integration_test/android_eng21_review_test.dart --use-existing-app=PRIVATE_VM_UR
 ile sonuç kontratı doğrulandı. Özel VM bağlantısı ve cihaz seri numarası
 belgeye konulmaz. Testten sonra mevcut normal uygulama açıldı; normal APK/veri
 üzerine kurulum yapılmadı. [Sayısal cihaz kanıtı](evidence/eng21-ui-android.json).
+## ENG-08 iOS izin hazırlığı · 14 Aralık 2026
+
+Windows çalışması ayrı `feature/eng-08-ios` dalında. Pinned photo_manager
+3.12.0 üzerinden iOS readWrite izin adaptörü yalnız debug iOS
+`lib/main_permission_probe.dart` hedefinde bağlandı. Normal uygulamanın
+iOS izin ve taşıma kapıları mevcut destek durumunu korur. Test hedefi
+galeri listelemez, thumbnail okumaz ve PhotoKit yazma çağrısı yapmaz.
+
+- İzin durumu okunurken sistem penceresi açılmaz. iOS ilk isteği yalnız
+  açık kullanıcı eyleminde ve karar verilmemiş durumda gönderir.
+  Ret sonrasında uygulama ayarları kullanılır.
+- Sınırlı seçim düğmesi taze limited kontrolü ister. İşletim sistemi
+  seçiciyi sunar. Adaptör fotoğraf referanslarını saklamaz veya loglamaz.
+- Info.plist, TR/EN kullanım açıklaması ve uygulamanın kendi sınırlı seçim
+  düğmesi için otomatik limited uyarısını kapatan Apple anahtarı eklendi.
+- Kilitli offline pub get, build_runner, gen-l10n, format ve token kontrolü PASS. İlk analizde blok biçimi uyarısı düzeltildi, son analiz temiz. Tam Flutter regresyonu **856/856 PASS**. Generated ve lockfile içerik farkı yok.
+- Hedefli dört dosyada 44/44 Windows Flutter testi PASS. Native kanal
+  cevapları taklittir. Gerçek iOS derleme, sistem dili, picker sonucu ve
+  ayarlardan dönüş bu oturumda NOT RUN, yerel ortam Mac olmadan BLOCKED.
+
+### Mac ve iPhone SE ile doğrulama
+
+1. Mac'te bu dalı aç, repo Flutter 3.44.0 ile `flutter doctor -v`,
+   `xcodebuild -version`, `flutter pub get --enforce-lockfile` ve
+   `flutter devices` çalıştır. Xcode'un iPhone iOS 27.2.1 sürümüyle
+   uyumunu Xcode'da doğrula.
+2. `flutter build ios --debug --no-codesign --target lib/main_permission_probe.dart`
+   ile izin hedefini imzasız derle. Sistem izin metninin TR/EN kaynaklarının
+   gerçekten uygulama paketine girdiğini kontrol et.
+3. Test kurulumu için ekipten signing yetkisi al. iPhone'u Mac'e veri
+   kablosuyla bağla, güven ve Developer Mode adımlarını tamamla. Xcode'da
+   kendi Apple hesabının Personal Team'i ile yalnız geliştirme imzası kullan.
+   Mevcut uygulama kimliğini rastgele değiştirme. Kurulacak hedefin başka
+   Gallery Cleaner uygulamasını veya test kaydını ezmediğini kontrol et.
+4. `flutter run --debug --target lib/main_permission_probe.dart -d DEVICE_ID`
+   ile izin ekranını aç. Başlangıçta pencere yok ve erişim kapalı olmalı.
+   Açık istekle önce ret, sonra Ayarlar üzerinden sınırlı izin, sınırlı seçim
+   güncellemesi, tam izin ve Ayarlar'dan iptal/uygulamaya dönüşü kontrol et.
+   Galeri testinde yalnız üretilmiş geometrik görselleri seç.
+5. Gerçek cihaz sonucu, iOS ve kaynak commit bilgisiyle kaydedilir.
+   #8 ve #9 iPhone doğrulaması bekler. Çöp kutusu davranışı #8/#21 altında
+   ayrı cihaz kanıtı ister.
+
+[Apple Fotoğraflar izin rehberi](https://developer.apple.com/documentation/photokit/delivering-an-enhanced-privacy-experience-in-your-photos-app)
