@@ -73,7 +73,6 @@ class ReviewHarness {
           home: ReviewScreen(
             sessionId: 'decision-fixture-session',
             onBack: (_) => backs++,
-            onUndone: () => backs++,
           ),
         ),
       ),

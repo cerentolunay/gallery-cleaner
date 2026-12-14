@@ -94,12 +94,15 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String get swpAction3 => 'Geri al';
 
   @override
+  String get swipeGestureHelp => 'Sola kaydır, aday yap. Sağa kaydır, tut.';
+
+  @override
   String get candidateHelp =>
       'Fotoğraf, adayları inceleyip çöp kutusuna taşımayı onaylayana kadar galerinde kalır.';
 
   @override
   String get favoriteExplanation =>
-      'Bu fotoğraf galeride kalp/yıldız ile favori işaretlenmiş. Yanlışlıkla silme listesine girmesini önlemek için aday seçimi kapalı. Tut veya sağa kaydır ile devam et.';
+      'Bu fotoğraf favorilerinde. Galerinde tutmak için sağa kaydır.';
 
   @override
   String get photoPreviewUnavailable => 'Önizleme kullanılamıyor';
@@ -796,7 +799,7 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
   @override
   String get welcomeControls =>
-      'Sağa kaydırarak veya Tut düğmesiyle fotoğrafı sakla. Sola kaydırarak veya Aday düğmesiyle inceleme listesine ekle. Taşıma öncesinde Geri al ile kararını değiştirebilirsin.';
+      'Fotoğrafı tutmak için sağa, aday listesine eklemek için sola kaydır. Son kararını değiştirmek için fotoğraf ekranındaki geri al okunu kullan.';
 
   @override
   String reviewSummary(int count, int bytes, int unknown) {
@@ -813,7 +816,7 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   }
 
   @override
-  String get reviewPrepare => 'Seçimi kontrol et';
+  String get reviewPrepare => 'Çöp kutusuna taşı';
 
   @override
   String reviewSelection(int count, int protected, int missing) {

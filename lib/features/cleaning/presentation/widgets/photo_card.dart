@@ -1,8 +1,7 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../l10n/gallery_localizations.dart';
@@ -262,7 +261,7 @@ class _PhotoCardState extends State<PhotoCard>
                 ? widget.aspectRatio
                 : 1;
             final height = (_width / ratio).clamp(180.0, 440.0);
-            return Semantics(
+            final surface = Semantics(
               customSemanticsActions: actions,
               child: GestureDetector(
                 key: const ValueKey('swipe-gesture'),
@@ -351,6 +350,36 @@ class _PhotoCardState extends State<PhotoCard>
                 ),
               ),
             );
+            return CallbackShortcuts(
+              bindings: {
+                if (keep)
+                  const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+                      _decide(SwipeDecision.keep),
+                if (candidate)
+                  const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                      _decide(SwipeDecision.candidate),
+              },
+              child: Focus(
+                debugLabel: 'Photo decision',
+                child: Builder(
+                  builder: (context) => DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(
+                        GalleryLayout.cardRadius,
+                      ),
+                      border: Focus.of(context).hasFocus
+                          ? Border.all(
+                              color: GalleryPalette.of(context)['focus'],
+                              width: 2,
+                            )
+                          : null,
+                    ),
+                    child: surface,
+                  ),
+                ),
+              ),
+            );
           },
         ),
         if (!widget.loading && (widget.bytes == null || _decodeFailed)) ...[
@@ -369,18 +398,6 @@ class _PhotoCardState extends State<PhotoCard>
               kind: _failed ? GalleryNoticeKind.error : GalleryNoticeKind.info,
             ),
           ),
-        SizedBox(height: GalleryLayout.gap),
-        GalleryAction(
-          label: l10n.swpAction1,
-          onPressed: keep ? () => _decide(SwipeDecision.keep) : null,
-          kind: GalleryActionKind.keep,
-        ),
-        SizedBox(height: GalleryLayout.controlGap),
-        GalleryAction(
-          label: l10n.swpAction2,
-          onPressed: candidate ? () => _decide(SwipeDecision.candidate) : null,
-          kind: GalleryActionKind.candidate,
-        ),
       ],
     );
   }

@@ -67,7 +67,6 @@ class ReviewHarness {
           home: ReviewScreen(
             sessionId: reviewFixtureId,
             onBack: backs.add,
-            onUndone: () {},
             onSnapshot: fake ? snapshots.add : null,
           ),
         ),

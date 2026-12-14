@@ -1,6 +1,7 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 Future<Uint8List> swipeFixture(Color color) async {
   final recorder = ui.PictureRecorder();
@@ -20,4 +21,44 @@ Future<Uint8List> swipeFixture(Color color) async {
     image.dispose();
     picture.dispose();
   }
+}
+
+final photoGesture = find.byKey(const ValueKey('swipe-gesture'));
+
+bool photoDecisionReady(WidgetTester tester, {bool right = true}) {
+  final shortcuts = find.ancestor(
+    of: photoGesture,
+    matching: find.byType(CallbackShortcuts),
+  );
+  if (shortcuts.evaluate().isEmpty) return false;
+  final key = right
+      ? LogicalKeyboardKey.arrowRight
+      : LogicalKeyboardKey.arrowLeft;
+  return tester
+      .widget<CallbackShortcuts>(shortcuts.first)
+      .bindings
+      .keys
+      .any((binding) => binding is SingleActivator && binding.trigger == key);
+}
+
+Future<void> sendPhotoDecisionKey(
+  WidgetTester tester, {
+  bool right = true,
+}) async {
+  Focus.of(tester.element(photoGesture)).requestFocus();
+  await tester.pump();
+  await tester.sendKeyEvent(
+    right ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft,
+  );
+}
+
+Future<void> swipePhoto(WidgetTester tester, {bool right = true}) async {
+  await tester.ensureVisible(photoGesture);
+  final distance = tester.getSize(photoGesture).width * (right ? .6 : -.6);
+  await tester.timedDrag(
+    photoGesture,
+    Offset(distance, 0),
+    const Duration(milliseconds: 500),
+  );
+  await tester.pump();
 }

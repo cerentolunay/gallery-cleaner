@@ -17,19 +17,16 @@ import '../application/review_controller.dart';
 import '../application/swipe_controller.dart';
 import '../domain/cleaning_session.dart';
 import '../domain/review_repository.dart';
-import 'widgets/undo_action.dart';
 
 class ReviewScreen extends ConsumerStatefulWidget {
   const ReviewScreen({
     required this.sessionId,
     required this.onBack,
-    required this.onUndone,
     this.onSnapshot,
     super.key,
   });
   final String sessionId;
   final void Function(CleaningSession) onBack;
-  final VoidCallback onUndone;
   // Only isolated tests supply a fake continuation. Production has no gateway.
   final void Function(ReviewSelection)? onSnapshot;
   @override
@@ -341,12 +338,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           onPressed: locked || page.count == 0 ? null : () => _clear(page),
         ),
       ],
-      UndoAction(
-        key: const ValueKey('review-undo'),
-        sessionId: widget.sessionId,
-        disabled: busy || write.reviewRetry != null,
-        onUndone: widget.onUndone,
-      ),
       if (write.reviewSessionId == widget.sessionId &&
           write.failure != null) ...[
         GalleryNotice(

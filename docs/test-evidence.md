@@ -1351,3 +1351,20 @@ değişmedi; önceki APK korundu. UI-04 son görsel ekip kabulü açık.
   kayıtlı incelemeye devam ve onay penceresinden vazgeçme doğrulandı.
   Kayıtları değiştiren adımlar test fotoğraflarıyla çalıştı. Native
   günlük özeti korundu ve normal uygulama tekrar açıldı.
+
+### UI-04 tablet geri bildirimi · Fotoğraf ekranı ve çöp kutusu eylemi
+
+- Fotoğraf ekranında sağa kaydırma Tut, sola kaydırma Aday kararını kaydediyor.
+  Ekran okuyucu eylemleri ve klavyede odaklı kartın ok tuşları aynı karar
+  yolunu kullanıyor. Fotoğraf konumu görselde 6/12 biçiminde, ekran
+  okuyucuda tam cümle olarak sunuluyor.
+- Üst çubukta soldaki ev simgesi oturumu kaydedip Home'a dönüyor. Sağdaki
+  sol kıvrımlı ok son uygun kararı geri alıyor. Aday incelemesinde geri alma
+  eylemi kaldırıldı. **Çöp kutusuna taşı** aday sayısını ve sistem onayı
+  adımını gösteren pencereyi açıyor. Normal APK için gerçek taşıma kapısı
+  kapalı.
+- Statik analiz temiz. Tam **853/853** bilgisayar testi ve SM-X610 /
+  Android 16 üzerinde **5/5** izole entegrasyon testi geçti. İzole pakette
+  native medya çağrısı 0. Normal APK kuruldu. Kayıtlı incelemede yeni
+  çöp kutusu etiketi ve geri alma simgesinin kaldırıldığı doğrulandı.
+  Native günlük özeti korundu ve normal uygulama tekrar açıldı.

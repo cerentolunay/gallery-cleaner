@@ -75,9 +75,9 @@ void main() {
         );
         await tester.pumpAndSettle();
         await h.decode(tester);
-        await tester.ensureVisible(find.text('Keep'));
+        await tester.ensureVisible(photoGesture);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Keep'));
+        await sendPhotoDecisionKey(tester);
         await tester.pumpAndSettle();
         expect(h.decisions.length, 1);
         expect(pending.isCompleted, isFalse);
@@ -104,9 +104,9 @@ void main() {
         expect(snapshot.position.current!.id, existing.photoId);
         expect(snapshot.photo!.id, existing.photoId);
         expect(pending.isCompleted, isFalse);
-        await tester.ensureVisible(find.text('Keep'));
+        await tester.ensureVisible(photoGesture);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Keep'), warnIfMissed: false);
+        await sendPhotoDecisionKey(tester);
         await tester.pumpAndSettle();
 
         expect(

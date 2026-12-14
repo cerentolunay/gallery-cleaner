@@ -336,32 +336,36 @@ final class _MvpApp {
       'Filter did not create a durable session',
     );
     final id = Uri.parse(path).pathSegments[1];
-    await tap(tester, strings(tester).swpAction1);
     await _until(
       tester,
-      () => find
-          .text(strings(tester).sessionProgress(2, 3))
-          .evaluate()
-          .isNotEmpty,
+      () => photoDecisionReady(tester),
+      'Photo did not become ready',
+    );
+    await swipePhoto(tester);
+    await _until(
+      tester,
+      () => find.text('2/3').evaluate().isNotEmpty,
       'Keep did not advance',
     );
-    await tap(tester, strings(tester).swpAction3);
+    final undo = find.widgetWithIcon(IconButton, Icons.undo);
     await _until(
       tester,
-      () => find
-          .text(strings(tester).sessionProgress(1, 3))
-          .evaluate()
-          .isNotEmpty,
+      () =>
+          undo.evaluate().isNotEmpty &&
+          tester.widget<IconButton>(undo).onPressed != null,
+      'Toolbar undo did not become ready',
+    );
+    await tester.tap(undo);
+    await _until(
+      tester,
+      () => find.text('1/3').evaluate().isNotEmpty,
       'Undo did not restore the first position',
     );
     final card = find.byKey(const ValueKey('swipe-gesture'));
     for (final (dy, next) in [(-40.0, 2), (65.0, 3)]) {
       await _until(
         tester,
-        () => find
-            .widgetWithText(FilledButton, strings(tester).swpAction2)
-            .evaluate()
-            .any((node) => (node.widget as FilledButton).onPressed != null),
+        () => photoDecisionReady(tester, right: false),
         'Photo card did not become interactive',
       );
       await tester.ensureVisible(card);
@@ -372,14 +376,16 @@ final class _MvpApp {
       );
       await _until(
         tester,
-        () => find
-            .text(strings(tester).sessionProgress(next, 3))
-            .evaluate()
-            .isNotEmpty,
+        () => find.text('$next/3').evaluate().isNotEmpty,
         'Candidate swipe did not advance to the next photo',
       );
     }
-    await tap(tester, strings(tester).swpAction1);
+    await _until(
+      tester,
+      () => photoDecisionReady(tester),
+      'Photo did not become ready',
+    );
+    await swipePhoto(tester);
     await _until(
       tester,
       () => find.byType(ReviewScreen).evaluate().isNotEmpty,
@@ -991,25 +997,7 @@ void main() {
           'Review did not resume',
         );
 
-        await app.tap(tester, l10n.swpAction3);
-        await _until(
-          tester,
-          () => find.text(l10n.sessionProgress(3, 3)).evaluate().isNotEmpty,
-          'Undo after resuming Review did not restore the last photo',
-        );
-        await app.tap(tester, l10n.swpAction3);
-        await _until(
-          tester,
-          () => find.text(l10n.sessionProgress(2, 3)).evaluate().isNotEmpty,
-          'Consecutive Undo did not restore the preceding photo',
-        );
-        await app.tap(tester, l10n.swpAction2);
-        await app.tap(tester, l10n.swpAction1);
-        await _until(
-          tester,
-          () => app.path.endsWith('/review'),
-          'Photos did not return to Review',
-        );
+        expect(find.byTooltip(l10n.swpAction3), findsNothing);
 
         await app.tap(tester, l10n.reviewClear);
         await app.tap(tester, l10n.commonCancel);
@@ -1050,7 +1038,7 @@ void main() {
         await app.tap(tester, l10n.commonContinue);
         await _until(
           tester,
-          () => find.text(l10n.sessionProgress(1, 3)).evaluate().isNotEmpty,
+          () => find.text('1/3').evaluate().isNotEmpty,
           'New session did not start at the first photo',
         );
         final sessions = (await tester.runAsync(

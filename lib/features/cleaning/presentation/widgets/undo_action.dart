@@ -7,15 +7,17 @@ import '../../../gallery/gallery_permission_providers.dart';
 import '../../application/swipe_controller.dart';
 import '../../trash_recovery_providers.dart';
 
-/// Reused by the photo screen and the existing review route. No DB/native IO.
+/// Supplies the photo toolbar action and inline feedback for the same undo.
 class UndoAction extends ConsumerStatefulWidget {
   const UndoAction({
     required this.sessionId,
+    required this.builder,
     this.disabled = false,
     this.onUndone,
     super.key,
   });
   final String sessionId;
+  final Widget Function(Widget action, List<Widget> feedback) builder;
   final bool disabled;
   final VoidCallback? onUndone;
   @override
@@ -50,24 +52,22 @@ class _UndoActionState extends ConsumerState<UndoAction> {
         recovery.busy ||
         recovery.blocked;
     final ownUndo = state.undoSessionId == widget.sessionId;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GalleryAction(
-          label: l10n.swpAction3,
-          kind: GalleryActionKind.secondary,
-          disabledReason: l10n.undoUnavailable,
-          onPressed:
-              widget.disabled ||
-                  !access.canRead ||
-                  state.busy ||
-                  unresolved ||
-                  target == null
-              ? null
-              : () => _run(
-                  () => ref.read(swipeControllerProvider.notifier).undo(target),
-                ),
-        ),
+    return widget.builder(
+      IconButton(
+        icon: const Icon(Icons.undo),
+        tooltip: l10n.swpAction3,
+        onPressed:
+            widget.disabled ||
+                !access.canRead ||
+                state.busy ||
+                unresolved ||
+                target == null
+            ? null
+            : () => _run(
+                () => ref.read(swipeControllerProvider.notifier).undo(target),
+              ),
+      ),
+      [
         if (latest.hasError && access.canRead) ...[
           GalleryNotice(
             message: l10n.undoLoadError,

@@ -184,15 +184,15 @@ void main() {
     'real projection displays photo and current ordinal without exposing identifiers',
     (tester) async {
       await h.open(tester);
-      expect(find.text('Photo 2 of 3'), findsOneWidget);
+      expect(find.text('2/3'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
       expect(tester.widget<Image>(find.byType(Image)).fit, BoxFit.contain);
       expect(find.textContaining('private-fixture-album'), findsNothing);
       expect(h.gallery.resolves, 1);
       expect(h.gallery.pageCalls, 0);
-      await tester.ensureVisible(find.text('Keep'));
+      await tester.ensureVisible(photoGesture);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Keep'));
+      await swipePhoto(tester);
       await tester.pumpAndSettle();
       expect(h.decisions, [SwipeDecision.keep]);
     },
@@ -203,16 +203,8 @@ void main() {
       (tester) async {
         h.gallery.resolved = Success(photo(favorite: favorite));
         await h.open(tester);
-        final candidate = tester.widget<FilledButton>(
-          find.widgetWithText(FilledButton, 'Mark for trash review'),
-        );
-        expect(candidate.onPressed, isNull);
-        expect(
-          tester
-              .widget<FilledButton>(find.widgetWithText(FilledButton, 'Keep'))
-              .onPressed,
-          isNotNull,
-        );
+        expect(photoDecisionReady(tester, right: false), isFalse);
+        expect(photoDecisionReady(tester), isTrue);
       },
     );
   }
@@ -224,22 +216,10 @@ void main() {
         find.text('Photo decisions are currently unavailable.'),
         findsNothing,
       );
-      expect(
-        tester
-            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Keep'))
-            .onPressed,
-        isNotNull,
-      );
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Mark for trash review'),
-            )
-            .onPressed,
-        isNotNull,
-      );
+      expect(photoDecisionReady(tester), isTrue);
+      expect(photoDecisionReady(tester, right: false), isTrue);
       expect(h.decisions, isEmpty);
-      expect(find.text('Photo 2 of 3'), findsOneWidget);
+      expect(find.text('2/3'), findsOneWidget);
     },
   );
   testWidgets(
@@ -282,8 +262,8 @@ void main() {
       find.textContaining('This photo is no longer accessible.'),
       findsOneWidget,
     );
-    await tester.ensureVisible(find.text('Return to home'));
-    await tester.tap(find.text('Return to home'));
+    await tester.ensureVisible(find.byTooltip('Return to home'));
+    await tester.tap(find.byTooltip('Return to home'));
     expect(h.backs, 1);
   });
   testWidgets('loading does not render an old photo', (tester) async {
@@ -296,7 +276,7 @@ void main() {
     pending.complete(Success(position()));
     await tester.pumpAndSettle();
     await h.decode(tester);
-    expect(find.text('Photo 2 of 3'), findsOneWidget);
+    expect(find.text('2/3'), findsOneWidget);
   });
   testWidgets(
     'storage failure is private, has no automatic retry, and explicit retry works',
@@ -346,7 +326,7 @@ void main() {
       h.lookup = (_) async => Success(position(total: 0, ordinal: null));
       await h.open(tester);
       expect(find.text('No photos to review'), findsOneWidget);
-      expect(find.textContaining('Photo 1 of'), findsNothing);
+      expect(find.text('1/3'), findsNothing);
       expect(h.gallery.resolves, 0);
     },
   );
@@ -387,14 +367,7 @@ void main() {
       await tester.pumpAndSettle();
       await h.decode(tester);
       expect(h.gallery.resolves, 2);
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Mark for trash review'),
-            )
-            .onPressed,
-        isNull,
-      );
+      expect(photoDecisionReady(tester, right: false), isFalse);
     },
   );
   testWidgets(
@@ -409,12 +382,7 @@ void main() {
       );
       expect(find.text('Preview unavailable'), findsOneWidget);
       expect(find.text('Reload preview'), findsOneWidget);
-      expect(
-        tester
-            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Keep'))
-            .onPressed,
-        isNull,
-      );
+      expect(photoDecisionReady(tester), isFalse);
     },
   );
   for (final locale in ['tr', 'en']) {
@@ -433,14 +401,16 @@ void main() {
             dark: dark,
             production: true,
           );
-          final back = find.text(
-            locale == 'tr' ? 'Ana sayfaya dön' : 'Return to home',
+          final back = find.byIcon(Icons.home_outlined);
+          final bar = find.byType(AppBar);
+          expect(find.descendant(of: bar, matching: back), findsOneWidget);
+          expect(
+            find.descendant(of: bar, matching: find.byIcon(Icons.undo)),
+            findsOneWidget,
           );
-          await tester.scrollUntilVisible(
-            back,
-            350,
-            scrollable: find.byType(Scrollable).first,
-            maxScrolls: 30,
+          await tester.drag(
+            find.byType(Scrollable).first,
+            const Offset(0, -300),
           );
           await tester.pumpAndSettle();
           await tester.tap(back);

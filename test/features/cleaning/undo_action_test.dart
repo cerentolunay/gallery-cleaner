@@ -68,6 +68,8 @@ class UndoHarness {
             body: SingleChildScrollView(
               child: UndoAction(
                 sessionId: 'fixture-session',
+                builder: (action, feedback) =>
+                    Column(children: [action, ...feedback]),
                 onUndone: () => completed++,
               ),
             ),
@@ -93,7 +95,7 @@ void main() {
       await h.open(tester);
       expect(
         tester
-            .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Undo'))
+            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
             .onPressed,
         isNull,
       );
@@ -105,7 +107,7 @@ void main() {
     (tester) async {
       final h = UndoHarness();
       await h.open(tester);
-      await tester.tap(find.text('Undo'));
+      await tester.tap(find.byTooltip('Undo'));
       await tester.pumpAndSettle();
       expect(h.repository.commands.length, 1);
       expect(h.completed, 1);
@@ -122,11 +124,11 @@ void main() {
       final pending = Completer<Result<UndoReceipt>>();
       h.repository.onUndo = (_) => pending.future;
       await h.open(tester);
-      await tester.tap(find.text('Undo'));
+      await tester.tap(find.byTooltip('Undo'));
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Undo'))
+            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
             .onPressed,
         isNull,
       );
@@ -138,7 +140,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Undo'))
+            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
             .onPressed,
         isNull,
       );
@@ -165,7 +167,7 @@ void main() {
       h.repository.onUndo = (_) async =>
           const Failed(Failure.storageUnavailable);
       await h.open(tester);
-      await tester.tap(find.text('Undo'));
+      await tester.tap(find.byTooltip('Undo'));
       await tester.pumpAndSettle();
       expect(find.textContaining('could not be confirmed'), findsOneWidget);
       expect(h.completed, 0);
@@ -198,7 +200,7 @@ void main() {
     expect(h.lookupCalls, 2);
     expect(
       tester
-          .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Undo'))
+          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
           .onPressed,
       isNotNull,
     );
@@ -217,8 +219,11 @@ void main() {
             final h = UndoHarness();
             await h.open(tester, language: language, dark: dark, scale: 2);
             expect(
-              find.bySemanticsLabel(language == 'tr' ? 'Geri al' : 'Undo'),
-              findsOneWidget,
+              tester
+                  .getSemantics(find.byIcon(Icons.undo))
+                  .getSemanticsData()
+                  .tooltip,
+              language == 'tr' ? 'Geri al' : 'Undo',
             );
             expect(tester.takeException(), isNull);
           } finally {

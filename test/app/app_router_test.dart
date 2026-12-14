@@ -193,7 +193,7 @@ void main() {
       final pause = Completer<Result<CleaningSession>>();
       h.repository.pendingPause = pause.future;
       await h.open(tester, initial: '/session/a');
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Return to home'));
       await tester.pump();
       expect(h.path, '/session/a');
       expect(h.repository.pauseCalls, 1);
@@ -209,7 +209,7 @@ void main() {
       h.repository.sessions['a'] = session('a', CleaningSessionStatus.active);
       h.repository.pauseFails = true;
       await h.open(tester, initial: '/session/a');
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Return to home'));
       await tester.pumpAndSettle();
       expect(h.path, '/session/a');
       expect(
@@ -217,7 +217,7 @@ void main() {
         findsOneWidget,
       );
       h.repository.pauseFails = false;
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Return to home'));
       await tester.pumpAndSettle();
       expect(h.path, '/home');
       expect(h.repository.pauseCalls, 2);
@@ -233,7 +233,7 @@ void main() {
       h.repository.pendingPause = Future.value(
         const Failed(Failure.invalidSessionState),
       );
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Return to home'));
       await tester.pumpAndSettle();
       expect(h.path, '/home');
       expect(h.repository.sessions['a']!.status, CleaningSessionStatus.review);
@@ -438,7 +438,7 @@ void main() {
     (tester) async {
       h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
       await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
-      await tester.tap(find.text('Check selection'));
+      await tester.tap(find.text('Move to trash'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(
@@ -501,9 +501,9 @@ void main() {
     final pending = Completer<Result<CleaningSession>>();
     h.repository.pendingPause = pending.future;
     await h.open(tester, initial: '/session/a');
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('Return to home'));
     await tester.pump();
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('Return to home'));
     await tester.pump();
     expect(h.repository.pauseCalls, 1);
     pending.complete(Success(session('a', CleaningSessionStatus.paused)));
@@ -592,7 +592,7 @@ void main() {
   ) async {
     h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
     await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
-    await tester.tap(find.text('Check selection'));
+    await tester.tap(find.text('Move to trash'));
     await tester.pumpAndSettle();
     h.permissions.access = accessFor(PermissionState.denied);
     await h.container.read(galleryPermissionProvider.notifier).refresh();

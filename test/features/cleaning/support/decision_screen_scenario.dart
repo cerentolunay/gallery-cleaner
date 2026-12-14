@@ -18,6 +18,7 @@ import 'package:gallery_cleaner/l10n/gallery_localizations.dart';
 
 import '../../gallery/support/fake_gallery_permission_gateway.dart';
 import 'decision_fixture.dart';
+import 'swipe_fixture.dart';
 
 /// Real product controller + Drift writer + SQLite. Only gallery/permission
 /// ports and photo bytes are synthetic; no native gallery or trash API exists.
@@ -94,9 +95,7 @@ Future<void> runDecisionScreenScenario(
           () => Future<void>.delayed(const Duration(milliseconds: 10)),
         );
         await tester.pumpAndSettle();
-        final keep = find.widgetWithText(FilledButton, l10n.swpAction1);
-        if (keep.evaluate().isNotEmpty &&
-            tester.widget<FilledButton>(keep).onPressed != null) {
+        if (photoDecisionReady(tester)) {
           return;
         }
       }
@@ -104,8 +103,15 @@ Future<void> runDecisionScreenScenario(
     }
 
     Future<void> tap(String label) async {
-      if (label == l10n.swpAction1) await photoReady();
-      final target = find.text(label).last;
+      if (label == l10n.swpAction1) {
+        await photoReady();
+        await swipePhoto(tester);
+        await idle();
+        return;
+      }
+      final target = label == l10n.swpAction3
+          ? find.byTooltip(label)
+          : find.text(label).last;
       await tester.ensureVisible(target);
       await tester.pumpAndSettle();
       await tester.tap(target);
@@ -166,9 +172,9 @@ Future<void> runDecisionScreenScenario(
             () => Future<void>.delayed(const Duration(milliseconds: 10)),
           );
           await tester.pumpAndSettle();
-          final button = find.widgetWithText(OutlinedButton, l10n.swpAction3);
+          final button = find.widgetWithIcon(IconButton, Icons.undo);
           if (button.evaluate().isNotEmpty &&
-              tester.widget<OutlinedButton>(button).onPressed != null) {
+              tester.widget<IconButton>(button).onPressed != null) {
             return;
           }
         }

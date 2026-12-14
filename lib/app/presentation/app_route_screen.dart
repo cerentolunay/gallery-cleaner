@@ -188,13 +188,6 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
               ? AppRoutes.home
               : AppRoutes.session(session.id),
         ),
-        onUndone: () {
-          if (mounted &&
-              GoRouter.of(context).state.uri.path ==
-                  AppRoutes.review(widget.session!.id)) {
-            context.go(AppRoutes.session(widget.session!.id));
-          }
-        },
       );
     }
     if (widget.screen == AppScreen.home) {
