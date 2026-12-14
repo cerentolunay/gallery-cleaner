@@ -22,6 +22,7 @@ if (fixtureSandbox) {
 if (safetySandbox) {
     check(providers.gradleProperty("target").orNull in setOf(
         "integration_test/android_mvp_synthetic_test.dart",
+        "integration_test/android_eng21_review_test.dart",
         "lib/main_permission_probe.dart"
     )) { "The ENG-27 sandbox requires a synthetic integration or permission-only target" }
 }
@@ -55,8 +56,8 @@ android {
                 manifestPlaceholders["galleryCleanerAppLabel"] = if (orchestrationProbe) "Gallery Cleaner ENG21 Test ${fixtureRun}" else "Gallery Cleaner ENG19 Test"
             }
             if (safetySandbox) {
-                applicationIdSuffix = ".eng27sandbox"
-                manifestPlaceholders["galleryCleanerAppLabel"] = "Gallery Cleaner ENG27 Test"
+                applicationIdSuffix = if (fixtureTarget == "integration_test/android_eng21_review_test.dart") ".eng21uisandbox" else ".eng27sandbox"
+                manifestPlaceholders["galleryCleanerAppLabel"] = if (fixtureTarget == "integration_test/android_eng21_review_test.dart") "Gallery Cleaner ENG21 UI Test" else "Gallery Cleaner ENG27 Test"
             }
         }
     }
