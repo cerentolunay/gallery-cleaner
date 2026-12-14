@@ -353,7 +353,7 @@ void main() {
           await h.tap(tester, h.l.commonCancel);
           expect((await h.review()).count, 1);
           await h.tap(tester, h.l.reviewClear);
-          await h.tap(tester, h.l.reviewClear, last: true);
+          await h.tap(tester, h.l.reviewClearConfirm);
           expect((await h.review()).count, 0);
           expect(
             tester

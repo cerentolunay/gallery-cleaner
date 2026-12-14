@@ -979,6 +979,87 @@ void main() {
             'review',
           );
         });
+        // Reopen the saved review from Home before touching its local decisions.
+        app.gallery.unavailable.clear();
+        await tester.tap(find.byTooltip(app.strings(tester).commonBack));
+        await _until(tester, () => app.path == '/home', 'Review did not exit');
+        final l10n = app.strings(tester);
+        await app.tap(tester, l10n.sessionResume);
+        await _until(
+          tester,
+          () => app.path.endsWith('/review'),
+          'Review did not resume',
+        );
+
+        await app.tap(tester, l10n.swpAction3);
+        await _until(
+          tester,
+          () => find.text(l10n.sessionProgress(3, 3)).evaluate().isNotEmpty,
+          'Undo after resuming Review did not restore the last photo',
+        );
+        await app.tap(tester, l10n.swpAction3);
+        await _until(
+          tester,
+          () => find.text(l10n.sessionProgress(2, 3)).evaluate().isNotEmpty,
+          'Consecutive Undo did not restore the preceding photo',
+        );
+        await app.tap(tester, l10n.swpAction2);
+        await app.tap(tester, l10n.swpAction1);
+        await _until(
+          tester,
+          () => app.path.endsWith('/review'),
+          'Photos did not return to Review',
+        );
+
+        await app.tap(tester, l10n.reviewClear);
+        await app.tap(tester, l10n.commonCancel);
+        expect(
+          (await tester.runAsync(
+            () => app.database.select(app.database.sessionItems).get(),
+          ))!.where((row) => row.decision == 'candidate'),
+          hasLength(2),
+        );
+        await app.tap(tester, l10n.reviewClear);
+        await app.tap(tester, l10n.reviewClearConfirm);
+        await _until(
+          tester,
+          () => find.text(l10n.reviewEmpty).evaluate().isNotEmpty,
+          'Clearing the resumed review did not empty the candidate list',
+        );
+        expect(
+          (await tester.runAsync(
+            () => app.database.select(app.database.sessionItems).get(),
+          ))!.map((row) => row.decision),
+          everyElement('keep'),
+        );
+        expect(app.trash.requests, isEmpty);
+
+        await tester.tap(find.byTooltip(l10n.commonBack));
+        await _until(
+          tester,
+          () => app.path == '/home',
+          'Cleared Review did not exit',
+        );
+        await app.tap(tester, l10n.homeNewSession);
+        await _until(
+          tester,
+          () => app.path == '/filter',
+          'New session did not open filters',
+        );
+        await app.tap(tester, l10n.filterShowPhotos);
+        await app.tap(tester, l10n.commonContinue);
+        await _until(
+          tester,
+          () => find.text(l10n.sessionProgress(1, 3)).evaluate().isNotEmpty,
+          'New session did not start at the first photo',
+        );
+        final sessions = (await tester.runAsync(
+          () => app.database.select(app.database.cleaningSessions).get(),
+        ))!;
+        expect(
+          sessions.map((row) => row.status),
+          unorderedEquals(['review', 'active']),
+        );
         expect(tester.takeException(), isNull);
       } finally {
         await app.close(tester);

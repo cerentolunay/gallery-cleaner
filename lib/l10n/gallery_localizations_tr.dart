@@ -208,6 +208,9 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String get homeStart => 'Fotoğrafları incele';
 
   @override
+  String get homeNewSession => 'Yeni oturum';
+
+  @override
   String get homeHistory => 'Geçmiş';
 
   @override
@@ -546,7 +549,10 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
   @override
   String get reviewClearBody =>
-      'Fotoğraflar galeride kalır ve Tut olarak kaydedilir. Geri al, yalnız kalan uygun kaydırmalar için kullanılabilir.';
+      'Tüm adaylar Tut olarak işaretlenecek. Fotoğrafların galeride kalacak.';
+
+  @override
+  String get reviewClearConfirm => 'Tüm adayları tut';
 
   @override
   String reviewBytesSummary(int bytes, int unknown) {

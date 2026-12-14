@@ -94,9 +94,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       return;
     }
     final access = ref.read(galleryPermissionProvider);
-    final scope = ref.read(galleryReadScopeProvider);
     final epoch = ref.read(reviewEpochProvider);
-    setState(() => _confirming = true);
+    setState(() {
+      _confirming = true;
+      _problem = false;
+    });
     try {
       final accepted = await showDialog<bool>(
         context: context,
@@ -108,18 +110,18 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           return GalleryConfirmation(
             title: l.reviewClearTitle,
             message: l.reviewClearBody,
-            confirmLabel: l.reviewClear,
+            confirmLabel: l.reviewClearConfirm,
             onConfirm: () => Navigator.pop(dialog, true),
             onCancel: () => Navigator.pop(dialog, false),
           );
         },
       );
-      if (!mounted ||
-          accepted != true ||
-          !ref.read(galleryPermissionProvider).canRead ||
-          access.revision != ref.read(galleryPermissionProvider).revision ||
-          !identical(scope, ref.read(galleryReadScopeProvider)) ||
+      if (!mounted || accepted != true) return;
+      final currentAccess = ref.read(galleryPermissionProvider);
+      if (!currentAccess.canRead ||
+          access.revision != currentAccess.revision ||
           epoch != ref.read(reviewEpochProvider)) {
+        setState(() => _problem = true);
         return;
       }
       await ref.read(swipeControllerProvider.notifier).editReview(page);
@@ -340,6 +342,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         ),
       ],
       UndoAction(
+        key: const ValueKey('review-undo'),
         sessionId: widget.sessionId,
         disabled: busy || write.reviewRetry != null,
         onUndone: widget.onUndone,

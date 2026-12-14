@@ -1334,3 +1334,20 @@ kuruldu; gerçek kayıtlı Review → Home → devam → Home kontrolü tamamlan
 Son APK'da üst menüden filtreye giriş ve geri dönüş ayrıca doğrulandı.
 Cihaz galeri verisiyle yeni swipe kararı verilmedi. Native journal özeti
 değişmedi; önceki APK korundu. UI-04 son görsel ekip kabulü açık.
+
+### UI-04 tablet geri bildirimi · Oturuma devam, geri alma ve yeni oturum
+
+- Ana ekranda **Oturuma devam et** birincil eylem. **Yeni oturum** aynı
+  ekrandan filtreyi açıyor. Testte yeni liste ilk fotoğraftan başladı
+  ve önceki inceleme kaydı veritabanında kaldı.
+- Devam edilen incelemede **Tüm adayları iptal et** eylemi **Tüm adayları tut**
+  onayını açıyor. Vazgeçme adayları korudu, onay adayları Tut olarak
+  kaydetti. Galeri bildirimi onay penceresi açıkken simüle edildi.
+- **Geri al** hedefi veritabanındaki karardan okunuyor. Kayıtlı incelemeden
+  iki ardışık geri alma, sırasıyla son ve bir önceki fotoğrafı gösterdi.
+- Flutter analiz, tam **854/854** bilgisayar testi ve SM-X610 / Android 16
+  üzerinde **5/5** izole entegrasyon testi geçti. İzole testte native medya
+  çağrısı 0. Normal APK tablette kuruldu. Normal uygulamada filtreye giriş,
+  kayıtlı incelemeye devam ve onay penceresinden vazgeçme doğrulandı.
+  Kayıtları değiştiren adımlar test fotoğraflarıyla çalıştı. Native
+  günlük özeti korundu ve normal uygulama tekrar açıldı.

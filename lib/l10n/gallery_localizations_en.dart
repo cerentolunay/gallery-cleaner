@@ -208,6 +208,9 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get homeStart => 'Review photos';
 
   @override
+  String get homeNewSession => 'New session';
+
+  @override
   String get homeHistory => 'History';
 
   @override
@@ -543,7 +546,10 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String get reviewClearBody =>
-      'Photos stay in your gallery and are saved as Keep. Undo applies only to remaining eligible swipes.';
+      'All candidates will be marked Keep. Your photos stay in the gallery.';
+
+  @override
+  String get reviewClearConfirm => 'Keep all candidates';
 
   @override
   String reviewBytesSummary(int bytes, int unknown) {

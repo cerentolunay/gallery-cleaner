@@ -181,7 +181,7 @@ void main() {
   }
 
   testWidgets(
-    'review of the last photo keeps Home simple and can start again from the menu',
+    'review of the last photo keeps resume primary and offers a new session on Home',
     (tester) async {
       h.lookup = (id) async => Success(
         position(id, status: CleaningSessionStatus.review, ordinal: null),
@@ -192,9 +192,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Review photos'), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('home-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Review photos'));
+      expect(find.widgetWithText(TextButton, 'New session'), findsOneWidget);
+      await tester.tap(find.text('New session'));
       await tester.pumpAndSettle();
       expect(h.starts, 1);
       expect(h.resumed, isEmpty);

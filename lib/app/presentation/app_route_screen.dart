@@ -136,7 +136,14 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
       return SwipeScreen(
         sessionId: widget.session!.id,
         onBack: _back,
-        onReview: (session) => context.go(AppRoutes.review(session.id)),
+        onReview: (session) {
+          if (mounted &&
+              ModalRoute.isCurrentOf(context) == true &&
+              GoRouter.of(context).state.uri.path ==
+                  AppRoutes.session(session.id)) {
+            context.go(AppRoutes.review(session.id));
+          }
+        },
       );
     }
     if (widget.screen == AppScreen.result) {

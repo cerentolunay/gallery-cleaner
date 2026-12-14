@@ -431,6 +431,12 @@ abstract class GalleryLocalizations {
   /// **'Review photos'**
   String get homeStart;
 
+  /// No description provided for @homeNewSession.
+  ///
+  /// In en, this message translates to:
+  /// **'New session'**
+  String get homeNewSession;
+
   /// No description provided for @homeHistory.
   ///
   /// In en, this message translates to:
@@ -992,8 +998,14 @@ abstract class GalleryLocalizations {
   /// No description provided for @reviewClearBody.
   ///
   /// In en, this message translates to:
-  /// **'Photos stay in your gallery and are saved as Keep. Undo applies only to remaining eligible swipes.'**
+  /// **'All candidates will be marked Keep. Your photos stay in the gallery.'**
   String get reviewClearBody;
+
+  /// No description provided for @reviewClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all candidates'**
+  String get reviewClearConfirm;
 
   /// No description provided for @reviewBytesSummary.
   ///
