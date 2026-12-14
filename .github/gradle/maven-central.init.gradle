@@ -1,0 +1,32 @@
+import org.gradle.api.artifacts.ArtifactRepositoryContainer
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def flutterGradle = new File(System.getenv('GALLERY_CI_FLUTTER_GRADLE')).canonicalFile
+
+def useCentralMirror = { repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { repository ->
+        if (repository.name == ArtifactRepositoryContainer.DEFAULT_MAVEN_CENTRAL_REPO_NAME) {
+            repository.setUrl(mirror)
+        }
+    }
+}
+
+gradle.beforeSettings { settings ->
+    def plugins = settings.pluginManagement.repositories
+    useCentralMirror(plugins)
+    if (settings.settingsDir.canonicalFile == flutterGradle) {
+        // Flutter's included build uses the implicit Plugin Portal.
+        plugins.maven { url = mirror }
+        plugins.gradlePluginPortal()
+    }
+}
+
+gradle.settingsEvaluated { settings ->
+    useCentralMirror(settings.dependencyResolutionManagement.repositories)
+}
+
+gradle.beforeProject { project ->
+    useCentralMirror(project.buildscript.repositories)
+    useCentralMirror(project.repositories)
+}
