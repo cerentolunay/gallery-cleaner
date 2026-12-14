@@ -1,13 +1,33 @@
+import java.io.File
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Opt-in debug fixture isolation. The ordinary application ID stays unchanged.
+// Opt-in test isolation. The ordinary application ID stays unchanged.
 val fixtureSandbox = providers.gradleProperty("galleryCleanerFixtureSandbox").orNull == "true"
 val safetySandbox = providers.gradleProperty("galleryCleanerSafetySandbox").orNull == "true"
-check(!(fixtureSandbox && safetySandbox)) { "Select only one isolated test application" }
+val performanceSandboxValue = providers.gradleProperty("galleryCleanerPerformanceSandbox").orNull
+check(performanceSandboxValue == null || performanceSandboxValue in setOf("false", "true")) {
+    "galleryCleanerPerformanceSandbox must be true or false"
+}
+val performanceSandbox = performanceSandboxValue == "true"
+check(listOf(fixtureSandbox, safetySandbox, performanceSandbox).count { it } <= 1) {
+    "Select only one isolated test application"
+}
+val repositoryRoot = rootProject.projectDir.parentFile
+val performanceTarget = File(
+    repositoryRoot, "integration_test/android_eng28_performance_test.dart"
+).canonicalFile
+val selectedTarget = providers.gradleProperty("target").orNull?.let { target ->
+    val targetFile = File(target)
+    (if (targetFile.isAbsolute) targetFile else File(repositoryRoot, target)).canonicalFile
+}
+check(performanceSandbox == (selectedTarget == performanceTarget)) {
+    "The ENG-28 performance target and its isolated sandbox must be selected together"
+}
 if (fixtureSandbox) {
     check(providers.gradleProperty("target").orNull == "lib/main_android_trash_bridge_probe.dart") {
         "The ENG-19 sandbox requires the dedicated fixture probe target"
@@ -52,6 +72,16 @@ android {
                 applicationIdSuffix = ".eng27sandbox"
                 manifestPlaceholders["galleryCleanerAppLabel"] = "Gallery Cleaner ENG27 Test"
             }
+            if (performanceSandbox) {
+                applicationIdSuffix = ".eng28sandbox"
+                manifestPlaceholders["galleryCleanerAppLabel"] = "Gallery Cleaner ENG28 Profile"
+            }
+        }
+        getByName("profile") {
+            if (performanceSandbox) {
+                applicationIdSuffix = ".eng28sandbox"
+                manifestPlaceholders["galleryCleanerAppLabel"] = "Gallery Cleaner ENG28 Profile"
+            }
         }
     }
 
@@ -60,6 +90,7 @@ android {
 androidComponents {
     beforeVariants(selector().all()) { variant ->
         if ((fixtureSandbox || safetySandbox) && variant.buildType != "debug") variant.enable = false
+        if (performanceSandbox && variant.buildType !in setOf("debug", "profile")) variant.enable = false
     }
 }
 
