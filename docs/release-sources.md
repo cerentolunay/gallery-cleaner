@@ -28,3 +28,13 @@ Repo okuması: pubspec `0.1.0+1`; Android applicationId
 release signing yapılandırması yok. Manifest görüntü erişimi ister; video/all-files
 izni istemez. Android özel DB dizini backup/device-transfer dışlama XML'lerine
 dahil. Bunlar kod okumasıdır; AAB/mağaza konsolu/gerçek cihaz doğrulaması değildir.
+
+## Android CI bağımlılık indirmeleri · 14 Aralık 2026
+
+- Android işi mevcut sabitlenmiş setup-java action'ının Gradle önbelleğini
+  kullanır. Main önbelleğe yazar. PR işleri önbelleği okur.
+  [GitHub Actions bağımlılık önbelleği](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)
+- Android CI, Maven Central bağımlılıklarını Google Cloud'un barındırdığı
+  aynadan alır. Gradle init betiği geçici GitHub çalıştırıcısına kurulur.
+  [Google Cloud Maven Central aynası](https://docs.cloud.google.com/docs/buildpacks/java#google_cloud_hosted_maven_central_mirror)
+  [Gradle init betiği yöntemi](https://blog.gradle.org/maven-central-mirror)

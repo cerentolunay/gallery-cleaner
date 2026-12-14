@@ -89,11 +89,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-dependency-path: |
+            android/**/*.gradle*
+            android/gradle.properties
+            android/gradle/wrapper/gradle-wrapper.properties
+            pubspec.lock
+            .github/gradle/maven-central.init.gradle
+            .github/workflows/ci.yml
       - name: Install pinned official Flutter SDK
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/gallery-cleaner-flutter"
           test "$(git -C "$RUNNER_TEMP/gallery-cleaner-flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
           printf '%s\n' "$RUNNER_TEMP/gallery-cleaner-flutter/bin" >> "$GITHUB_PATH"
+      - name: Configure the Maven Central mirror
+        run: |
+          gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          install -D -m 0644 .github/gradle/maven-central.init.gradle "$gradle_home/init.d/gallery-cleaner-maven-central.gradle"
+          printf 'GALLERY_CI_FLUTTER_GRADLE=%s\n' "$RUNNER_TEMP/gallery-cleaner-flutter/packages/flutter_tools/gradle" >> "$GITHUB_ENV"
       - name: Prepare Android toolchain
         run: |
           flutter config --no-analytics
