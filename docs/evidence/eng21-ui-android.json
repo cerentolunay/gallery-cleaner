@@ -1,0 +1,21 @@
+{
+    "schemaVersion":  1,
+    "date":  "2026-12-14",
+    "timezone":  "Europe/Istanbul",
+    "sourceCommit":  "e015f889358260f723fa1d49e40c250c86955621",
+    "model":  "SM-X610",
+    "api":  36,
+    "testPackage":  "test.gallerycleaner.gallery_cleaner.eng21uisandbox",
+    "reviewWidgetScenarios":  13,
+    "widgetFailures":  0,
+    "nativeBoundaryCalls":  0,
+    "syntheticGalleryPermissionTrashPorts":  true,
+    "realAndroidMediaMutationTest":  false,
+    "hostTests":  852,
+    "nativeUnitTests":  40,
+    "normalJournalUnchanged":  true,
+    "normalUnresolved":  0,
+    "stayAwakeRestored":  0,
+    "productTrashGateEnabled":  false,
+    "priorRealNativeAcceptance":  "docs/eng-21-android-acceptance.md#ikinci-koşu--gerçek-çoklu-parti-kabulü-pass"
+}

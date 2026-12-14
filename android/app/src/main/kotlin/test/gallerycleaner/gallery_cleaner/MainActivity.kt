@@ -13,6 +13,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var trashProbe: AndroidTrashProbe? = null
     private var trashBridge: AndroidTrashBridge? = null
     private var trashFixtures: AndroidTrashFixtures? = null
+    private var orchestrationFixtures: AndroidTrashFixtures? = null
     private var trashOperation: String? = null
     private val fixtureRecreation = TrashRecreationGate()
     // Registered unconditionally, in stable order, before the Activity starts.
@@ -51,6 +52,8 @@ class MainActivity : FlutterFragmentActivity() {
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             trashFixtures = AndroidTrashFixtures(this, flutterEngine.dartExecutor.binaryMessenger, runtime,
                 fixtureRecreation::arm)
+            orchestrationFixtures = AndroidTrashFixtures(this, flutterEngine.dartExecutor.binaryMessenger, runtime,
+                fixtureRecreation::arm, TrashFixtureProfile.ORCHESTRATION)
             trashProbe = AndroidTrashProbe(this, flutterEngine.dartExecutor.binaryMessenger) { runtime.busy }
         }
     }
@@ -75,6 +78,8 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        orchestrationFixtures?.dispose()
+        orchestrationFixtures = null
         trashFixtures?.dispose()
         trashFixtures = null
         trashBridge?.dispose()

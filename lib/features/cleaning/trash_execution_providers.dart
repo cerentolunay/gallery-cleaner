@@ -11,8 +11,8 @@ import 'data/drift_trash_operation_repository.dart';
 import 'domain/trash_operation_repository.dart';
 import 'trash_gateway_provider.dart';
 
-/// Production stays closed until ENG-19 system cancel/approve/lifecycle device
-/// acceptance is recorded. API capability alone cannot open this safety gate.
+/// Production stays closed until the product orchestration and recovery device
+/// acceptance is complete. Bridge capability alone cannot open this safety gate.
 /// Tests explicitly override it with synthetic galleries and fake gateways.
 final trashExecutionEnabledProvider = Provider<bool>((ref) => false);
 final trashWorkLockProvider = Provider<TrashWorkLock>((ref) => TrashWorkLock());

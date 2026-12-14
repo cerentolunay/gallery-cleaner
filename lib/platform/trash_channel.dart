@@ -7,14 +7,17 @@ import '../features/cleaning/domain/trash_result.dart';
 import '../features/gallery/domain/media_id.dart';
 
 /// Versioned Android system-trash port. Never retries a mutation.
-final class TrashChannel implements TrashGateway {
+final class TrashChannel implements TrashGateway, TrashConfirmationGate {
   const TrashChannel({
     this.channel = const MethodChannel('app.gallery/platform.v1'),
     this.timeout = const Duration(seconds: 60),
+    this.readinessTimeout = const Duration(seconds: 10),
+    this.readinessPollInterval = const Duration(milliseconds: 100),
   });
 
   final MethodChannel channel;
   final Duration timeout;
+  final Duration readinessTimeout, readinessPollInterval;
   static const maxBatchSize = 100;
 
   static bool validOperation(String value) =>
@@ -34,6 +37,40 @@ final class TrashChannel implements TrashGateway {
     'nativeId': id.nativeId,
     'volume': id.volume,
   };
+
+  @override
+  Future<bool> waitUntilReady() async {
+    if (readinessTimeout <= Duration.zero ||
+        readinessPollInterval <= Duration.zero) {
+      return false;
+    }
+    final elapsed = Stopwatch()..start();
+    try {
+      while (elapsed.elapsed < readinessTimeout) {
+        final remaining = readinessTimeout - elapsed.elapsed;
+        final raw = await channel
+            .invokeMethod<Object?>('canPresentTrash', {'version': 1})
+            .timeout(remaining);
+        if (raw is! Map ||
+            raw['version'] is! int ||
+            raw['version'] != 1 ||
+            raw['ready'] is! bool) {
+          return false;
+        }
+        if (raw['ready'] == true) return true;
+        final left = readinessTimeout - elapsed.elapsed;
+        if (left <= Duration.zero) return false;
+        await Future<void>.delayed(
+          left < readinessPollInterval ? left : readinessPollInterval,
+        );
+      }
+      return false;
+    } catch (_) {
+      return false;
+    } finally {
+      elapsed.stop();
+    }
+  }
 
   @override
   Future<TrashCapability> capabilities() async {

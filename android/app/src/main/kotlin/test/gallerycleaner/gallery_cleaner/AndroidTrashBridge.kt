@@ -31,6 +31,11 @@ class AndroidTrashBridge(
                 require(args?.get("version") == 1)
                 when (call.method) {
                     "capabilities" -> runtime.capabilities { reply.send(it) }
+                    "canPresentTrash" -> {
+                        require(args?.keys == setOf("version"))
+                        reply.send(mapOf("version" to 1, "ready" to (android.os.Build.VERSION.SDK_INT >= 30 &&
+                            !closed && canLaunch() && !runtime.busy && !runtime.legacyBusy())))
+                    }
                     "requestTrash", "reconcile" -> {
                         val request = parse(requireNotNull(args))
                         if (call.method == "reconcile") runtime.reconcile(request) { reply.send(it.wire()) }

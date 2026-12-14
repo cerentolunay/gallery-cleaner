@@ -1164,6 +1164,17 @@ Generated/lockfile içerik farkı yok; eşit üç generated dosyanın LF/CRLF st
 yenilenip cached/uncached diff ve status boşluğu doğrulandı. Sonraki commit yalnız
 bu kanıtı kaydeder; CI sonucu GitHub'dan ayrıca okunur.
 
+
+## ENG-21 — Android gerçek çoklu parti · 13 Aralık 2026
+
+Kaynak 45dca53 / tekrar kabulü 1a6c5db. Tam host **836/836 PASS**, analiz temiz; normal ve iki sandbox APK PASS, native **40/40 PASS**. SM-X610 / API36 üzerinde app Vazgeç sıfır native; sistem iptali 100 CANCELLED+101 NOT_REQUESTED; ikinci parti iptali 100 SUCCESS+100 CANCELLED+1 NOT_REQUESTED; kalan 101 için 100+1 SUCCESS. Run2 toplam 5 terminal receipt / 0 UNKNOWN. Terminal force-stop ve read-only kontrol journal'ı değiştirmedi; normal uygulama journal'ı aynı, stay-awake 0'a alındı. İlk koşuda100 UNKNOWN → açık read-only ile 100 SUCCESS + 101 NOT_REQUESTED; planlanan ikinci iptal o koşuda FAIL kaldı, kayıtlar korunur. Ürün kapısı false, ürün UI/recovery ve iOS NOT RUN; #22 açık. [Komutlar, başarısız ilk denemeler ve sınırlar](eng-21-android-acceptance.md).
+
+Bağımsız temiz checkout `1a6c5db`: locked offline pub get, build_runner,
+gen-l10n, format, analyze, token check PASS; host **836/836 PASS** / 137,2 s
+komut süresi; normal APK PASS / 86,1 s; native **40/40 PASS** / 33,4 s,
+0 failure/error/skip. Generated/lockfile içerik farkı ve son status boş.
+Sonraki commit yalnız bu kanıtı kaydeder; GitHub CI ayrıca PR #75'ten izlenir.
+
 ## ENG-27 entegrasyon ve gizlilik — 13 Aralık 2026
 
 Taban main `9019806`, dal `feature/eng-27`. Mevcut iki tam-app/dosya SQLite
@@ -1247,3 +1258,34 @@ işlem sırasında process death, gerçek medya ile tam-app taşıma, diğer API
 gerçek OS restore, ağ paket yakalama ve insan erişilebilirlik kabulü NOT RUN;
 iOS BLOCKED. #28 Android/fake regresyon teslimi bunları tamamlanmış saymaz;
 #50 ve ürün/yayın kapıları açık, ürün taşıma kapısı false kalır.
+
+
+## ENG-21 Review cihaz regresyonu · 14 Aralık 2026
+
+Güncel main c3f5b28, birleşim dad4884, kaynak e015f88. Tam host **852/852 PASS**, analiz temiz; ayrı UI APK PASS. SM-X610/API36 üzerinde gerçek Flutter/SQLite Review **13/13 PASS**, 0 widget failure / 0 native boundary çağrısı; galeri/izin/trash portları sentetiktir. İki hızlı tap, geç favori, izin epoch, TR/EN 320 px/%200, keyboard/semantics/reduced motion doğrulandı. İlk SemanticsHandle temizleme FAIL'i try/finally ile düzeltildi. Normal journal aynı, stay-awake 0'a geri döndü. Gerçek native 100/100/1 kanıtı önceki 13 Aralık Run2'dir. [Komut, sınır ve tasarım eşlemesi](eng-21-android-acceptance.md). Ürün kapısı false; recovery #23, genel UI #50, iOS #21 açık.
+
+### Son kaynak temiz checkout doğrulaması · 14 Aralık
+
+Bağımsız temiz checkout `e015f88`: locked offline pub get PASS / 8,5 s;
+build_runner PASS / 70,7 s; gen-l10n PASS / 2 s; format PASS / 2,2 s;
+analyze temiz / 10 s; **852/852 host PASS** (93 s test sayacı, 120,2 s komut);
+token check PASS / 1,4 s; normal APK PASS / 95,5 s; **40/40 native PASS** /
+31 s, XML'de sıfır failure/error/skip. Generated ve lockfile içerik farkı yok;
+aynı içerikli üç generated dosyanın LF/CRLF stat bilgisi yenilendi, cached diff
+ve son status boş. Loglar ve normal APK ayrı yedeklendi. Sonraki değişiklikler
+belge/kanıt içindir; kaynak kodu değiştirmez.
+
+Gradle debug-only görev kontrolü PASS; mixed fixture+safety bayrağı ve sandbox
+altında normal main hedefi beklenen guard ile reddedildi. Normal applicationId
+korundu. Python privacy audit yerelde çalıştırılmadı (yerel Python yürütücüsü
+kullanılamıyor); güncel CI'ın zorunlu privacy audit adımı ayrıca izlenir.
+
+Cihaz komutu: opt-in safety sandbox ile
+`-Ptarget=integration_test/android_eng21_review_test.dart` debug APK üretildi;
+aapt tam `.eng21uisandbox` paketini doğruladı, yalnız bu UID kuruldu. Kendi PID
+logundan VM portu bellekte bulundu; `flutter drive --debug --no-pub
+--keep-app-running --driver test_driver/eng21_review_driver.dart --target
+integration_test/android_eng21_review_test.dart --use-existing-app=PRIVATE_VM_URL`
+ile sonuç kontratı doğrulandı. Özel VM bağlantısı ve cihaz seri numarası
+belgeye konulmaz. Testten sonra mevcut normal uygulama açıldı; normal APK/veri
+üzerine kurulum yapılmadı. [Sayısal cihaz kanıtı](evidence/eng21-ui-android.json).

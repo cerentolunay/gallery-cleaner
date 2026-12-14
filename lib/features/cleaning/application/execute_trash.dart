@@ -18,6 +18,7 @@ final class ExecuteTrash {
     required this.newNonce,
     required this.enabled,
     this.nativeTimeout = const Duration(seconds: 65),
+    this.readinessTimeout = const Duration(seconds: 10),
     TrashWorkLock? workLock,
   }) : workLock = workLock ?? TrashWorkLock();
   final TrashOperationRepository repository;
@@ -26,6 +27,7 @@ final class ExecuteTrash {
   final String Function() newNonce;
   final bool enabled;
   final Duration nativeTimeout;
+  final Duration readinessTimeout;
   final TrashWorkLock workLock;
   bool _busy = false;
 
@@ -60,9 +62,11 @@ final class ExecuteTrash {
       final failure = await _validate(snapshot.media, isCurrent);
       if (failure != null) return Failed(failure);
       Result<TrashPlan> started;
+      late String requestedOperation;
       try {
+        requestedOperation = 't1:${newNonce()}';
         started = await repository.begin(
-          't1:${newNonce()}',
+          requestedOperation,
           snapshot,
           isCurrent: isCurrent,
         );
@@ -71,9 +75,15 @@ final class ExecuteTrash {
       }
       if (started is Failed<TrashPlan>) return Failed(started.failure);
       final plan = (started as Success<TrashPlan>).value;
+      // begin may have committed. A malformed receipt must not claim/send a
+      // different or incomplete selection, nor finish and hide that journal.
+      if (!_validPlan(requestedOperation, snapshot, plan)) {
+        return const Failed(Failure.storageUnavailable);
+      }
       try {
         for (var index = 0; index < plan.batches.length; index++) {
           final batch = plan.batches[index];
+          if (!await _ready()) break;
           // Later batches may have changed while the prior OS dialog was open.
           if (await _validate(batch.media, isCurrent) != null) break;
           final claimed = await repository.claim(batch, isCurrent: isCurrent);
@@ -109,8 +119,11 @@ final class ExecuteTrash {
           )) {
             break;
           }
-          if (index + 1 < plan.batches.length && refreshAccess != null) {
-            if (!await refreshAccess()) break;
+          if (index + 1 < plan.batches.length) {
+            // Activity results precede resume/focus. Do not refresh a still
+            // suspended permission gate or claim the next batch prematurely.
+            if (!await _ready()) break;
+            if (refreshAccess != null && !await refreshAccess()) break;
           }
         }
         return await repository.finish(plan.operationId);
@@ -122,6 +135,19 @@ final class ExecuteTrash {
     } finally {
       _busy = false;
       workLock.release(owner);
+    }
+  }
+
+  Future<bool> _ready() async {
+    final candidate = gateway;
+    if (candidate is! TrashConfirmationGate) return true;
+    try {
+      return await (candidate as TrashConfirmationGate)
+          .waitUntilReady()
+          .timeout(readinessTimeout);
+    } catch (_) {
+      // No claim was made for the next batch: it remains NOT_REQUESTED.
+      return false;
     }
   }
 
@@ -141,6 +167,31 @@ final class ExecuteTrash {
     } catch (_) {
       return Failure.galleryUnavailable;
     }
+  }
+
+  static bool _validPlan(String root, ReviewSnapshot snapshot, TrashPlan plan) {
+    const batchSize = 100;
+    if (plan.operationId != root ||
+        RegExp(r'^t1:[0-9a-f]{32}$').stringMatch(root) != root ||
+        snapshot.media.toSet().length != snapshot.media.length ||
+        plan.batches.length !=
+            (snapshot.media.length + batchSize - 1) ~/ batchSize) {
+      return false;
+    }
+    var offset = 0;
+    for (var i = 0; i < plan.batches.length; i++) {
+      final batch = plan.batches[i];
+      final expectedId = '$root.b${i.toRadixString(16).padLeft(8, '0')}';
+      final remaining = snapshot.media.length - offset;
+      final size = remaining > batchSize ? batchSize : remaining;
+      if (batch.operationId != expectedId || batch.media.length != size) {
+        return false;
+      }
+      for (final id in batch.media) {
+        if (snapshot.media[offset++] != id) return false;
+      }
+    }
+    return offset == snapshot.media.length;
   }
 
   static bool _valid(TrashBatch batch, TrashResult result) =>

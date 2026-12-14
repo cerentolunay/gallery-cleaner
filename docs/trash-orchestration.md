@@ -5,15 +5,14 @@
 Review → açık uygulama onayı → kalıcı işlem kaydı → sıralı native sistem
 onayı → öğe bazlı sonuç kaydı. `ExecuteTrash` saf Dart application use case'idir;
 UI yalnız uygulama controller'ını çağırır. Galeri, DB ve platform bağımlılıkları
-portlarla ayrılır. Yeni paket, native kod veya ürün şeması değişikliği yoktur.
+portlarla ayrılır. Yeni paket veya ürün şeması değişikliği yoktur; Android köprüsüne salt okunur hazır olma sorgusu eklendi.
 
-`trashExecutionEnabledProvider` ürün için **false** kalır. Bu sürümde Android
-ENG-19 sistem iptali/onayı ve Activity yeniden oluşturma cihaz kabulü henüz
-tamamlanmamıştır. Capability yalnız API kullanılabilirliğidir. iOS ENG-20
-unsupported kapısında, Mac/Xcode ve PhotoKit doğrulaması BLOCKED durumundadır.
-Kapı yalnız sentetik testlerde fake gateway ile override edilir; kullanıcı
-ayarlarından veya derleme bayrağından açılmaz. Kabul kanıtından sonra kapıyı
-açan kod değişikliği ayrıca incelenmelidir.
+`trashExecutionEnabledProvider` ürün için **false** kalır. Android ENG-19 köprü
+kabulü ve ENG-21 ayrı UID'de gerçek çoklu parti testi doğrulandı; ürün recovery
+ve UI kabulü tamamlanmadan kapı açılmaz. Capability yalnız API kullanılabilirliğidir.
+iOS #21 @ozgurdagli sorumluluğunda, bu Android oturumunda NOT RUN ve unsupported.
+Fake test override'ı ve sabit fixture kapsamlı ayrı debug hedefi ürün kapısını
+açmaz. [13 Aralık Android kabulü ve açık sınırlar](eng-21-android-acceptance.md).
 
 ## Onay ve doğrulama
 
@@ -27,7 +26,7 @@ açan kod değişikliği ayrıca incelenmelidir.
 4. `begin` transaction'ı REVIEW/revision ve **tam sıralı aday kümesini** karşılaştırır.
    Kümeyi dondurur, REQUESTED kaydını ve EXECUTING oturumunu birlikte commit eder.
    Başka bir unfinished işlem veya aynı oturumda geçmiş işlem varsa başlangıç reddedilir.
-5. Her partiden önce öğeler yeniden çözümlenir. Native köprü kendi güncel
+5. Dönen plan root/çocuk ID, tam sıralı snapshot ve 100'lük parti sınırıyla tekrar doğrulanır. Uyumsuzlukta journal korunur, claim/native/finish yapılmaz. Her partiden önce salt okunur hazır olma kapısı beklenir ve öğeler yeniden çözümlenir. Native köprü kendi güncel
    izin/favori kontrollerini de yapar. Galeri okumaları DB transaction'ı dışında kalır.
 
 ## v1 journal sözlüğü
@@ -68,7 +67,7 @@ işlemi yeniden gönderme yetkisi sağlamaz.
 Native çağrı DB transaction'ının dışındadır. Sonuç, izin kaybı/ekran kapanması
 sonrasında da yazılmaya çalışılır; olmuş bir sistem işlemi yok sayılmaz.
 Tamamlanan sistem penceresinden sonra sonraki partiye geçmeden **salt okunur**
-izin refresh yapılır. Ret veya loading/foreground kaybında kalanlar durur;
+Activity hazır olma kontrolü, ardından izin refresh yapılır. Hazır olma en fazla 10 saniye beklenir; yeni sistem isteği veya izin penceresi oluşturulmaz. Ret veya loading/foreground kaybında kalanlar durur;
 kendiliğinden izin penceresi açılmaz.
 
 İptal, failed, karışık sonuç veya UNKNOWN kalan partileri durdurur. Hiçbir
@@ -98,14 +97,14 @@ reconciliation eklemez. Uygulama yeniden açıldıktan sonra DB engeli devam ede
 kullanıcıya kapsamlı kurtarma akışı ENG-22'de bağlanacaktır. Kapının açılması
 öncesinde bu açık kabul maddeleri tamamlanmalıdır.
 
-## Manuel kabul — NOT RUN / BLOCKED
+## Manuel kabul — kısmi PASS / açık maddeler
 
-Android: yalnız üretilmiş fixture albümü ve önceden doğrulanmış test köprüsüyle
-uygulama iptali (0 native), sistem iptali, 101+ öğede ardışık onay ve ikinci
-partide iptal, arada izin/favori değişimi, çift dokunma, force-stop ve belirsiz
-sonuç doğrulanmalıdır. Native journal unresolved ise yeni APK kurulmamalı veya
-veri temizlenmemelidir. Kişisel fotoğraf kullanılmaz; taşımadan önce kullanıcının
-fixture'a özel yetkisi gerekir. Bu oturumda telefon kurulumu/taşıma yapılmadı.
+Android'de ayrı debug UID'de gerçek uygulama iptali, sistem iptali,
+100+100+1 ikinci parti iptali, kalan 100+1 başarı ve terminal süreç yeniden
+başlatma doğrulandı. İlk koşudaki UNKNOWN ve read-only çözüm gizlenmedi.
+Ürün ekranındaki canlı izin/favori değişimi, gerçek çift dokunma ve kapsamlı
+UI/recovery kabulü NOT RUN kalır. Ayrıntılar ve komutlar
+[cihaz kanıtındadır](eng-21-android-acceptance.md).
 
-iOS: Mac/Xcode ve gerçek iPhone yok; native destek ve cihaz kabulü BLOCKED.
-Host testleri veya Android APK derlemesi iOS kabul kanıtı değildir.
+iOS: #21 altında ayrı sorumluluk; bu Android oturumunda NOT RUN ve unsupported.
+Android sonucu iOS cihaz veya yayın kabulü değildir.
