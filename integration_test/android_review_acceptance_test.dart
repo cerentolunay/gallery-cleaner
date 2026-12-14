@@ -86,7 +86,10 @@ class DeviceReviewHarness {
       container.read(galleryPermissionProvider).permission,
       PermissionState.limited,
     );
-    await tap(tester, language == 'tr' ? 'Yeni oturum' : 'New session');
+    await tap(
+      tester,
+      language == 'tr' ? 'Fotoğrafları incele' : 'Review photos',
+    );
     l = GalleryLocalizations.of(tester.element(find.byType(FilterScreen)));
     final albums = await gallery.listAlbums();
     expect(albums, isA<Success>());
@@ -142,7 +145,9 @@ class DeviceReviewHarness {
     String label, {
     bool last = false,
   }) async {
-    final matches = find.text(label);
+    final matches = label == l.swpAction3
+        ? find.byTooltip(label)
+        : find.text(label);
     // Repeated row labels can be absent before lazy construction and can match
     // several rows afterwards. Scroll with the raw finder, then pick one.
     for (
@@ -183,9 +188,7 @@ class DeviceReviewHarness {
     for (var i = 0; i < 80; i++) {
       await tester.pump(const Duration(milliseconds: 100));
       await ui.settle(tester);
-      final button = find.widgetWithText(FilledButton, l.swpAction1);
-      if (button.evaluate().isNotEmpty &&
-          tester.widget<FilledButton>(button).onPressed != null) {
+      if (photoDecisionReady(tester)) {
         return;
       }
     }
@@ -276,34 +279,23 @@ void main() {
             expect(await h.count('decision_event'), i + 1);
           }
           await h.photoReady(tester);
-          await ui.reveal(tester, find.text(h.l.swpAction1));
-          await tester.tap(find.text(h.l.swpAction1));
-          await tester.tap(find.text(h.l.swpAction1));
+          await sendPhotoDecisionKey(tester);
+          await sendPhotoDecisionKey(tester);
           await ui.settle(tester);
           expect(
             await h.count('decision_event'),
             4,
-            reason: 'Double tap cannot produce duplicate decisions',
+            reason: 'Repeated input cannot produce duplicate decisions',
           );
           expect((await h.position()).ordinal, 4);
-          await h.left(tester);
-          expect(
-            (await h.position()).session.status,
-            CleaningSessionStatus.review,
-          );
-          expect((await h.position()).session.cursor, isNull);
-          await h.tap(tester, h.l.reviewTitle);
-          expect(find.byType(ReviewScreen), findsOneWidget);
-          expect((await h.review()).count, 4);
-          expect((await h.review()).unknownSizes, 4);
-          expect((await h.review()).knownBytes, 0);
-          for (final ordinal in [4, 3, 2]) {
+          for (final ordinal in [3, 2]) {
             await h.tap(tester, h.l.swpAction3);
             expect(find.byType(SwipeScreen), findsOneWidget);
             expect((await h.position()).ordinal, ordinal);
             await h.photoReady(tester);
           }
           await h.tap(tester, h.l.reviewTitle);
+          expect(find.byTooltip(h.l.swpAction3), findsNothing);
           final before = await h.review();
           expect(before.count, 2);
           final removed = before.items.first.media.id;
@@ -331,6 +323,8 @@ void main() {
             isNull,
           );
           await h.tap(tester, h.l.commonCancel);
+          await tester.tap(find.byTooltip(h.l.commonBack));
+          await ui.settle(tester);
           await h.tap(tester, h.l.swpAction3);
           expect((await h.position()).ordinal, 1);
           final removedRow = await h.db
@@ -350,7 +344,7 @@ void main() {
           await h.tap(tester, h.l.commonCancel);
           expect((await h.review()).count, 1);
           await h.tap(tester, h.l.reviewClear);
-          await h.tap(tester, h.l.reviewClear, last: true);
+          await h.tap(tester, h.l.reviewClearConfirm);
           expect((await h.review()).count, 0);
           expect(
             tester
@@ -366,10 +360,11 @@ void main() {
           expect((await h.position()).ordinal, 2);
           for (var i = 0; i < 3; i++) {
             await h.photoReady(tester);
-            await h.tap(tester, h.l.swpAction1);
+            await swipePhoto(tester);
+            await ui.settle(tester);
           }
           expect((await h.position()).session.cursor, isNull);
-          await h.tap(tester, h.l.reviewTitle);
+          expect(find.byType(ReviewScreen), findsOneWidget);
           await tester.binding.handlePopRoute();
           await ui.settle(tester);
           expect(h.path, '/home');

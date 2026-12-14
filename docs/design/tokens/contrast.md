@@ -29,3 +29,28 @@ WCAG 2.2 sRGB göreli parlaklık formülüyle opak HEX çiftleri hesaplandı. No
 Sonuç **PASS**. 24 metin ve 8 kontrol karşılaştırması hedefi karşıladı. Bunlar token düzeyinde ölçümlerdir. Fotoğraf üstüne yazı konmaz. Native ekran görüntüsü, gerçek cihaz, ekran okuyucu ve sistem büyütme kabulü UX-07’de ölçülecek.
 
 [W3C normal metin kontrastı](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [W3C metin dışı kontrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+
+## 0.3 · Beyaz ve turuncu taslak · 14 Aralık 2026
+
+Yukarıdaki ölçümler 0.2 paletine aittir. Kullanıcı tasarım geri bildiriminden
+sonra Android önizlemesi için hazırlanan 0.3 paletinde aynı çiftler yeniden
+ölçüldü. 24 metin ve 8 kontrol ölçümü belirtilen eşikleri geçti.
+
+| Rol / zemin | Açık | Koyu |
+|---|---:|---:|
+| `onSurface / background` | 15,48:1 | 16,13:1 |
+| `onSurface / surface` | 15,94:1 | 14,79:1 |
+| `onSurface / surfaceAlt` | 14,28:1 | 12,62:1 |
+| `muted / surface` | 7,21:1 | 9,92:1 |
+| `muted / surfaceAlt` | 6,46:1 | 8,46:1 |
+| `onPrimary / primary` | 6,32:1 | 8,98:1 |
+| `onPrimary / primaryPressed` | 8,65:1 | 6,90:1 |
+| `onKeep / keep` | 9,11:1 | 9,49:1 |
+| `onCandidate / candidate` | 8,88:1 | 9,50:1 |
+| `onError / error` | 9,06:1 | 10,28:1 |
+| `onWarning / warning` | 10,08:1 | 10,10:1 |
+| `onDisabled / disabled` | 6,10:1 | 7,57:1 |
+| `focus / surface` | 6,32:1 | 9,51:1 |
+| `focus / background` | 6,14:1 | 10,38:1 |
+| `outline / surface` | 4,28:1 | 6,17:1 |
+| `outline / background` | 4,15:1 | 6,73:1 |

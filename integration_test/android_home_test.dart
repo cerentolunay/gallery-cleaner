@@ -75,7 +75,7 @@ void main() {
           expect(router.state.uri.path.startsWith('/session/'), isTrue);
           expect(find.byType(SwipeScreen), findsOneWidget);
           expect(
-            find.text(filterCopy.sessionProgress(1, photos.length)),
+            find.bySemanticsLabel(filterCopy.sessionProgress(1, photos.length)),
             findsOneWidget,
           );
           await fixtures.reveal(tester, find.byType(PhotoCard));
@@ -86,8 +86,8 @@ void main() {
             isNotNull,
           );
           final goHome = filterCopy.goHome;
-          await fixtures.reveal(tester, find.text(goHome));
-          await tester.tap(find.text(goHome));
+          await fixtures.reveal(tester, find.byTooltip(goHome));
+          await tester.tap(find.byTooltip(goHome));
           await fixtures.settle(tester);
           expect(router.state.uri.path, '/home');
           final home = tester.element(find.byType(HomeScreen));
@@ -138,8 +138,8 @@ void main() {
           await tester.tap(find.text(copy.sessionResume));
           await fixtures.settle(tester);
           expect(router.state.uri.path.startsWith('/session/'), isTrue);
-          await fixtures.reveal(tester, find.text(goHome));
-          await tester.tap(find.text(goHome));
+          await fixtures.reveal(tester, find.byTooltip(goHome));
+          await tester.tap(find.byTooltip(goHome));
           await fixtures.settle(tester);
           expect(router.state.uri.path, '/home');
           expect(find.text(copy.homePaused), findsOneWidget);

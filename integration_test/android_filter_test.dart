@@ -76,9 +76,11 @@ Future<List<MediaRef>> openFixtureFilter(
   }
   await reveal(
     tester,
-    find.text(locale == 'tr' ? 'Yeni oturum' : 'New session'),
+    find.text(locale == 'tr' ? 'Fotoğrafları incele' : 'Review photos'),
   );
-  await tester.tap(find.text(locale == 'tr' ? 'Yeni oturum' : 'New session'));
+  await tester.tap(
+    find.text(locale == 'tr' ? 'Fotoğrafları incele' : 'Review photos'),
+  );
   await settle(tester);
   expect(container.read(appRouterProvider).state.uri.path, '/filter');
   final albums = await container.read(galleryAlbumsProvider.future);
@@ -195,7 +197,7 @@ void main() {
       await apply(tester, _expectedCount);
       await reveal(
         tester,
-        find.text(copy(tester).filterPhotoLabel(_expectedCount)),
+        find.bySemanticsLabel(copy(tester).filterPhotoLabel(_expectedCount)),
       );
       expect(find.byType(Image), findsWidgets);
       expect(tester.takeException(), isNull);
@@ -269,7 +271,7 @@ void main() {
       // A new page is used so the future picker starts with an empty draft.
       await tester.tap(find.byTooltip('Back'));
       await settle(tester);
-      await tester.tap(find.text('New session'));
+      await tester.tap(find.text('Review photos'));
       await settle(tester);
       await choose(tester, copy(tester).filterAllPhotos, _fixtureAlbum);
       await choose(
@@ -330,7 +332,9 @@ void main() {
           await apply(tester, _expectedCount);
           await reveal(
             tester,
-            find.text(copy(tester).filterPhotoLabel(_expectedCount)),
+            find.bySemanticsLabel(
+              copy(tester).filterPhotoLabel(_expectedCount),
+            ),
           );
           expect(find.byType(Image), findsWidgets);
           expect(tester.takeException(), isNull);

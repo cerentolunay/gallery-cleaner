@@ -14,6 +14,7 @@ import 'package:gallery_cleaner/features/gallery/presentation/filter_screen.dart
 import 'package:gallery_cleaner/l10n/gallery_localizations.dart';
 import 'package:gallery_cleaner/shared/widgets/gallery_components.dart';
 
+import '../cleaning/support/swipe_fixture.dart';
 import 'paged_gallery_controller_test.dart' show GeneratedRepository, photo;
 import 'support/fake_gallery_permission_gateway.dart';
 
@@ -73,12 +74,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> reachAction(
+  Future<void> reach(
     WidgetTester tester,
-    String label, {
+    Finder target, {
     double step = 1000,
   }) async {
-    final target = find.text(label);
     for (var attempt = 0; attempt < 80; attempt++) {
       await tester.pumpAndSettle();
       if (target.hitTestable().evaluate().isNotEmpty) return;
@@ -87,8 +87,52 @@ void main() {
     expect(target.hitTestable(), findsOneWidget);
   }
 
+  Future<void> reachAction(WidgetTester tester, String label) =>
+      reach(tester, find.text(label));
+
   Future<void> bottom(WidgetTester tester) =>
       reachAction(tester, 'Load more photos');
+
+  testWidgets(
+    'five square thumbnails per row with a left-aligned partial row',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 700));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      repository.count = 7;
+      final previewBytes = await tester.runAsync(
+        () => swipeFixture(Colors.orange),
+      );
+      repository.thumbnails.addAll([
+        for (var i = 0; i < repository.count; i++)
+          Future.value(Success(previewBytes)),
+      ]);
+      await open(tester);
+      Finder tile(int index) => find.byKey(ValueKey(photo(index).id));
+      await tester.scrollUntilVisible(tile(6), 120);
+      await tester.pumpAndSettle();
+      final first = tester.getRect(tile(0));
+      final sixth = tester.getRect(tile(5));
+      expect(first.width, closeTo(first.height, .01));
+      expect(first.height, lessThan(90));
+      for (var i = 1; i < 5; i++) {
+        final rect = tester.getRect(tile(i));
+        expect(rect.top, closeTo(first.top, .01));
+        expect(rect.left, greaterThan(tester.getRect(tile(i - 1)).right));
+      }
+      expect(sixth.top, greaterThan(first.bottom));
+      expect(sixth.left, closeTo(first.left, .01));
+      expect(
+        tester.getRect(tile(6)).left,
+        closeTo(tester.getRect(tile(1)).left, .01),
+      );
+      final preview = tester.widget<Image>(
+        find.descendant(of: tile(0), matching: find.byType(Image)),
+      );
+      expect(preview.fit, BoxFit.cover);
+      expect(find.bySemanticsLabel('Photo 7'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('footer reads the next cursor and keeps failures retryable', (
     tester,
@@ -116,21 +160,21 @@ void main() {
   });
 
   testWidgets(
-    'visible rows and three-item prefetch stay bounded; permission clears previews',
+    'visible thumbnail rows stay bounded; permission clears previews',
     (tester) async {
       await open(tester);
       await tester.scrollUntilVisible(
-        find.text('Photo 1'),
+        find.bySemanticsLabel('Photo 1'),
         150,
         maxScrolls: 20,
       );
       await tester.pumpAndSettle();
-      expect(repository.thumbnailCalls, lessThanOrEqualTo(8));
+      expect(repository.thumbnailCalls, lessThan(30));
       final loader = container.read(thumbnailLoaderProvider);
       permissions.access = accessFor(PermissionState.denied);
       await container.read(galleryPermissionProvider.notifier).refresh();
       await tester.pumpAndSettle();
-      expect(find.text('Photo 1'), findsNothing);
+      expect(find.bySemanticsLabel('Photo 1'), findsNothing);
       expect(loader.cachedEntries, 0);
       expect(loader.pendingCount, 0);
       expect(tester.takeException(), isNull);
@@ -149,7 +193,7 @@ void main() {
     await tester.pumpAndSettle();
     response.complete(Success(AssetPage(items: [photo(50)])));
     await tester.pumpAndSettle();
-    expect(find.text('Photo 51'), findsNothing);
+    expect(find.bySemanticsLabel('Photo 51'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -162,20 +206,20 @@ void main() {
       await bottom(tester);
       await tester.tap(find.text('Load more photos'));
       await tester.pumpAndSettle();
-      final label = find.text('Photo $first');
+      final label = find.bySemanticsLabel('Photo $first');
       expect(label.hitTestable(), findsOneWidget);
     }
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 350));
     await tester.pumpAndSettle();
-    expect(find.text('Photo 150'), findsOneWidget);
+    expect(find.bySemanticsLabel('Photo 150'), findsOneWidget);
     await bottom(tester);
-    expect(find.text('Photo 200'), findsOneWidget);
+    expect(find.bySemanticsLabel('Photo 200'), findsOneWidget);
     await reachAction(tester, 'Reload from the beginning');
     await tester.tap(find.text('Reload from the beginning'));
     await tester.pumpAndSettle();
-    await reachAction(tester, 'Photo 1', step: 100);
-    expect(find.text('Photo 1').hitTestable(), findsOneWidget);
-    expect(find.text('Photo 151'), findsNothing);
+    await reach(tester, find.bySemanticsLabel('Photo 1'), step: 100);
+    expect(find.bySemanticsLabel('Photo 1').hitTestable(), findsOneWidget);
+    expect(find.bySemanticsLabel('Photo 151'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -186,7 +230,7 @@ void main() {
       await bottom(tester);
       await tester.tap(find.text('Load more photos'));
       await tester.pumpAndSettle();
-      expect(find.text('Photo 51').hitTestable(), findsOneWidget);
+      expect(find.bySemanticsLabel('Photo 51').hitTestable(), findsOneWidget);
       repository.pages.add(
         Future.value(
           Success(
@@ -200,8 +244,8 @@ void main() {
       repository.changes.add(null);
       await tester.pumpAndSettle();
       expect(find.text('Show photos').hitTestable(), findsOneWidget);
-      await reachAction(tester, 'Photo 1', step: 100);
-      expect(find.text('Photo 1').hitTestable(), findsOneWidget);
+      await reach(tester, find.bySemanticsLabel('Photo 1'), step: 100);
+      expect(find.bySemanticsLabel('Photo 1').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -336,48 +336,60 @@ final class _MvpApp {
       'Filter did not create a durable session',
     );
     final id = Uri.parse(path).pathSegments[1];
-    await tap(tester, strings(tester).swpAction1);
     await _until(
       tester,
-      () => find
-          .text(strings(tester).sessionProgress(2, 3))
-          .evaluate()
-          .isNotEmpty,
+      () => photoDecisionReady(tester),
+      'Photo did not become ready',
+    );
+    await swipePhoto(tester);
+    await _until(
+      tester,
+      () => find.text('2/3').evaluate().isNotEmpty,
       'Keep did not advance',
     );
-    await tap(tester, strings(tester).swpAction3);
+    final undo = find.widgetWithIcon(IconButton, Icons.undo);
     await _until(
       tester,
-      () => find
-          .text(strings(tester).sessionProgress(1, 3))
-          .evaluate()
-          .isNotEmpty,
+      () =>
+          undo.evaluate().isNotEmpty &&
+          tester.widget<IconButton>(undo).onPressed != null,
+      'Toolbar undo did not become ready',
+    );
+    await tester.tap(undo);
+    await _until(
+      tester,
+      () => find.text('1/3').evaluate().isNotEmpty,
       'Undo did not restore the first position',
     );
-    await tap(tester, strings(tester).swpAction2);
+    final card = find.byKey(const ValueKey('swipe-gesture'));
+    for (final (dy, next) in [(-40.0, 2), (65.0, 3)]) {
+      await _until(
+        tester,
+        () => photoDecisionReady(tester, right: false),
+        'Photo card did not become interactive',
+      );
+      await tester.ensureVisible(card);
+      await tester.timedDrag(
+        card,
+        Offset(-285, dy),
+        const Duration(milliseconds: 500),
+      );
+      await _until(
+        tester,
+        () => find.text('$next/3').evaluate().isNotEmpty,
+        'Candidate swipe did not advance to the next photo',
+      );
+    }
     await _until(
       tester,
-      () => find
-          .text(strings(tester).sessionProgress(2, 3))
-          .evaluate()
-          .isNotEmpty,
-      'First candidate did not advance',
+      () => photoDecisionReady(tester),
+      'Photo did not become ready',
     );
-    await tap(tester, strings(tester).swpAction2);
-    await _until(
-      tester,
-      () => find
-          .text(strings(tester).sessionProgress(3, 3))
-          .evaluate()
-          .isNotEmpty,
-      'Second candidate did not advance',
-    );
-    await tap(tester, strings(tester).swpAction1);
-    await tap(tester, strings(tester).reviewTitle);
+    await swipePhoto(tester);
     await _until(
       tester,
       () => find.byType(ReviewScreen).evaluate().isNotEmpty,
-      'Completed decisions did not reach Review',
+      'Last photo did not automatically open Review',
     );
     expect(trash.requests, isEmpty);
     return id;
@@ -973,6 +985,69 @@ void main() {
             'review',
           );
         });
+        // Reopen the saved review from Home before touching its local decisions.
+        app.gallery.unavailable.clear();
+        await tester.tap(find.byTooltip(app.strings(tester).commonBack));
+        await _until(tester, () => app.path == '/home', 'Review did not exit');
+        final l10n = app.strings(tester);
+        await app.tap(tester, l10n.sessionResume);
+        await _until(
+          tester,
+          () => app.path.endsWith('/review'),
+          'Review did not resume',
+        );
+
+        expect(find.byTooltip(l10n.swpAction3), findsNothing);
+
+        await app.tap(tester, l10n.reviewClear);
+        await app.tap(tester, l10n.commonCancel);
+        expect(
+          (await tester.runAsync(
+            () => app.database.select(app.database.sessionItems).get(),
+          ))!.where((row) => row.decision == 'candidate'),
+          hasLength(2),
+        );
+        await app.tap(tester, l10n.reviewClear);
+        await app.tap(tester, l10n.reviewClearConfirm);
+        await _until(
+          tester,
+          () => find.text(l10n.reviewEmpty).evaluate().isNotEmpty,
+          'Clearing the resumed review did not empty the candidate list',
+        );
+        expect(
+          (await tester.runAsync(
+            () => app.database.select(app.database.sessionItems).get(),
+          ))!.map((row) => row.decision),
+          everyElement('keep'),
+        );
+        expect(app.trash.requests, isEmpty);
+
+        await tester.tap(find.byTooltip(l10n.commonBack));
+        await _until(
+          tester,
+          () => app.path == '/home',
+          'Cleared Review did not exit',
+        );
+        await app.tap(tester, l10n.homeNewSession);
+        await _until(
+          tester,
+          () => app.path == '/filter',
+          'New session did not open filters',
+        );
+        await app.tap(tester, l10n.filterShowPhotos);
+        await app.tap(tester, l10n.commonContinue);
+        await _until(
+          tester,
+          () => find.text('1/3').evaluate().isNotEmpty,
+          'New session did not start at the first photo',
+        );
+        final sessions = (await tester.runAsync(
+          () => app.database.select(app.database.cleaningSessions).get(),
+        ))!;
+        expect(
+          sessions.map((row) => row.status),
+          unorderedEquals(['review', 'active']),
+        );
         expect(tester.takeException(), isNull);
       } finally {
         await app.close(tester);

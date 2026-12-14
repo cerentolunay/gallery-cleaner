@@ -86,8 +86,7 @@ void main() {
       );
       await fixtures.settle(tester);
       expect(choices.length, 3);
-      await fixtures.reveal(tester, find.text('Keep'));
-      await tester.tap(find.text('Keep'));
+      await swipePhoto(tester);
       await fixtures.settle(tester);
       expect(choices.last, SwipeDecision.keep);
       expect(tester.takeException(), isNull);

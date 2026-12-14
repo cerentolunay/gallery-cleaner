@@ -14,55 +14,7 @@ import '../features/gallery/support/fake_gallery_permission_gateway.dart';
 import 'support/navigation_harness.dart';
 
 void main() {
-  testWidgets(
-    'review undo locks back and returns to photo only after receipt',
-    (tester) async {
-      final h = NavigationHarness();
-      final undo = ControlledUndoRepository();
-      final pending = Completer<Result<UndoReceipt>>();
-      undo.onUndo = (_) => pending.future;
-      h.repository.sessions['fixture-session'] = session(
-        'fixture-session',
-        CleaningSessionStatus.review,
-      );
-      await h.open(
-        tester,
-        initial: '/session/fixture-session/review',
-        undoRepository: undo,
-        undoTarget: undoFixtureTarget(),
-      );
-      expect(h.path, '/session/fixture-session/review');
-      await tester.tap(find.text('Undo').last);
-      await tester.pumpAndSettle();
-      expect(undo.commands.length, 1);
-      expect(
-        tester.widget<IconButton>(find.byType(IconButton).last).onPressed,
-        isNull,
-      );
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(h.path, '/session/fixture-session/review');
-      h.repository.sessions['fixture-session'] = session(
-        'fixture-session',
-        CleaningSessionStatus.active,
-      );
-      final command = undo.commands.single;
-      pending.complete(
-        Success(
-          UndoReceipt(
-            eventId: command.eventId,
-            targetEventId: command.targetEventId,
-            sequence: 1,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(h.path, '/session/fixture-session');
-      expect(h.repository.forbiddenCalls, 0);
-    },
-  );
-
-  testWidgets('permission loss during review undo cannot navigate to photo', (
+  testWidgets('toolbar undo locks Home while a decision is being restored', (
     tester,
   ) async {
     final h = NavigationHarness();
@@ -71,15 +23,66 @@ void main() {
     undo.onUndo = (_) => pending.future;
     h.repository.sessions['fixture-session'] = session(
       'fixture-session',
-      CleaningSessionStatus.review,
+      CleaningSessionStatus.active,
     );
     await h.open(
       tester,
-      initial: '/session/fixture-session/review',
+      initial: '/session/fixture-session',
       undoRepository: undo,
       undoTarget: undoFixtureTarget(),
     );
-    await tester.tap(find.text('Undo').last);
+    expect(h.path, '/session/fixture-session');
+    await tester.tap(find.byTooltip('Undo'));
+    await tester.pumpAndSettle();
+    expect(undo.commands.length, 1);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, Icons.home_outlined),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(h.path, '/session/fixture-session');
+    h.repository.sessions['fixture-session'] = session(
+      'fixture-session',
+      CleaningSessionStatus.active,
+    );
+    final command = undo.commands.single;
+    pending.complete(
+      Success(
+        UndoReceipt(
+          eventId: command.eventId,
+          targetEventId: command.targetEventId,
+          sequence: 1,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(h.path, '/session/fixture-session');
+    expect(h.repository.forbiddenCalls, 0);
+  });
+
+  testWidgets('permission loss during toolbar undo cannot navigate to photo', (
+    tester,
+  ) async {
+    final h = NavigationHarness();
+    final undo = ControlledUndoRepository();
+    final pending = Completer<Result<UndoReceipt>>();
+    undo.onUndo = (_) => pending.future;
+    h.repository.sessions['fixture-session'] = session(
+      'fixture-session',
+      CleaningSessionStatus.active,
+    );
+    await h.open(
+      tester,
+      initial: '/session/fixture-session',
+      undoRepository: undo,
+      undoTarget: undoFixtureTarget(),
+    );
+    await tester.tap(find.byTooltip('Undo'));
     await tester.pumpAndSettle();
     h.permissions.access = accessFor(PermissionState.denied);
     await h.container.read(galleryPermissionProvider.notifier).refresh();

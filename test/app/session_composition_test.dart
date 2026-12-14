@@ -79,7 +79,7 @@ void main() {
 
         expect(container.read(appRouterProvider).state.uri.path, '/home');
         expect(find.text('Gallery cleanup'), findsOneWidget);
-        expect(find.text('New session'), findsOneWidget);
+        expect(find.text('Review photos'), findsOneWidget);
         expect(productOpens, 1);
         expect(stagingOpens, 0);
         final database = container.read(appDatabaseProvider);

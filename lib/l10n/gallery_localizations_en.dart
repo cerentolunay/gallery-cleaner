@@ -94,12 +94,16 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get swpAction3 => 'Undo';
 
   @override
+  String get swipeGestureHelp =>
+      'Swipe left to mark for trash. Swipe right to keep.';
+
+  @override
   String get candidateHelp =>
       'The photo stays in your library until you review and confirm moving it to trash.';
 
   @override
   String get favoriteExplanation =>
-      'This photo is marked as a favorite with a heart or star in your gallery. Candidate selection is disabled to protect it from accidental removal. Choose Keep or swipe right to continue.';
+      'This photo is a favorite. Swipe right to keep it.';
 
   @override
   String get photoPreviewUnavailable => 'Preview unavailable';
@@ -205,7 +209,10 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get homeTitle => 'Gallery cleanup';
 
   @override
-  String get homeStart => 'New session';
+  String get homeStart => 'Review photos';
+
+  @override
+  String get homeNewSession => 'New session';
 
   @override
   String get homeHistory => 'History';
@@ -543,7 +550,10 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String get reviewClearBody =>
-      'Photos stay in your gallery and are saved as Keep. Undo applies only to remaining eligible swipes.';
+      'All candidates will be marked Keep. Your photos stay in the gallery.';
+
+  @override
+  String get reviewClearConfirm => 'Keep all candidates';
 
   @override
   String reviewBytesSummary(int bytes, int unknown) {
@@ -788,7 +798,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String get welcomeControls =>
-      'Swipe right or choose Keep to keep a photo. Swipe left or choose Candidate to add it to your review list. Use Undo to change your choice before moving photos.';
+      'Swipe right to keep a photo. Swipe left to add it to the review list. Use the undo arrow on the photo screen to change your last choice.';
 
   @override
   String reviewSummary(int count, int bytes, int unknown) {
@@ -805,7 +815,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   }
 
   @override
-  String get reviewPrepare => 'Check selection';
+  String get reviewPrepare => 'Move to trash';
 
   @override
   String reviewSelection(int count, int protected, int missing) {

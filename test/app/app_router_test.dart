@@ -105,12 +105,16 @@ void main() {
   }
 
   for (final (label, path) in [
-    ('New session', '/filter'),
+    ('Review photos', '/filter'),
     ('History', '/history'),
     ('Settings', '/settings'),
   ]) {
     testWidgets('$path is reachable and back returns home', (tester) async {
       await h.open(tester);
+      if (path != '/filter') {
+        await tester.tap(find.byKey(const ValueKey('home-menu')));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(h.path, path);
@@ -125,7 +129,8 @@ void main() {
     (tester) async {
       h.permissions.access = accessFor(PermissionState.limited);
       await h.open(tester);
-      await tester.scrollUntilVisible(find.text('Settings'), 200);
+      await tester.tap(find.byKey(const ValueKey('home-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Photo access'));
@@ -188,7 +193,7 @@ void main() {
       final pause = Completer<Result<CleaningSession>>();
       h.repository.pendingPause = pause.future;
       await h.open(tester, initial: '/session/a');
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Return to home'));
       await tester.pump();
       expect(h.path, '/session/a');
       expect(h.repository.pauseCalls, 1);
@@ -204,7 +209,7 @@ void main() {
       h.repository.sessions['a'] = session('a', CleaningSessionStatus.active);
       h.repository.pauseFails = true;
       await h.open(tester, initial: '/session/a');
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Return to home'));
       await tester.pumpAndSettle();
       expect(h.path, '/session/a');
       expect(
@@ -212,10 +217,27 @@ void main() {
         findsOneWidget,
       );
       h.repository.pauseFails = false;
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('Return to home'));
       await tester.pumpAndSettle();
       expect(h.path, '/home');
       expect(h.repository.pauseCalls, 2);
+    },
+  );
+
+  testWidgets(
+    'back succeeds after decisions move an admitted active session to review',
+    (tester) async {
+      h.repository.sessions['a'] = session('a', CleaningSessionStatus.active);
+      await h.open(tester, initial: '/session/a');
+      h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
+      h.repository.pendingPause = Future.value(
+        const Failed(Failure.invalidSessionState),
+      );
+      await tester.tap(find.byTooltip('Return to home'));
+      await tester.pumpAndSettle();
+      expect(h.path, '/home');
+      expect(h.repository.sessions['a']!.status, CleaningSessionStatus.review);
+      expect(h.repository.pauseCalls, 1);
     },
   );
 
@@ -416,7 +438,7 @@ void main() {
     (tester) async {
       h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
       await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
-      await tester.tap(find.text('Check selection'));
+      await tester.tap(find.text('Move to trash'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(
@@ -479,9 +501,9 @@ void main() {
     final pending = Completer<Result<CleaningSession>>();
     h.repository.pendingPause = pending.future;
     await h.open(tester, initial: '/session/a');
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('Return to home'));
     await tester.pump();
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('Return to home'));
     await tester.pump();
     expect(h.repository.pauseCalls, 1);
     pending.complete(Success(session('a', CleaningSessionStatus.paused)));
@@ -570,7 +592,7 @@ void main() {
   ) async {
     h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
     await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
-    await tester.tap(find.text('Check selection'));
+    await tester.tap(find.text('Move to trash'));
     await tester.pumpAndSettle();
     h.permissions.access = accessFor(PermissionState.denied);
     await h.container.read(galleryPermissionProvider.notifier).refresh();
@@ -649,8 +671,8 @@ void main() {
     tester,
   ) async {
     await h.open(tester);
-    await tester.tap(find.text('New session'));
-    await tester.tap(find.text('New session'));
+    await tester.tap(find.text('Review photos'));
+    await tester.tap(find.text('Review photos'));
     await tester.pumpAndSettle();
     expect(h.path, '/filter');
     await tester.tap(find.byTooltip('Back'));

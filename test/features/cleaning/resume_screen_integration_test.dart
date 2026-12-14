@@ -232,7 +232,7 @@ void main() {
           tester,
           () =>
               !f.container.read(swipeControllerProvider).busy &&
-              find.text(l10n.sessionReadOnly).evaluate().isNotEmpty,
+              f.path == '/session/decision-fixture-session/review',
         );
         final position = (await tester.runAsync(f.db.position))!;
         expect(position.session.status, CleaningSessionStatus.review);

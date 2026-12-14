@@ -73,7 +73,6 @@ class ReviewHarness {
           home: ReviewScreen(
             sessionId: 'decision-fixture-session',
             onBack: (_) => backs++,
-            onUndone: () => backs++,
           ),
         ),
       ),
@@ -160,7 +159,7 @@ void main() {
           ),
         );
         await h.tap(tester, l.reviewClear);
-        await h.tap(tester, l.reviewClear, last: true);
+        await h.tap(tester, l.reviewClearConfirm);
         expect(
           h.container.read(swipeControllerProvider).reviewRetry,
           isNotNull,

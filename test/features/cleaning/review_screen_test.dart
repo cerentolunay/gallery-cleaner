@@ -9,6 +9,7 @@ import 'package:gallery_cleaner/features/cleaning/domain/cleaning_session.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/review_repository.dart';
 import 'package:gallery_cleaner/features/cleaning/presentation/review_screen.dart';
 import 'package:gallery_cleaner/features/cleaning/session_providers.dart';
+import 'package:gallery_cleaner/features/gallery/application/gallery_read_scope.dart';
 import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_repository_providers.dart';
@@ -66,7 +67,6 @@ class ReviewHarness {
           home: ReviewScreen(
             sessionId: reviewFixtureId,
             onBack: backs.add,
-            onUndone: () {},
             onSnapshot: fake ? snapshots.add : null,
           ),
         ),
@@ -150,16 +150,16 @@ void main() {
       try {
         await h.open(tester, image);
         await tester.tap(find.text(h.l.reviewClear));
-        await tester.tap(find.text(h.l.reviewClear));
         await h.idle(tester);
         expect(find.byType(AlertDialog), findsOneWidget);
         await h.tap(tester, h.l.commonCancel);
         expect((await tester.runAsync(() => firstReview(h.f)))!.count, 3);
         await tester.tap(find.text(h.l.reviewClear));
-        await tester.tap(find.text(h.l.reviewClear));
         await h.idle(tester);
         expect(find.byType(AlertDialog), findsOneWidget);
-        await h.tap(tester, h.l.reviewClear, last: true);
+        h.container.invalidate(galleryReadScopeProvider);
+        await h.idle(tester);
+        await h.tap(tester, h.l.reviewClearConfirm);
         expect((await tester.runAsync(() => firstReview(h.f)))!.count, 0);
         expect(find.text(h.l.reviewEmpty), findsOneWidget);
         expect(

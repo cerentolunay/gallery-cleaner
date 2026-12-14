@@ -257,6 +257,12 @@ abstract class GalleryLocalizations {
   /// **'Undo'**
   String get swpAction3;
 
+  /// No description provided for @swipeGestureHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left to mark for trash. Swipe right to keep.'**
+  String get swipeGestureHelp;
+
   /// No description provided for @candidateHelp.
   ///
   /// In en, this message translates to:
@@ -266,7 +272,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @favoriteExplanation.
   ///
   /// In en, this message translates to:
-  /// **'This photo is marked as a favorite with a heart or star in your gallery. Candidate selection is disabled to protect it from accidental removal. Choose Keep or swipe right to continue.'**
+  /// **'This photo is a favorite. Swipe right to keep it.'**
   String get favoriteExplanation;
 
   /// No description provided for @photoPreviewUnavailable.
@@ -428,8 +434,14 @@ abstract class GalleryLocalizations {
   /// No description provided for @homeStart.
   ///
   /// In en, this message translates to:
-  /// **'New session'**
+  /// **'Review photos'**
   String get homeStart;
+
+  /// No description provided for @homeNewSession.
+  ///
+  /// In en, this message translates to:
+  /// **'New session'**
+  String get homeNewSession;
 
   /// No description provided for @homeHistory.
   ///
@@ -992,8 +1004,14 @@ abstract class GalleryLocalizations {
   /// No description provided for @reviewClearBody.
   ///
   /// In en, this message translates to:
-  /// **'Photos stay in your gallery and are saved as Keep. Undo applies only to remaining eligible swipes.'**
+  /// **'All candidates will be marked Keep. Your photos stay in the gallery.'**
   String get reviewClearBody;
+
+  /// No description provided for @reviewClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all candidates'**
+  String get reviewClearConfirm;
 
   /// No description provided for @reviewBytesSummary.
   ///
@@ -1370,7 +1388,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @welcomeControls.
   ///
   /// In en, this message translates to:
-  /// **'Swipe right or choose Keep to keep a photo. Swipe left or choose Candidate to add it to your review list. Use Undo to change your choice before moving photos.'**
+  /// **'Swipe right to keep a photo. Swipe left to add it to the review list. Use the undo arrow on the photo screen to change your last choice.'**
   String get welcomeControls;
 
   /// No description provided for @reviewSummary.
@@ -1394,7 +1412,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @reviewPrepare.
   ///
   /// In en, this message translates to:
-  /// **'Check selection'**
+  /// **'Move to trash'**
   String get reviewPrepare;
 
   /// No description provided for @reviewSelection.

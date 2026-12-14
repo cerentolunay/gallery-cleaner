@@ -1,8 +1,7 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../l10n/gallery_localizations.dart';
@@ -40,6 +39,9 @@ class _PhotoCardState extends State<PhotoCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animation;
   Animation<double>? _movement;
+  Offset _motionStart = Offset.zero;
+  Offset _motionEnd = Offset.zero;
+  double _exitDrop = 0;
   double _dx = 0, _dy = 0, _width = 1;
   Offset? _origin;
   int _generation = 0;
@@ -55,7 +57,12 @@ class _PhotoCardState extends State<PhotoCard>
     _animation = AnimationController(vsync: this)
       ..addListener(() {
         if (mounted && _movement != null) {
-          setState(() => _dx = _movement!.value);
+          final progress = _movement!.value;
+          final point = Offset.lerp(_motionStart, _motionEnd, progress)!;
+          setState(() {
+            _dx = point.dx;
+            _dy = point.dy + _exitDrop * progress * progress;
+          });
         }
       });
   }
@@ -94,17 +101,21 @@ class _PhotoCardState extends State<PhotoCard>
       _acceptedFor != widget.identity &&
       (decision == SwipeDecision.keep || widget.candidateAllowed);
 
-  Future<bool> _animate(double target, String token) async {
+  Future<bool> _animate(Offset target, String token, {double drop = 0}) async {
     if (!mounted) return false;
     final duration = GalleryMotion.duration(context, token);
     if (duration == Duration.zero) {
-      setState(() => _dx = target);
+      setState(() {
+        _dx = target.dx;
+        _dy = target.dy;
+      });
       return true;
     }
+    _motionStart = Offset(_dx, _dy);
+    _motionEnd = target;
+    _exitDrop = drop;
     _animation.duration = duration;
-    _movement = Tween<double>(begin: _dx, end: target).animate(
-      CurvedAnimation(parent: _animation, curve: const Cubic(.2, 0, 0, 1)),
-    );
+    _movement = _animation.drive(CurveTween(curve: const Cubic(.2, 0, 0, 1)));
     try {
       await _animation.forward(from: 0).orCancel;
       return true;
@@ -117,7 +128,7 @@ class _PhotoCardState extends State<PhotoCard>
     if (_pending) return;
     setState(() => _pending = true);
     try {
-      await _animate(0, 'snapBackMs');
+      await _animate(Offset.zero, 'snapBackMs');
     } finally {
       if (mounted) setState(() => _pending = false);
     }
@@ -133,9 +144,11 @@ class _PhotoCardState extends State<PhotoCard>
       _failed = false;
     });
     try {
+      final exitX = (decision == SwipeDecision.keep ? 1 : -1) * _width * 1.2;
       final animated = await _animate(
-        (decision == SwipeDecision.keep ? 1 : -1) * _width * 1.2,
+        Offset(exitX, _dy),
         'decisionMs',
+        drop: SwipeMotion.drop(dx: exitX - _dx, width: _width),
       );
       if (!mounted ||
           !animated ||
@@ -157,7 +170,7 @@ class _PhotoCardState extends State<PhotoCard>
         _acceptedFor = widget.identity;
       } else {
         setState(() => _failed = true);
-        await _animate(0, 'snapBackMs');
+        await _animate(Offset.zero, 'snapBackMs');
       }
     } finally {
       if (mounted) setState(() => _pending = false);
@@ -248,7 +261,7 @@ class _PhotoCardState extends State<PhotoCard>
                 ? widget.aspectRatio
                 : 1;
             final height = (_width / ratio).clamp(180.0, 440.0);
-            return Semantics(
+            final surface = Semantics(
               customSemanticsActions: actions,
               child: GestureDetector(
                 key: const ValueKey('swipe-gesture'),
@@ -312,7 +325,8 @@ class _PhotoCardState extends State<PhotoCard>
                         ),
                       ),
                       Transform.translate(
-                        offset: Offset(_dx, 0),
+                        key: const ValueKey('swipe-photo-motion'),
+                        offset: Offset(_dx, _dy),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(
                             GalleryLayout.cardRadius,
@@ -336,6 +350,36 @@ class _PhotoCardState extends State<PhotoCard>
                 ),
               ),
             );
+            return CallbackShortcuts(
+              bindings: {
+                if (keep)
+                  const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+                      _decide(SwipeDecision.keep),
+                if (candidate)
+                  const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                      _decide(SwipeDecision.candidate),
+              },
+              child: Focus(
+                debugLabel: 'Photo decision',
+                child: Builder(
+                  builder: (context) => DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(
+                        GalleryLayout.cardRadius,
+                      ),
+                      border: Focus.of(context).hasFocus
+                          ? Border.all(
+                              color: GalleryPalette.of(context)['focus'],
+                              width: 2,
+                            )
+                          : null,
+                    ),
+                    child: surface,
+                  ),
+                ),
+              ),
+            );
           },
         ),
         if (!widget.loading && (widget.bytes == null || _decodeFailed)) ...[
@@ -354,18 +398,6 @@ class _PhotoCardState extends State<PhotoCard>
               kind: _failed ? GalleryNoticeKind.error : GalleryNoticeKind.info,
             ),
           ),
-        SizedBox(height: GalleryLayout.gap),
-        GalleryAction(
-          label: l10n.swpAction1,
-          onPressed: keep ? () => _decide(SwipeDecision.keep) : null,
-          kind: GalleryActionKind.keep,
-        ),
-        SizedBox(height: GalleryLayout.controlGap),
-        GalleryAction(
-          label: l10n.swpAction2,
-          onPressed: candidate ? () => _decide(SwipeDecision.candidate) : null,
-          kind: GalleryActionKind.candidate,
-        ),
       ],
     );
   }

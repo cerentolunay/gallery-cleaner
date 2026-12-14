@@ -55,8 +55,8 @@ void main() {
     final l = GalleryLocalizations.of(tester.element(find.byType(SwipeScreen)));
     expect(tester.widget<PhotoCard>(find.byType(PhotoCard)).enabled, isFalse);
     expect(find.text(l.trashUncertain), findsOneWidget);
-    await tester.ensureVisible(find.text(l.goHome));
-    await tester.tap(find.text(l.goHome));
+    await tester.ensureVisible(find.byTooltip(l.goHome));
+    await tester.tap(find.byTooltip(l.goHome));
     await tester.pumpAndSettle();
     expect(h.backs, 1);
   });

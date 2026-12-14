@@ -80,9 +80,9 @@ void main() {
           tester,
           () =>
               router.state.uri.path.startsWith('/session/') &&
-              find.byTooltip('Back').evaluate().isNotEmpty,
+              find.byTooltip('Return to home').evaluate().isNotEmpty,
         );
-        await tester.tap(find.byTooltip('Back'));
+        await tester.tap(find.byTooltip('Return to home'));
         await tester.pumpAndSettle();
         await waitForUi(
           tester,

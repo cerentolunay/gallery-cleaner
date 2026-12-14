@@ -255,6 +255,7 @@ class GallerySessionCard extends StatelessWidget {
     required this.actionLabel,
     required this.onPressed,
     this.busy = false,
+    this.featured = false,
     super.key,
   });
   final String title;
@@ -262,8 +263,10 @@ class GallerySessionCard extends StatelessWidget {
   final String actionLabel;
   final VoidCallback? onPressed;
   final bool busy;
+  final bool featured;
   @override
   Widget build(BuildContext context) => Card(
+    color: featured ? GalleryPalette.of(context)['surfaceAlt'] : null,
     child: Padding(
       padding: EdgeInsets.all(GalleryLayout.inset),
       child: Column(
@@ -277,7 +280,9 @@ class GallerySessionCard extends StatelessWidget {
             label: actionLabel,
             onPressed: onPressed,
             busy: busy,
-            kind: GalleryActionKind.secondary,
+            kind: featured
+                ? GalleryActionKind.primary
+                : GalleryActionKind.secondary,
           ),
         ],
       ),

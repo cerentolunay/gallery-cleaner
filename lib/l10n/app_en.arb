@@ -26,8 +26,9 @@
   "swpAction1": "Keep",
   "swpAction2": "Mark for trash review",
   "swpAction3": "Undo",
+  "swipeGestureHelp": "Swipe left to mark for trash. Swipe right to keep.",
   "candidateHelp": "The photo stays in your library until you review and confirm moving it to trash.",
-  "favoriteExplanation": "This photo is marked as a favorite with a heart or star in your gallery. Candidate selection is disabled to protect it from accidental removal. Choose Keep or swipe right to continue.",
+  "favoriteExplanation": "This photo is a favorite. Swipe right to keep it.",
   "photoPreviewUnavailable": "Preview unavailable",
   "photoPreviewLoading": "Loading photo preview",
   "photoPreviewLabel": "Photo preview",
@@ -86,7 +87,8 @@
   "welcomeTitle": "Review your photos",
   "welcomeBody": "Your photos stay on your device. Review candidates before the system asks for confirmation.",
   "homeTitle": "Gallery cleanup",
-  "homeStart": "New session",
+  "homeStart": "Review photos",
+  "homeNewSession": "New session",
   "homeHistory": "History",
   "homeSettings": "Settings",
   "filterTitle": "Photos to review",
@@ -231,7 +233,8 @@
   "reviewRemove": "Remove candidate",
   "reviewClear": "Cancel all candidates",
   "reviewClearTitle": "Remove all candidates?",
-  "reviewClearBody": "Photos stay in your gallery and are saved as Keep. Undo applies only to remaining eligible swipes.",
+  "reviewClearBody": "All candidates will be marked Keep. Your photos stay in the gallery.",
+  "reviewClearConfirm": "Keep all candidates",
   "reviewBytesSummary": "Known size (estimated): {bytes} bytes. Unknown sizes: {unknown}.",
   "reviewPhotoLabel": "Photo {number}",
   "reviewNext": "Next candidates",
@@ -382,7 +385,7 @@
   "settingsHistoryRetention": "Session history stays on this device. You can clear completed local records from History; this does not change photos.",
   "settingsPrivacy": "Photos are processed on this device. No account or server upload is used. You can manage photo access in system settings.",
   "welcomePrivacy": "Your photos stay on your device. No account or server upload is used. You can change photo access later in system settings.",
-  "welcomeControls": "Swipe right or choose Keep to keep a photo. Swipe left or choose Candidate to add it to your review list. Use Undo to change your choice before moving photos.",
+  "welcomeControls": "Swipe right to keep a photo. Swipe left to add it to the review list. Use the undo arrow on the photo screen to change your last choice.",
   "reviewSummary": "{count} candidates · {bytes} B known size · {unknown} unknown sizes",
   "@reviewSummary": {
     "placeholders": {
@@ -406,7 +409,7 @@
       }
     }
   },
-  "reviewPrepare": "Check selection",
+  "reviewPrepare": "Move to trash",
   "reviewSelection": "{count} eligible · {protected} protected · {missing} unavailable. System trash is not available yet.",
   "@reviewSelection": {
     "placeholders": {

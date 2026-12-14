@@ -71,12 +71,7 @@ final undoDecisionProvider = Provider<UndoDecision>(
 final undoTargetProvider = FutureProvider.autoDispose
     .family<UndoTarget?, String>((ref, id) async {
       if (!ref.watch(galleryPermissionProvider).canRead) return null;
-      final snapshot = ref.watch(swipeSnapshotProvider(id));
-      if (snapshot.isLoading ||
-          snapshot.hasError ||
-          snapshot.asData?.value == null) {
-        return null;
-      }
+      ref.watch(galleryReadScopeProvider);
       final result = await ref.watch(undoRepositoryProvider).latest(id);
       if (result is Success<UndoTarget?>) return result.value;
       throw StateError('Undo unavailable');
@@ -418,6 +413,7 @@ class SwipeController extends Notifier<SwipeWriteState> {
     ref.invalidate(swipeSnapshotProvider(id));
     ref.invalidate(reviewPageProvider);
     ref.read(reviewEpochProvider.notifier).changed();
+    ref.invalidate(undoTargetProvider(id));
     return result is Success<CleaningSession> ? result.value : null;
   }
 
@@ -485,6 +481,7 @@ class SwipeController extends Notifier<SwipeWriteState> {
     ref.invalidate(swipeSnapshotProvider(id));
     ref.invalidate(reviewPageProvider);
     ref.read(reviewEpochProvider.notifier).changed();
+    ref.invalidate(undoTargetProvider(id));
     return session;
   }
 

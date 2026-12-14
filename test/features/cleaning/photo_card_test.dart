@@ -1,7 +1,7 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gallery_cleaner/app/theme.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/swipe_decision.dart';
@@ -135,28 +135,65 @@ void main() {
     (-180.0, SwipeDecision.candidate),
   ]) {
     testWidgets(
-      'horizontal drag ${pair.$1} uses the shared decision callback',
+      'drag ${pair.$1} follows vertical changes and exits continuously',
       (tester) async {
         await open(tester);
-        await drag(tester, pair.$1);
+        final pointer = await tester.startGesture(tester.getCenter(gesture));
+        final motion = find.byKey(const ValueKey('swipe-photo-motion'));
+        await pointer.moveBy(Offset(pair.$1 / 2, -24));
+        await tester.pump();
+        final high = tester
+            .widget<Transform>(motion)
+            .transform
+            .getTranslation();
+        await pointer.moveBy(const Offset(0, 48));
+        await tester.pump();
+        final low = tester.widget<Transform>(motion).transform.getTranslation();
+        expect(high.y, closeTo(-24, .01));
+        expect(low.x, closeTo(high.x, .01));
+        expect(low.y, closeTo(24, .01));
+        await pointer.moveBy(Offset(pair.$1 / 2, -8));
+        await tester.pump();
+        final released = tester
+            .widget<Transform>(motion)
+            .transform
+            .getTranslation();
+        expect(released.x.sign, pair.$1.sign);
+        expect(released.y, closeTo(16, .01));
+        expect(decisions, isEmpty);
+        await pointer.up();
+        await tester.pump();
+        final firstFrame = tester
+            .widget<Transform>(motion)
+            .transform
+            .getTranslation();
+        expect(firstFrame.y, closeTo(released.y, .01));
+        await tester.pump(const Duration(milliseconds: 75));
+        final moving = tester
+            .widget<Transform>(motion)
+            .transform
+            .getTranslation();
+        expect(moving.x.abs(), greaterThan(released.x.abs()));
+        expect(moving.y, greaterThan(released.y));
+        await tester.pumpAndSettle();
         expect(decisions, [pair.$2]);
         expect(tester.takeException(), isNull);
       },
     );
   }
-  for (final pair in [
-    ('Keep', SwipeDecision.keep),
-    ('Mark for trash review', SwipeDecision.candidate),
-  ]) {
-    testWidgets('${pair.$1} button uses the same decision path', (
+  for (final right in [true, false]) {
+    testWidgets('arrow key right=$right uses the same decision path', (
       tester,
     ) async {
       await open(tester);
-      await tester.ensureVisible(find.text(pair.$1));
+      expect(find.widgetWithText(FilledButton, 'Keep'), findsNothing);
+      expect(
+        find.widgetWithText(FilledButton, 'Mark for trash review'),
+        findsNothing,
+      );
+      await sendPhotoDecisionKey(tester, right: right);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(pair.$1));
-      await tester.pumpAndSettle();
-      expect(decisions, [pair.$2]);
+      expect(decisions, [right ? SwipeDecision.keep : SwipeDecision.candidate]);
     });
   }
   testWidgets('short slow drag returns without recording a decision', (
@@ -168,7 +205,9 @@ void main() {
     final transform = tester.widget<Transform>(
       find.descendant(of: gesture, matching: find.byType(Transform)).first,
     );
-    expect(transform.transform.getTranslation().x, 0);
+    final settled = transform.transform.getTranslation();
+    expect(settled.x, 0);
+    expect(settled.y, 0);
   });
   testWidgets('protected candidate snaps back but keep remains available', (
     tester,
@@ -196,33 +235,32 @@ void main() {
     expect(decisions, List.filled(3, SwipeDecision.candidate));
     expect(index, 3);
   });
-  testWidgets(
-    'animation and pending callback reject button and gesture repeats',
-    (tester) async {
-      final pending = Completer<bool>();
-      callback = (decision) {
-        decisions.add(decision);
-        return pending.future;
-      };
-      await open(tester);
-      await tester.ensureVisible(find.text('Keep'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Keep'));
-      await tester.tap(find.text('Keep'));
-      expect(decisions, isEmpty, reason: 'Callback waits for the animation');
-      await tester.pumpAndSettle();
-      expect(decisions, [SwipeDecision.keep]);
-      await tester.drag(gesture, const Offset(-180, 0));
-      await tester.pump();
-      expect(decisions.length, 1);
-      pending.complete(true);
-      await tester.pumpAndSettle();
-      // The owner must supply another photo before this accepted item unlocks.
-      await tester.tap(find.text('Keep'));
-      await tester.pumpAndSettle();
-      expect(decisions.length, 1);
-    },
-  );
+  testWidgets('animation and pending callback reject key and gesture repeats', (
+    tester,
+  ) async {
+    final pending = Completer<bool>();
+    callback = (decision) {
+      decisions.add(decision);
+      return pending.future;
+    };
+    await open(tester);
+    await tester.ensureVisible(gesture);
+    await tester.pumpAndSettle();
+    await sendPhotoDecisionKey(tester);
+    await sendPhotoDecisionKey(tester);
+    expect(decisions, isEmpty, reason: 'Callback waits for the animation');
+    await tester.pumpAndSettle();
+    expect(decisions, [SwipeDecision.keep]);
+    await tester.drag(gesture, const Offset(-180, 0));
+    await tester.pump();
+    expect(decisions.length, 1);
+    pending.complete(true);
+    await tester.pumpAndSettle();
+    // The owner must supply another photo before this accepted item unlocks.
+    await sendPhotoDecisionKey(tester);
+    await tester.pumpAndSettle();
+    expect(decisions.length, 1);
+  });
   testWidgets('failed callback keeps this photo and permits explicit retry', (
     tester,
   ) async {
@@ -243,9 +281,9 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await tester.ensureVisible(find.text('Keep'));
+    await tester.ensureVisible(gesture);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep'));
+    await sendPhotoDecisionKey(tester);
     await tester.pump(const Duration(milliseconds: 50));
     update(() => enabled = false);
     await tester.pumpAndSettle();
@@ -260,15 +298,15 @@ void main() {
       return pending.future;
     };
     await open(tester, reduced: true);
-    await tester.ensureVisible(find.text('Keep'));
+    await tester.ensureVisible(gesture);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep'));
+    await sendPhotoDecisionKey(tester);
     await tester.pump();
     update(() => enabled = false);
     await tester.pump();
     update(() => enabled = true);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep'));
+    await sendPhotoDecisionKey(tester);
     expect(decisions.length, 1);
     pending.complete(false);
     await tester.pumpAndSettle();
@@ -287,9 +325,9 @@ void main() {
         return pending.future;
       };
       await open(tester, reduced: true);
-      await tester.ensureVisible(find.text('Keep'));
+      await tester.ensureVisible(gesture);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Keep'));
+      await sendPhotoDecisionKey(tester);
       await tester.pump();
       update(() => enabled = false);
       await tester.pump();
@@ -297,12 +335,7 @@ void main() {
       await tester.pumpAndSettle();
       pending.complete(true);
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Keep'))
-            .onPressed,
-        isNull,
-      );
+      expect(photoDecisionReady(tester), isFalse);
       expect(decisions.length, 1);
     },
   );
@@ -310,9 +343,9 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await tester.ensureVisible(find.text('Keep'));
+    await tester.ensureVisible(gesture);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep'));
+    await sendPhotoDecisionKey(tester);
     await tester.pump(const Duration(milliseconds: 20));
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
@@ -322,12 +355,7 @@ void main() {
   testWidgets('corrupt preview closes both decision paths', (tester) async {
     await open(tester, corrupt: true);
     expect(find.text('Preview unavailable'), findsOneWidget);
-    expect(
-      tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Keep'))
-          .onPressed,
-      isNull,
-    );
+    expect(photoDecisionReady(tester), isFalse);
     await drag(tester, -180);
     expect(decisions, isEmpty);
     expect(tester.takeException(), isNull);
@@ -348,18 +376,6 @@ void main() {
       semantics.dispose();
     }
   });
-  testWidgets('keyboard focus can activate the keep button', (tester) async {
-    await open(tester, reduced: true);
-    await tester.ensureVisible(find.text('Keep'));
-    await tester.pumpAndSettle();
-    final buttonFocus = Focus.of(tester.element(find.text('Keep')));
-    buttonFocus.requestFocus();
-    await tester.pump();
-    expect(buttonFocus.hasPrimaryFocus, isTrue);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(decisions, [SwipeDecision.keep]);
-  });
   for (final locale in ['tr', 'en']) {
     for (final dark in [false, true]) {
       testWidgets('$locale dark=$dark 320px / 200% / reduced motion fits', (
@@ -370,10 +386,9 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         await open(tester, reduced: true, locale: locale, scale: 2, dark: dark);
-        final label = locale == 'tr' ? 'Tut' : 'Keep';
-        await tester.ensureVisible(find.text(label));
+        await tester.ensureVisible(gesture);
         await tester.pumpAndSettle();
-        await tester.tap(find.text(label));
+        await swipePhoto(tester);
         await tester.pumpAndSettle();
         expect(decisions, [SwipeDecision.keep]);
         expect(tester.takeException(), isNull);

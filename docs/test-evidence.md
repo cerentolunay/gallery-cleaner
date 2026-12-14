@@ -1289,3 +1289,94 @@ integration_test/android_eng21_review_test.dart --use-existing-app=PRIVATE_VM_UR
 ile sonuç kontratı doğrulandı. Özel VM bağlantısı ve cihaz seri numarası
 belgeye konulmaz. Testten sonra mevcut normal uygulama açıldı; normal APK/veri
 üzerine kurulum yapılmadı. [Sayısal cihaz kanıtı](evidence/eng21-ui-android.json).
+## UI-04 ilk geri bildirim turu · 14 Aralık 2026
+
+Taban main `caa0cab`, dal `feature/ui-04`, takip #50. Kullanıcı Home’da
+daha az eylem, sıcak beyaz/turuncu görünüm, iki yönde aşağı kavisli kaydırma
+ve bir ana devam yolu istedi.
+
+- Home, açık oturumda **Oturuma devam et**, açık oturum yoksa **Fotoğrafları
+  incele** eylemini öne çıkarır. Geçmiş, ayarlar, seçili fotoğraf yönetimi
+  ve diğer eski kayıtlar üst menüdedir. Bu, tek ana oturum görünümüdür;
+  önceden kaydedilmiş oturumlar ve veri modeli korunur.
+- Uygulama tema tokenları 0.3: açıkta beyaz/krem ve sıcak turuncu, koyuda
+  sıcak nötrler ve şeftali. Tut/Aday ve uyarı/anlam rolleri ayrı kalır.
+- Kartın düşey hareketi yatay mesafenin karesiyle artar; iki yönde de aşağı
+  yönlüdür. Karar ve geri sekme aynı yolu kullanır. Hareket azaltma tercihinde
+  düşey efekt kapalıdır. Yön/eşik/favori/onay mantığı aynıdır.
+- Analiz temiz. Hedefli **120/120** ve tam **852/852** Flutter testi PASS.
+  Tema token kontrolü ve Android debug APK PASS. İlgili senaryolar: birincil
+  eylem, küçük ekranda %200 yazı, açık/koyu kontrast, menü gezinmesi, iki
+  yönlü kavis ve iptalde kartın merkezine dönmesi.
+- APK SM-X610 tablete veri üzerine güncelleme olarak kuruldu; önceki APK
+  yedeklendi, native journal özeti eşit ve bekleyen kayıt yok. Bu kayıt son
+  insan UI kabulü veya gerçek fotoğraflarda taşıma testi değildir.
+
+### UI-04 tablet geri bildirimi · Kaydırma, ilerleme ve geri dönüş
+
+Önceki tablet sürümünde duraklatma hatası ekranda gözlendi. İkinci girişte
+3/5 konumu görüldü ve aynı geri eylemi başarılı oldu. Duraklatma sırasında
+oturum değişmişse taze kayıt kontrolü eklendi. Yalnız staleRevision durumunda
+sınırlı tekrar yapılır; gerçek kayıt hatası engel olmaya devam eder.
+
+Sürükleme kartı parmağın iki eksendeki konumunu izler. Yatay hareket
+başladıktan sonra yalnız dikey yönde hareket etmek de kartı taşır. Çıkış
+animasyonu bırakma konumundan başlar. Karar eşikleri ve favori koruması
+aynıdır. Son karar veya erişilemeyen öğeler bittikten sonra kalıcı Review
+durumu otomatik açılır. Tamamlanan listede Home menüsünden yeni inceleme
+başlatılabilir; devam kartı ve eski kayıt korunur.
+
+Son analiz ve normal APK PASS. Tam Flutter regresyonu **854/854 PASS**.
+SM-X610 / Android 16 üzerinde önceki adımın izole Flutter/SQLite
+entegrasyonu **5/5 PASS**, native medya çağrısı 0. Art arda iki gesture,
+sonraki kart ve son karttan otomatik Review bu koşuda çalıştı. Son APK
+kuruldu; gerçek kayıtlı Review → Home → devam → Home kontrolü tamamlandı.
+Son APK'da üst menüden filtreye giriş ve geri dönüş ayrıca doğrulandı.
+Cihaz galeri verisiyle yeni swipe kararı verilmedi. Native journal özeti
+değişmedi; önceki APK korundu. UI-04 son görsel ekip kabulü açık.
+
+### UI-04 tablet geri bildirimi · Oturuma devam, geri alma ve yeni oturum
+
+- Ana ekranda **Oturuma devam et** birincil eylem. **Yeni oturum** aynı
+  ekrandan filtreyi açıyor. Testte yeni liste ilk fotoğraftan başladı
+  ve önceki inceleme kaydı veritabanında kaldı.
+- Devam edilen incelemede **Tüm adayları iptal et** eylemi **Tüm adayları tut**
+  onayını açıyor. Vazgeçme adayları korudu, onay adayları Tut olarak
+  kaydetti. Galeri bildirimi onay penceresi açıkken simüle edildi.
+- **Geri al** hedefi veritabanındaki karardan okunuyor. Kayıtlı incelemeden
+  iki ardışık geri alma, sırasıyla son ve bir önceki fotoğrafı gösterdi.
+- Flutter analiz, tam **854/854** bilgisayar testi ve SM-X610 / Android 16
+  üzerinde **5/5** izole entegrasyon testi geçti. İzole testte native medya
+  çağrısı 0. Normal APK tablette kuruldu. Normal uygulamada filtreye giriş,
+  kayıtlı incelemeye devam ve onay penceresinden vazgeçme doğrulandı.
+  Kayıtları değiştiren adımlar test fotoğraflarıyla çalıştı. Native
+  günlük özeti korundu ve normal uygulama tekrar açıldı.
+
+### UI-04 tablet geri bildirimi · Fotoğraf ekranı ve çöp kutusu eylemi
+
+- Fotoğraf ekranında sağa kaydırma Tut, sola kaydırma Aday kararını kaydediyor.
+  Ekran okuyucu eylemleri ve klavyede odaklı kartın ok tuşları aynı karar
+  yolunu kullanıyor. Fotoğraf konumu görselde 6/12 biçiminde, ekran
+  okuyucuda tam cümle olarak sunuluyor.
+- Üst çubukta soldaki ev simgesi oturumu kaydedip Home'a dönüyor. Sağdaki
+  sol kıvrımlı ok son uygun kararı geri alıyor. Aday incelemesinde geri alma
+  eylemi kaldırıldı. **Çöp kutusuna taşı** aday sayısını ve sistem onayı
+  adımını gösteren pencereyi açıyor. Normal APK için gerçek taşıma kapısı
+  kapalı.
+- Statik analiz temiz. Tam **853/853** bilgisayar testi ve SM-X610 /
+  Android 16 üzerinde **5/5** izole entegrasyon testi geçti. İzole pakette
+  native medya çağrısı 0. Normal APK kuruldu. Kayıtlı incelemede yeni
+  çöp kutusu etiketi ve geri alma simgesinin kaldırıldığı doğrulandı.
+  Native günlük özeti korundu ve normal uygulama tekrar açıldı.
+
+### UI-04 tablet geri bildirimi · Filtre sonuçlarında beşli önizleme
+
+- **İncelenecek fotoğraflar** önizlemesi beş sütunlu kare küçük
+  görsellerle gösteriliyor. Son eksik sıra soldan hizalanıyor. Önizleme
+  geniş ekranda sınırlı genişlikte ve görseller ekrana yaklaştıkça
+  üretiliyor. Sonraki sayfa ve baştan yükleme akışları doğrulandı.
+- Kare boyutları, beşli sıra, eksik son sıra, sonraki sayfanın konumu
+  ve izin iptali testleri geçti. Statik analiz temiz. **854/854** Flutter
+  testi ve **5/5** izole Android entegrasyon testi geçti. İzole pakette
+  native medya çağrısı 0. Normal APK SM-X610 tablete kuruldu ve filtre
+  ekranı açıldı. Native günlük özeti korundu.

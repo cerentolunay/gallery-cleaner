@@ -82,7 +82,17 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
     final onBack = busy ? null : widget.onBack;
     final l10n = GalleryLocalizations.of(context);
     final access = ref.watch(galleryPermissionProvider);
-    final snapshot = ref.watch(swipeSnapshotProvider(sessionId));
+    final snapshotSource = swipeSnapshotProvider(sessionId);
+    ref.listen(snapshotSource, (previous, next) {
+      final session = next.asData?.value?.position.session;
+      if (session?.status == CleaningSessionStatus.review &&
+          previous?.asData?.value?.position.session.status !=
+              CleaningSessionStatus.review &&
+          ref.read(galleryPermissionProvider).canRead) {
+        widget.onReview?.call(session!);
+      }
+    });
+    final snapshot = ref.watch(snapshotSource);
     final problem = ref.watch(navigationActionsProvider);
     final children = <Widget>[const TrashRecoveryPanel()];
     if (!access.canRead) {
@@ -112,6 +122,9 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
       final value = snapshot.asData?.value;
       if (value == null) {
         children.add(Text(l10n.sessionUnavailableBody));
+      } else if (value.position.session.status ==
+          CleaningSessionStatus.review) {
+        children.add(GalleryNotice(message: l10n.homeReview));
       } else if (![
         CleaningSessionStatus.active,
         CleaningSessionStatus.paused,
@@ -163,9 +176,12 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
           ),
         );
         final preview = ref.watch(sizedGalleryThumbnailProvider(request));
+        final index = ordinal + 1;
+        final total = value.position.total;
         children.addAll([
           Text(
-            l10n.sessionProgress(ordinal + 1, value.position.total),
+            '$index/$total',
+            semanticsLabel: l10n.sessionProgress(index, total),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           Text(
@@ -230,7 +246,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
               kind: GalleryNoticeKind.error,
               announce: true,
             ),
-          Text(l10n.candidateHelp),
+          Text(l10n.swipeGestureHelp),
         ]);
       }
     }
@@ -280,7 +296,6 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
         ),
       );
     }
-    children.add(UndoAction(sessionId: sessionId, disabled: _pending));
     if (write.retry != null && access.canRead) {
       children.addAll([
         GalleryNotice(
@@ -316,48 +331,49 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
         ),
       );
     }
-    children.add(
-      GalleryAction(
-        label: l10n.goHome,
-        onPressed: onBack,
-        kind: GalleryActionKind.secondary,
-      ),
-    );
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) onBack?.call();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          leading: IconButton(
-            tooltip: l10n.commonBack,
-            onPressed: onBack,
-            icon: const Icon(Icons.arrow_back),
-          ),
-          title: Text(l10n.sessionTitle),
-        ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 608),
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(GalleryLayout.inset),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < children.length; i++) ...[
-                      if (i > 0) SizedBox(height: GalleryLayout.gap),
-                      children[i],
-                    ],
-                  ],
+    return UndoAction(
+      sessionId: sessionId,
+      disabled: _pending,
+      builder: (undo, undoFeedback) {
+        final content = [...undoFeedback, ...children];
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) onBack?.call();
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              leading: IconButton(
+                tooltip: l10n.goHome,
+                onPressed: onBack,
+                icon: const Icon(Icons.home_outlined),
+              ),
+              title: Text(l10n.sessionTitle),
+              actions: [undo],
+            ),
+            body: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 608),
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(GalleryLayout.inset),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < content.length; i++) ...[
+                          if (i > 0) SizedBox(height: GalleryLayout.gap),
+                          content[i],
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
