@@ -359,3 +359,20 @@ DevTools GUI çalıştırıldı diye sunulmaz. #29/NFR-02 ve #50'nin bu kapılar
 kalır; ENG-29'a kendiliğinden geçilmez. Ürün taşıma/yayın kapısı açılmaz.
 Rollback, bu test/Gradle izolasyonu commit'inin geri alınmasıdır; şema veya
 fotoğraf migration'ı gerekmez.
+
+### PR güvenlik kontrolündeki hash uyarısı
+
+PR #76'nın ilk GitGuardian taraması, kanıt JSON'unda bir **Generic High Entropy
+Secret** bulgusu verdi. JSON'daki yüksek entropili değerler tarafımızdan
+hesaplanan kaynak/APK/response SHA-256 özetleri ve commit kimlikleridir;
+kimlik bilgisi veya servis anahtarı içermez. 147 kaynak özeti dosya byte'larıyla
+yeniden eşleştirildi. Dosya yollarını doğrudan digest'e eşleyen ilk biçim,
+detektörün hassas değişken adı sezgisiyle çakışıyordu. Kanıt artık her dosya için
+açık `path` / `sha256` alanları taşır; hash değerleri ve ölçüm sonuçları aynıdır.
+
+Tarayıcı kapatılmadı, ignore listesi eklenmedi ve yayımlanmış commit geçmişi
+yeniden yazılmadı. GitGuardian [PR'ın her commit'ini taradığı](https://docs.gitguardian.com/internal-monitoring/prevent/detect-secrets-in-real-time-in-github)
+için önceki belge commit'indeki uyarı ayrıca yanlış pozitif olarak
+değerlendirilmelidir. Bağlı GitHub aracı bu GitGuardian işlemini yapamadığından
+kullanıcıdan kontrol ekranında inceleme istendi. Bu kontrol yeşil kabul edilmez;
+PR taslak kalır. [Detektörün değişken adı/entropy kuralları](https://docs.gitguardian.com/secrets-detection/secrets-detection-engine/detectors/generics/generic_high_entropy_secret).

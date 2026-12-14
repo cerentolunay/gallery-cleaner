@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "issue": 29,
   "eng": "ENG-28",
   "date": "2026-12-14",
@@ -18,155 +18,596 @@
     "bytes": 86292135
   },
   "sourceManifestSha256": "023ce53e70ff1c62857662521b51d80d0c4323d3f089e21aafd996fcd89a2c30",
-  "sourceFiles": {
-    "android/app/build.gradle.kts": "aedd9ef99a6e2d8e4f3537f75c5077a1780c68b63d85c90bef76fe6edf0b369a",
-    "integration_test/android_eng28_performance_test.dart": "c099e68c7f781f1caf4765321a1e756155484001bd7df3c270775f09b77d4048",
-    "integration_test/support/eng28_synthetic_gallery.dart": "da91fe198c7c95bee71af0c3e4be94587f877953a141ef7787e8eda9c60cba8c",
-    "lib/app/data/drift_launch_state_source.dart": "e24e67e5a5efe47786ff0063c177fa4207a18730ce6576c463268bd44b750db6",
-    "lib/app/data/preferences_welcome_state_source.dart": "0606f230bab75fc4fd19aaf2751345d41a8f792122473e7c180b4140f5bdc506",
-    "lib/app/database_providers.dart": "7efc2a072c94c4d95d72f25ef0a71226fdb55a7c1647b630f199e9038170f952",
-    "lib/app/design_tokens.g.dart": "32b80ee27ef70477aeced9ba46f52bc534622813803c491faeaa03b4b9cc9391",
-    "lib/app/gallery_cleaner_app.dart": "f0ecbb94956d1c0bdae5c41d14999a31d7538a0b4cbdc9d022b634d6edbe5a6f",
-    "lib/app/navigation/app_routes.dart": "2fc4a8516e72f6c0a410a9289570e9c7ab5524a933ad94dfc5241c257043ba43",
-    "lib/app/navigation/launch_controller.dart": "fc9d9e7f470219da29cb7b40f6e0fee1935741fee78910fe83654130802927f1",
-    "lib/app/navigation/launch_state_source.dart": "b74e0a7bcc9764ccecfa15db0397cea0282fa3af25d7f8be4582b69a3d843312",
-    "lib/app/navigation/navigation_actions.dart": "3ecd4caa52eb900118f0713db2400aee6018f6571a3c61aae49fb559b484085f",
-    "lib/app/presentation/app_permission_lifecycle.dart": "97be9ab67fb9058fa6b5349687915f76b4c15294d897a1320aa12e24c83fdb89",
-    "lib/app/presentation/app_route_screen.dart": "06559ff6851c27b6145d57736c27b5288957c30a5aed9dc7ee4d30625173fce6",
-    "lib/app/presentation/app_trash_recovery.dart": "ed481db951657c7435af15ba9a7f9a9e78cdb6055ba3c38c1da9a3c7b2def580",
-    "lib/app/router.dart": "b851f31409a266f18cdad7e21635ef05731f6096489dfc2889b5c9d41ffa7bf4",
-    "lib/app/theme.dart": "aa883328540af5a9e889ba1f18ea08827351b8e7fefe844c71cc5b653a8531ec",
-    "lib/core/clock.dart": "96f3d34c8980ee4df24af1fb1eee075f411a3522056e17c746f3645dc9a56ff1",
-    "lib/core/result.dart": "871bf309968a96774a8bad9a13d2571ea7c8a7d5b215570bb0ec3b7696a32438",
-    "lib/features/cleaning/application/android_trash_bridge_probe.dart": "65030e75f9752c8249e79eb85fe2560b954a9a5013bd43973d3cc318271b50f1",
-    "lib/features/cleaning/application/execute_trash.dart": "36d2bd0e706601cfdfd67411ac17b6c08077290107fc870221001a63f6e0ba5d",
-    "lib/features/cleaning/application/recent_session.dart": "7d50fe1a0c8a81d545f9e57c620667f3f164178de15cd210ce29d4a798f72694",
-    "lib/features/cleaning/application/reconcile_trash.dart": "c9552dae0a613b2f75163483e21aa653d9545f0fd0021f3c4227d6930a230cf5",
-    "lib/features/cleaning/application/record_decision.dart": "7361b97faebbc8fc8c2211134ae562ec05d3ed401c5b30c9d963c07028ab4587",
-    "lib/features/cleaning/application/resume_session.dart": "f247a3b6f09457db6074d06dec2e98445ea0edeb2516afa9c5f82be2321ff657",
-    "lib/features/cleaning/application/review_controller.dart": "c91a427efedb2ffd2f4f55d9d143d15f117fcebc9858d4b4ea10fc24335990b9",
-    "lib/features/cleaning/application/session_controller.dart": "ac6f5610b46deb66750c495ba0651b790fca5aa26b1d3374c31dadc777a799a0",
-    "lib/features/cleaning/application/session_preparation.dart": "9e587e3314430b9157c9caca5a7bdefa4f59a807a5e1c1f42eff58ad1c168c27",
-    "lib/features/cleaning/application/swipe_controller.dart": "19361cfb895e330f8111b0fe16721ee0220c706fd666fd2d7bd193683cbd4911",
-    "lib/features/cleaning/application/swipe_snapshot.dart": "675b840018f475204b8cc65f653b735fbce9f88dcb9a7e7f862717eaed1c8a4d",
-    "lib/features/cleaning/application/trash_work_lock.dart": "01ba22cba45acdd2c18a72ca72e26bb1edb327cc08a51a3b5091935a684f1bcc",
-    "lib/features/cleaning/application/undo_decision.dart": "ed48614948321b4054eafaa7556077667c57f99082d1af64801c12bf458e9ef4",
-    "lib/features/cleaning/data/android_trash_fixture_port.dart": "d57b73d2f11f274de4e271136256d4040cdd2f2a2174d74ce12c0c639df3545f",
-    "lib/features/cleaning/data/android_trash_probe_gateway.dart": "1c5632c5aae1238c831bcd2c607be3c0d7aaa6182401cfa3c84fc0f057ec8e0d",
-    "lib/features/cleaning/data/drift_decision_repository.dart": "ee3c85cc0c99734ba198746c7363b8d3bf6cf29e679bd649fecd8571caca9112",
-    "lib/features/cleaning/data/drift_resume_repository.dart": "96ff13e9c8b48fb41a29afe0b7c31c00f78742fa549172ac0c1039f669f793b4",
-    "lib/features/cleaning/data/drift_review_repository.dart": "5d4a62615792a664b4881c7fe5abcd813d5aa8fe8173008deb0429a7ccd3ea8e",
-    "lib/features/cleaning/data/drift_session_repository.dart": "a9524f3aac72ce594685a3b398779b2e7d417fcde3ee9228538fdf57a103a343",
-    "lib/features/cleaning/data/drift_session_results_repository.dart": "83b94e6dbb321c4a4d5940f1f8b198d1a88a1194921afb79830d48014682a033",
-    "lib/features/cleaning/data/drift_trash_operation_repository.dart": "04a818a7209777915dfeaf4ef0b77f81e384e434e2308bd85cd88890100a94c6",
-    "lib/features/cleaning/data/drift_trash_recovery_repository.dart": "e9d336ba575b6f0375617f06417662a535274f1f8d45d801f3de86062ddeac0c",
-    "lib/features/cleaning/data/drift_undo_repository.dart": "d1149d111aeafba9a7dbccfefd88c9b6d4040964a761bb2fca3d4f4167c90453",
-    "lib/features/cleaning/data/unsupported_trash_gateway.dart": "4950e2fd37f3a19b589a7b3c66b407092090c1f342cca75f8e59e32f7975a95e",
-    "lib/features/cleaning/domain/cleaning_repository.dart": "10d6c62150fd3e1724bee614493642948c35a8c45911ad417e2a0e3104d78920",
-    "lib/features/cleaning/domain/cleaning_session.dart": "c618013e28ef74740aba011bd7a8636f31ede436e40f023b6468b10c6633e1f5",
-    "lib/features/cleaning/domain/decision_repository.dart": "70a9fdd32e2191809fe534a3f0ddb5c38f15d68b82134f069735bb44c596d510",
-    "lib/features/cleaning/domain/resume_repository.dart": "225b8435e9ff14c6704541271d3233b943d6cb206dbf977d80cd06de9941fe8b",
-    "lib/features/cleaning/domain/review_repository.dart": "e796c520e91e1e1f03a9750dfe1701e03db4de02c872baa9fedd6a2744aa2972",
-    "lib/features/cleaning/domain/session_repository.dart": "3cb3f40d05fb8ec0c1c55374df266fba817b4ead987cf8d2a2f5985fb072dc6b",
-    "lib/features/cleaning/domain/session_results_repository.dart": "4d0169300ec7b0f580d563a224f42df1177769f5d551724ea1408af4f0cd18c4",
-    "lib/features/cleaning/domain/swipe_decision.dart": "914d7af75d0791f0a636023e0d65d59db2dfcc9bd5490390813ba24caa5a0e7b",
-    "lib/features/cleaning/domain/trash_fixture_port.dart": "03517d9ec72c11fb4aa8517634771ada14e7a4c84d3d232bb700443edaf62615",
-    "lib/features/cleaning/domain/trash_gateway.dart": "47ae181d1bfa04bfd6fd0185a0a383322059a6b9b9eda6a3459c75e0504a1cd0",
-    "lib/features/cleaning/domain/trash_operation_repository.dart": "c7220cb3d5994de37932a515f4cc5dcbf7b9db075a4f9254fc0cd89453f0ec81",
-    "lib/features/cleaning/domain/trash_probe_gateway.dart": "613395cd3f89430f22b7f2af1f5d2fbd0b0648c55ad212aa4ec465d3db4510b3",
-    "lib/features/cleaning/domain/trash_recovery_repository.dart": "3f690d78df24295b81fc0cff61ec4ef4909ff1e188b0d01aa7efe6b7d32f4f8c",
-    "lib/features/cleaning/domain/trash_result.dart": "2d7519b7bac8ef031b8dfa50a37d2c1df6b7df822822098dbdf4d7cd7cf7ab60",
-    "lib/features/cleaning/domain/undo_repository.dart": "af75bba7239fd0b366d6ffe738a2662f70e9523f687fcda5c757ca29b1c1d107",
-    "lib/features/cleaning/presentation/history_screen.dart": "a13ec74f40c2696369f3ad04fb917fcc231c0b7c6de2424d36e973d9661bb8c6",
-    "lib/features/cleaning/presentation/result_screen.dart": "6e3e5b2595f42dde65de5d5a5c520a65b07190c2e8eff2f0b359033ac8e0330f",
-    "lib/features/cleaning/presentation/review_screen.dart": "657346d4ea86bc3639a2534260c3f37574606dd7dc8fbc0b94a059ad0072b532",
-    "lib/features/cleaning/presentation/swipe_screen.dart": "77dc0cea463d02149912bf1c3a92e0b16601c0f26d81bb09ca517c3fde4f94ee",
-    "lib/features/cleaning/presentation/trash_probe_screen.dart": "26c25cddadd52f684329c76661b4a4faa1dcd04948fdb096325cbbbf217916ed",
-    "lib/features/cleaning/presentation/widgets/photo_card.dart": "3cb93e63c933a919a68afc57797a3dd2a26c0b83db1824af2c7fc4a242801ac8",
-    "lib/features/cleaning/presentation/widgets/saved_sessions_section.dart": "d2a4dcb228a77c11e0c74312b331538a5aa0154ff59fd1375c5d8adb4d80f676",
-    "lib/features/cleaning/presentation/widgets/swipe_motion.dart": "dbc6142a0a4fe388074286bacfe7eabe6bb2a25330e5b4e9a0fb44372252efb4",
-    "lib/features/cleaning/presentation/widgets/trash_recovery_panel.dart": "c05e8dd84bb388246df3a1191a61b6bcf861b2d9750f9e81dd7b3c874478c9a7",
-    "lib/features/cleaning/presentation/widgets/undo_action.dart": "2efd565db8125ce429f71965a62052e3e565adeff3d592664505de6842c4d3eb",
-    "lib/features/cleaning/resume_providers.dart": "16600a4dac608dfb81521f43fa9aa8f1ffd44e2f7f07d4d7b3cfc4c9eccd35d8",
-    "lib/features/cleaning/review_providers.dart": "1d34e50ce231de858f933e15cc0ee8f2c7a60a87e5979f053ff85d0db66ff1a9",
-    "lib/features/cleaning/session_providers.dart": "5d83cf51014eba80775ff40107ebdd16a71a3cdebb7b26d869098d92a85e6db6",
-    "lib/features/cleaning/session_results_providers.dart": "f2e200f623c26ec6db5e038daa6bb879eb5e15c3a5e91a7f8d8d62614794c4a1",
-    "lib/features/cleaning/trash_execution_providers.dart": "d70a6a84c004937af85acdd44815bbcba117be57c51ae9a0344405eb5d7c2e06",
-    "lib/features/cleaning/trash_gateway_provider.dart": "defc6e2850b9b683529d43c87aa723888ad2f3aed85fbc17ef99f8b926648ab1",
-    "lib/features/cleaning/trash_probe_providers.dart": "5abf20d81fdfcc9738da2dbdaba78cd9b93f4d0b959299494ae6d1a50c63e10c",
-    "lib/features/cleaning/trash_recovery_providers.dart": "c213044c0aa550dd8184e75e36a9c06606a9decf272e78872a0fa7a0b630c4af",
-    "lib/features/gallery/application/gallery_albums_provider.dart": "7418c940917835114d4693b68516ca8d5931f05a307b7a3dc231d035ba0f654b",
-    "lib/features/gallery/application/gallery_controller.dart": "434a5df240b7f4ad1d0f0411c004d71f283334c86c275c1162c62abe63497bbd",
-    "lib/features/gallery/application/gallery_permission_controller.dart": "65b2784a8971b2c56cd0962be5af080c61da2500d5a9cc6e61ef8f479aa19db3",
-    "lib/features/gallery/application/gallery_read_scope.dart": "8382c5fe3d2cf5968718ade809a3d4b9b6d2345c5e51b3adb2d8a9dc57ddc799",
-    "lib/features/gallery/application/gallery_thumbnail_provider.dart": "08a487c368bb718a1cb1bb8f058f3f54be46f5af0a98ff367f5dd6c717c88fae",
-    "lib/features/gallery/application/paged_gallery_controller.dart": "2247903d76e2096afdf4efabbea81d97ebe86767ac74786faad63d22cfc20612",
-    "lib/features/gallery/data/android_gallery_permission_gateway.dart": "0fee22d819650726b8c22734a2720b47d56f48fad8ece4c58ca6e830b8d2ef30",
-    "lib/features/gallery/data/device_gallery_repository.dart": "d2cca7616a595e678f2f151438ba27df43ce6e49d42fced1954a9efc1c274234",
-    "lib/features/gallery/data/fake_gallery_preview_source.dart": "d19179e1dca79f106aee9a4612fea51cc551fa5a7e22443a911d6e9a072ddba8",
-    "lib/features/gallery/data/fake_gallery_repository.dart": "ed4361ba2ffe7c6890ed7121601a55cbbf9bf7bc380529661980a6079ded62ae",
-    "lib/features/gallery/data/photo_manager_gallery_probe_source.dart": "376662f95e76b4e9c516074057ec7bd40d9615b72aa18fd30268e072627d0ac6",
-    "lib/features/gallery/data/thumbnail_loader.dart": "7483faaa3addde7b21d57581ac3b28f97404bd9d712c5a56c3ca00a7c7d3a536",
-    "lib/features/gallery/domain/asset_page.dart": "9cb57259e3fad65dd9eea25b65845a8cb103111328ba725e36a88aaa7adb74d8",
-    "lib/features/gallery/domain/gallery_filter.dart": "50024f04418380cf9ce326a70e9cf9948cd20bc3c2de2bcd726114386b5d3eb7",
-    "lib/features/gallery/domain/gallery_permission_gateway.dart": "73b7928576051ab27d79754949a95fdc154f96003bbb3dc5d9174a07a712b995",
-    "lib/features/gallery/domain/gallery_preview_source.dart": "f9c03c9dfe91fc67d1a25358d036fca025b398e0660eee1115eb2013e26d40d5",
-    "lib/features/gallery/domain/gallery_probe_source.dart": "a5603ec73049aa13225bc47d052da1e5e7f0a571c797ee3aa9b3b2122bc3060b",
-    "lib/features/gallery/domain/gallery_repository.dart": "9f621f7c58b02b821450abf44d71706a5fd3cd0088e886e46be831a98b03b91e",
-    "lib/features/gallery/domain/media_id.dart": "cea32234b768bd642a4022d26837f0f0447f6ec1ed0152575e85fccd46a56035",
-    "lib/features/gallery/domain/media_ref.dart": "a7dcfe334a9f5a28249c16c75d7bb1c9f93e4c5897676d55e7b1c50929595529",
-    "lib/features/gallery/domain/permission_state.dart": "3670488dca503ef7d8372ad3d1cef0f45690e7fe4d7fd1e560b66b870e069e26",
-    "lib/features/gallery/gallery_permission_providers.dart": "f726cdbd3d12ec14d975da3bf95c2d13d87a4e461d7a2b0436c3816cfd860f94",
-    "lib/features/gallery/gallery_preview_providers.dart": "0d0639fd9fed544f4f16d539787396134e586b8a5fd659e47710c4fbbb64f40a",
-    "lib/features/gallery/gallery_probe_providers.dart": "6d0e4b7cc95bda2903dbe19ebd0a991f139babee14a5e8a950e0676a62cdd707",
-    "lib/features/gallery/gallery_repository_providers.dart": "76127deb7e4b5659cba7c84bca33049c9d119601efd32f3745137b9a4b23eae7",
-    "lib/features/gallery/presentation/android_gallery_probe_screen.dart": "d14a60def4e262dab58eedee37ab74332bbf6c302327837763a3559d1071dc04",
-    "lib/features/gallery/presentation/filter_screen.dart": "d1eba6368b545cbb8ab758f10eb4cd661c8e66e7bf5e0d84ce79a8fdd2a21848",
-    "lib/features/gallery/presentation/gallery_permission_gate.dart": "566aa87619fcadee28416a37cbd3db18983b81b502b6f454ce593588597460fb",
-    "lib/features/gallery/presentation/gallery_permission_probe_screen.dart": "bb5cf4a56303c741ed8f7fa04058dd0c11a23315e8df39a701060744e40dfb97",
-    "lib/features/gallery/presentation/gallery_preview_screen.dart": "eac6dd1740e693641e86901a876ed4c3db2002f08984e929bd0c2ce9d91b358f",
-    "lib/features/gallery/presentation/gallery_repository_probe_screen.dart": "eb6ac025d153e3f75ce66c504250cf42b816dee4fd57b692a2f8450c70945bf7",
-    "lib/features/home/application/home_overview.dart": "94240fdf189d3e7e6f17721738a537beeddee956463be4c4aff2179a03d8a8ee",
-    "lib/features/home/presentation/home_screen.dart": "2dbc52eceb469ae25f7c6067eacdb2b543095029636cd2c016a84c112121e888",
-    "lib/features/settings/application/preferences_controller.dart": "9e77069d43e9f286eec61f92ccb7ad3beb15912d408505bd1611c2aa015c52b9",
-    "lib/features/settings/data/drift_preferences_repository.dart": "41e63579605ebacf735ca0af726fa24ea210adb1d8a34a15194931446c3074f9",
-    "lib/features/settings/domain/app_preferences.dart": "b20ee5e51657aff7132373d5f54fac13d1f86a28a7aa9d67cbfdf99e183a1d43",
-    "lib/features/settings/domain/preferences_repository.dart": "b4c9067c605976d69813896d43109e1c94eaa8300f62aa4c9687f6ec98877c33",
-    "lib/features/settings/preferences_providers.dart": "87090a38d1227bbd5f8e9be9da9242983ac1edefc803627c4439d713671f7e53",
-    "lib/features/settings/presentation/settings_screen.dart": "800bee4f8fd86a2f22e77636dacac0628cfe833cb3226386dff2ca3cf03cee92",
-    "lib/infrastructure/database/app_database.dart": "565c9d0763605ef670a2999a7cb591ebe602218d04d783664c17cc99781e893e",
-    "lib/infrastructure/database/app_database.g.dart": "deabe3c04a3da6b52715d9ec550f3269d3fd6b68308314bc9a2b972c1dbf745a",
-    "lib/infrastructure/database/bootstrap_database.dart": "ddf427fa8b1cfa4f459144763085ae5c041dac029f64a8d5322d2badd9da0f56",
-    "lib/infrastructure/database/bootstrap_database.g.dart": "aa75e55609f227e5235c4a906533f1aaa8c074b30ef0b0ee28c6263f07373943",
-    "lib/infrastructure/database/database_connection.dart": "74c2babdbbdc9a73e4a571526fe6f7b337ff986558b63ca0015669c9b20f0742",
-    "lib/infrastructure/database/database_converters.dart": "5759313b89345499e0768d7b1d99cf1ac9a28fb54d8e27efe4b7c36251385e11",
-    "lib/infrastructure/database/database_migrations.dart": "27b7cd5c93b0059f61d834026375b0287e939fd5d4faed4c05c3102a8835c2a6",
-    "lib/infrastructure/database/snapshot_staging_database.dart": "42e2540fad998caf578dc9e02a07e74ccfb0b32ff0ed696f227ece3d4a0a059d",
-    "lib/infrastructure/database/snapshot_staging_database.g.dart": "0de1bbcad9c7f209e6b33d6a281cca4ed92799e0006d6cc4e0af9e6b50a9b038",
-    "lib/infrastructure/database/tables/cleaning_sessions.dart": "72e0438d372e0e2bdadbe1eae194c91942df30b6f065bc854a7536675415c17e",
-    "lib/infrastructure/database/tables/decision_events.dart": "c4e80e88b77c456e23f6026b56014cffa6e4465b0495d7c6f65d2f733a742c8f",
-    "lib/infrastructure/database/tables/media_refs.dart": "e6fd4a79c5947e44179791c33985348c1705739489e839780290d5ec5a1e681f",
-    "lib/infrastructure/database/tables/session_items.dart": "ae132dec072e66423fedae52b936b4fb5d96b7f304aaf319623e81816e9ec2d1",
-    "lib/infrastructure/database/tables/settings.dart": "20bce24e74b125bf339fcdfa2e6364ae159b6ea9160b142487e53132abf21d81",
-    "lib/infrastructure/database/tables/trash_items.dart": "be4b18ab3d3846a2a02a57e36b0bda28c4241e64627443e64df6542b6a6a2d4a",
-    "lib/infrastructure/database/tables/trash_operations.dart": "c073de6400588f368c21a4b396273a30558fdf0bc1d37744147ae6a80e5a3d6c",
-    "lib/l10n/gallery_localizations.dart": "5ae14215489fba392b1a52ec8478ee7863e02f646bd5fcf78f78f46c7548ebcf",
-    "lib/l10n/gallery_localizations_en.dart": "c2bf49ecee718ae14d4b356e6f98737052db88ab4f81edaa7aee71568cb688f0",
-    "lib/l10n/gallery_localizations_tr.dart": "8a498dd4b5222cbad94ee762b2e50b5e34d7935338cfe17019a215a5ecdae7f5",
-    "lib/main.dart": "3025a6e845935051eb0210c9247e3346e67dd7221c3632904a2e97ee54fe714e",
-    "lib/main_android_gallery_spike.dart": "49cc84d44af076b74b06c9359aa17f3685872fa8b800338cb9a7d2728171a45a",
-    "lib/main_android_trash_bridge_probe.dart": "160cbcdb804d46d88db3d5bcfafe69ce68318d521b5560ae45fd32eada23eb39",
-    "lib/main_android_trash_spike.dart": "3445f6a95461e1f57c166b437830681331772f8b2214b289d18de6f68204f903",
-    "lib/main_design_system.dart": "a79f3a38c492729c91e934609ee4291d2462b3c2947f3ae090b41e1455ca4ab6",
-    "lib/main_gallery_repository_probe.dart": "36abc24791973b284bc3347291dbfc15afdd8fad2a86c5992bea47c39aa853f7",
-    "lib/main_permission_probe.dart": "146e6bae2d930c7636b52275e320e1ebc59269fe96c1320717f7efe156dac65b",
-    "lib/platform/trash_channel.dart": "7d28764aac22063b1db419e8c02c1e3fd27dc017e7bd302e722e77e011618e3a",
-    "lib/platform/trash_gateway_factory.dart": "936596520afa6d3b68befadb2f6029e6460308328faf68112a1e00dc6c3c2c0c",
-    "lib/shared/widgets/design_system_preview.dart": "57e29ed69509e02b07d2afc84a9f18917a7d83d0dc87fab9b156e660316e9d76",
-    "lib/shared/widgets/gallery_components.dart": "3fd425c22099f41139d50bb58a8fb16d41bfe593e444da7cfbac505f5b3c3b77",
-    "test_driver/eng28_profile_contract.dart": "285e5e51baa301bb222d04c4152a35473215e495cd03f1864aec03736b77e27a",
-    "test_driver/eng28_profile_driver.dart": "f237eb7216715820f6a0290167255c3f29ed6a36501c86baa36e40a6dc01ff5b"
-  },
+  "sourceFiles": [
+    {
+      "path": "android/app/build.gradle.kts",
+      "sha256": "aedd9ef99a6e2d8e4f3537f75c5077a1780c68b63d85c90bef76fe6edf0b369a"
+    },
+    {
+      "path": "integration_test/android_eng28_performance_test.dart",
+      "sha256": "c099e68c7f781f1caf4765321a1e756155484001bd7df3c270775f09b77d4048"
+    },
+    {
+      "path": "integration_test/support/eng28_synthetic_gallery.dart",
+      "sha256": "da91fe198c7c95bee71af0c3e4be94587f877953a141ef7787e8eda9c60cba8c"
+    },
+    {
+      "path": "lib/app/data/drift_launch_state_source.dart",
+      "sha256": "e24e67e5a5efe47786ff0063c177fa4207a18730ce6576c463268bd44b750db6"
+    },
+    {
+      "path": "lib/app/data/preferences_welcome_state_source.dart",
+      "sha256": "0606f230bab75fc4fd19aaf2751345d41a8f792122473e7c180b4140f5bdc506"
+    },
+    {
+      "path": "lib/app/database_providers.dart",
+      "sha256": "7efc2a072c94c4d95d72f25ef0a71226fdb55a7c1647b630f199e9038170f952"
+    },
+    {
+      "path": "lib/app/design_tokens.g.dart",
+      "sha256": "32b80ee27ef70477aeced9ba46f52bc534622813803c491faeaa03b4b9cc9391"
+    },
+    {
+      "path": "lib/app/gallery_cleaner_app.dart",
+      "sha256": "f0ecbb94956d1c0bdae5c41d14999a31d7538a0b4cbdc9d022b634d6edbe5a6f"
+    },
+    {
+      "path": "lib/app/navigation/app_routes.dart",
+      "sha256": "2fc4a8516e72f6c0a410a9289570e9c7ab5524a933ad94dfc5241c257043ba43"
+    },
+    {
+      "path": "lib/app/navigation/launch_controller.dart",
+      "sha256": "fc9d9e7f470219da29cb7b40f6e0fee1935741fee78910fe83654130802927f1"
+    },
+    {
+      "path": "lib/app/navigation/launch_state_source.dart",
+      "sha256": "b74e0a7bcc9764ccecfa15db0397cea0282fa3af25d7f8be4582b69a3d843312"
+    },
+    {
+      "path": "lib/app/navigation/navigation_actions.dart",
+      "sha256": "3ecd4caa52eb900118f0713db2400aee6018f6571a3c61aae49fb559b484085f"
+    },
+    {
+      "path": "lib/app/presentation/app_permission_lifecycle.dart",
+      "sha256": "97be9ab67fb9058fa6b5349687915f76b4c15294d897a1320aa12e24c83fdb89"
+    },
+    {
+      "path": "lib/app/presentation/app_route_screen.dart",
+      "sha256": "06559ff6851c27b6145d57736c27b5288957c30a5aed9dc7ee4d30625173fce6"
+    },
+    {
+      "path": "lib/app/presentation/app_trash_recovery.dart",
+      "sha256": "ed481db951657c7435af15ba9a7f9a9e78cdb6055ba3c38c1da9a3c7b2def580"
+    },
+    {
+      "path": "lib/app/router.dart",
+      "sha256": "b851f31409a266f18cdad7e21635ef05731f6096489dfc2889b5c9d41ffa7bf4"
+    },
+    {
+      "path": "lib/app/theme.dart",
+      "sha256": "aa883328540af5a9e889ba1f18ea08827351b8e7fefe844c71cc5b653a8531ec"
+    },
+    {
+      "path": "lib/core/clock.dart",
+      "sha256": "96f3d34c8980ee4df24af1fb1eee075f411a3522056e17c746f3645dc9a56ff1"
+    },
+    {
+      "path": "lib/core/result.dart",
+      "sha256": "871bf309968a96774a8bad9a13d2571ea7c8a7d5b215570bb0ec3b7696a32438"
+    },
+    {
+      "path": "lib/features/cleaning/application/android_trash_bridge_probe.dart",
+      "sha256": "65030e75f9752c8249e79eb85fe2560b954a9a5013bd43973d3cc318271b50f1"
+    },
+    {
+      "path": "lib/features/cleaning/application/execute_trash.dart",
+      "sha256": "36d2bd0e706601cfdfd67411ac17b6c08077290107fc870221001a63f6e0ba5d"
+    },
+    {
+      "path": "lib/features/cleaning/application/recent_session.dart",
+      "sha256": "7d50fe1a0c8a81d545f9e57c620667f3f164178de15cd210ce29d4a798f72694"
+    },
+    {
+      "path": "lib/features/cleaning/application/reconcile_trash.dart",
+      "sha256": "c9552dae0a613b2f75163483e21aa653d9545f0fd0021f3c4227d6930a230cf5"
+    },
+    {
+      "path": "lib/features/cleaning/application/record_decision.dart",
+      "sha256": "7361b97faebbc8fc8c2211134ae562ec05d3ed401c5b30c9d963c07028ab4587"
+    },
+    {
+      "path": "lib/features/cleaning/application/resume_session.dart",
+      "sha256": "f247a3b6f09457db6074d06dec2e98445ea0edeb2516afa9c5f82be2321ff657"
+    },
+    {
+      "path": "lib/features/cleaning/application/review_controller.dart",
+      "sha256": "c91a427efedb2ffd2f4f55d9d143d15f117fcebc9858d4b4ea10fc24335990b9"
+    },
+    {
+      "path": "lib/features/cleaning/application/session_controller.dart",
+      "sha256": "ac6f5610b46deb66750c495ba0651b790fca5aa26b1d3374c31dadc777a799a0"
+    },
+    {
+      "path": "lib/features/cleaning/application/session_preparation.dart",
+      "sha256": "9e587e3314430b9157c9caca5a7bdefa4f59a807a5e1c1f42eff58ad1c168c27"
+    },
+    {
+      "path": "lib/features/cleaning/application/swipe_controller.dart",
+      "sha256": "19361cfb895e330f8111b0fe16721ee0220c706fd666fd2d7bd193683cbd4911"
+    },
+    {
+      "path": "lib/features/cleaning/application/swipe_snapshot.dart",
+      "sha256": "675b840018f475204b8cc65f653b735fbce9f88dcb9a7e7f862717eaed1c8a4d"
+    },
+    {
+      "path": "lib/features/cleaning/application/trash_work_lock.dart",
+      "sha256": "01ba22cba45acdd2c18a72ca72e26bb1edb327cc08a51a3b5091935a684f1bcc"
+    },
+    {
+      "path": "lib/features/cleaning/application/undo_decision.dart",
+      "sha256": "ed48614948321b4054eafaa7556077667c57f99082d1af64801c12bf458e9ef4"
+    },
+    {
+      "path": "lib/features/cleaning/data/android_trash_fixture_port.dart",
+      "sha256": "d57b73d2f11f274de4e271136256d4040cdd2f2a2174d74ce12c0c639df3545f"
+    },
+    {
+      "path": "lib/features/cleaning/data/android_trash_probe_gateway.dart",
+      "sha256": "1c5632c5aae1238c831bcd2c607be3c0d7aaa6182401cfa3c84fc0f057ec8e0d"
+    },
+    {
+      "path": "lib/features/cleaning/data/drift_decision_repository.dart",
+      "sha256": "ee3c85cc0c99734ba198746c7363b8d3bf6cf29e679bd649fecd8571caca9112"
+    },
+    {
+      "path": "lib/features/cleaning/data/drift_resume_repository.dart",
+      "sha256": "96ff13e9c8b48fb41a29afe0b7c31c00f78742fa549172ac0c1039f669f793b4"
+    },
+    {
+      "path": "lib/features/cleaning/data/drift_review_repository.dart",
+      "sha256": "5d4a62615792a664b4881c7fe5abcd813d5aa8fe8173008deb0429a7ccd3ea8e"
+    },
+    {
+      "path": "lib/features/cleaning/data/drift_session_repository.dart",
+      "sha256": "a9524f3aac72ce594685a3b398779b2e7d417fcde3ee9228538fdf57a103a343"
+    },
+    {
+      "path": "lib/features/cleaning/data/drift_session_results_repository.dart",
+      "sha256": "83b94e6dbb321c4a4d5940f1f8b198d1a88a1194921afb79830d48014682a033"
+    },
+    {
+      "path": "lib/features/cleaning/data/drift_trash_operation_repository.dart",
+      "sha256": "04a818a7209777915dfeaf4ef0b77f81e384e434e2308bd85cd88890100a94c6"
+    },
+    {
+      "path": "lib/features/cleaning/data/drift_trash_recovery_repository.dart",
+      "sha256": "e9d336ba575b6f0375617f06417662a535274f1f8d45d801f3de86062ddeac0c"
+    },
+    {
+      "path": "lib/features/cleaning/data/drift_undo_repository.dart",
+      "sha256": "d1149d111aeafba9a7dbccfefd88c9b6d4040964a761bb2fca3d4f4167c90453"
+    },
+    {
+      "path": "lib/features/cleaning/data/unsupported_trash_gateway.dart",
+      "sha256": "4950e2fd37f3a19b589a7b3c66b407092090c1f342cca75f8e59e32f7975a95e"
+    },
+    {
+      "path": "lib/features/cleaning/domain/cleaning_repository.dart",
+      "sha256": "10d6c62150fd3e1724bee614493642948c35a8c45911ad417e2a0e3104d78920"
+    },
+    {
+      "path": "lib/features/cleaning/domain/cleaning_session.dart",
+      "sha256": "c618013e28ef74740aba011bd7a8636f31ede436e40f023b6468b10c6633e1f5"
+    },
+    {
+      "path": "lib/features/cleaning/domain/decision_repository.dart",
+      "sha256": "70a9fdd32e2191809fe534a3f0ddb5c38f15d68b82134f069735bb44c596d510"
+    },
+    {
+      "path": "lib/features/cleaning/domain/resume_repository.dart",
+      "sha256": "225b8435e9ff14c6704541271d3233b943d6cb206dbf977d80cd06de9941fe8b"
+    },
+    {
+      "path": "lib/features/cleaning/domain/review_repository.dart",
+      "sha256": "e796c520e91e1e1f03a9750dfe1701e03db4de02c872baa9fedd6a2744aa2972"
+    },
+    {
+      "path": "lib/features/cleaning/domain/session_repository.dart",
+      "sha256": "3cb3f40d05fb8ec0c1c55374df266fba817b4ead987cf8d2a2f5985fb072dc6b"
+    },
+    {
+      "path": "lib/features/cleaning/domain/session_results_repository.dart",
+      "sha256": "4d0169300ec7b0f580d563a224f42df1177769f5d551724ea1408af4f0cd18c4"
+    },
+    {
+      "path": "lib/features/cleaning/domain/swipe_decision.dart",
+      "sha256": "914d7af75d0791f0a636023e0d65d59db2dfcc9bd5490390813ba24caa5a0e7b"
+    },
+    {
+      "path": "lib/features/cleaning/domain/trash_fixture_port.dart",
+      "sha256": "03517d9ec72c11fb4aa8517634771ada14e7a4c84d3d232bb700443edaf62615"
+    },
+    {
+      "path": "lib/features/cleaning/domain/trash_gateway.dart",
+      "sha256": "47ae181d1bfa04bfd6fd0185a0a383322059a6b9b9eda6a3459c75e0504a1cd0"
+    },
+    {
+      "path": "lib/features/cleaning/domain/trash_operation_repository.dart",
+      "sha256": "c7220cb3d5994de37932a515f4cc5dcbf7b9db075a4f9254fc0cd89453f0ec81"
+    },
+    {
+      "path": "lib/features/cleaning/domain/trash_probe_gateway.dart",
+      "sha256": "613395cd3f89430f22b7f2af1f5d2fbd0b0648c55ad212aa4ec465d3db4510b3"
+    },
+    {
+      "path": "lib/features/cleaning/domain/trash_recovery_repository.dart",
+      "sha256": "3f690d78df24295b81fc0cff61ec4ef4909ff1e188b0d01aa7efe6b7d32f4f8c"
+    },
+    {
+      "path": "lib/features/cleaning/domain/trash_result.dart",
+      "sha256": "2d7519b7bac8ef031b8dfa50a37d2c1df6b7df822822098dbdf4d7cd7cf7ab60"
+    },
+    {
+      "path": "lib/features/cleaning/domain/undo_repository.dart",
+      "sha256": "af75bba7239fd0b366d6ffe738a2662f70e9523f687fcda5c757ca29b1c1d107"
+    },
+    {
+      "path": "lib/features/cleaning/presentation/history_screen.dart",
+      "sha256": "a13ec74f40c2696369f3ad04fb917fcc231c0b7c6de2424d36e973d9661bb8c6"
+    },
+    {
+      "path": "lib/features/cleaning/presentation/result_screen.dart",
+      "sha256": "6e3e5b2595f42dde65de5d5a5c520a65b07190c2e8eff2f0b359033ac8e0330f"
+    },
+    {
+      "path": "lib/features/cleaning/presentation/review_screen.dart",
+      "sha256": "657346d4ea86bc3639a2534260c3f37574606dd7dc8fbc0b94a059ad0072b532"
+    },
+    {
+      "path": "lib/features/cleaning/presentation/swipe_screen.dart",
+      "sha256": "77dc0cea463d02149912bf1c3a92e0b16601c0f26d81bb09ca517c3fde4f94ee"
+    },
+    {
+      "path": "lib/features/cleaning/presentation/trash_probe_screen.dart",
+      "sha256": "26c25cddadd52f684329c76661b4a4faa1dcd04948fdb096325cbbbf217916ed"
+    },
+    {
+      "path": "lib/features/cleaning/presentation/widgets/photo_card.dart",
+      "sha256": "3cb93e63c933a919a68afc57797a3dd2a26c0b83db1824af2c7fc4a242801ac8"
+    },
+    {
+      "path": "lib/features/cleaning/presentation/widgets/saved_sessions_section.dart",
+      "sha256": "d2a4dcb228a77c11e0c74312b331538a5aa0154ff59fd1375c5d8adb4d80f676"
+    },
+    {
+      "path": "lib/features/cleaning/presentation/widgets/swipe_motion.dart",
+      "sha256": "dbc6142a0a4fe388074286bacfe7eabe6bb2a25330e5b4e9a0fb44372252efb4"
+    },
+    {
+      "path": "lib/features/cleaning/presentation/widgets/trash_recovery_panel.dart",
+      "sha256": "c05e8dd84bb388246df3a1191a61b6bcf861b2d9750f9e81dd7b3c874478c9a7"
+    },
+    {
+      "path": "lib/features/cleaning/presentation/widgets/undo_action.dart",
+      "sha256": "2efd565db8125ce429f71965a62052e3e565adeff3d592664505de6842c4d3eb"
+    },
+    {
+      "path": "lib/features/cleaning/resume_providers.dart",
+      "sha256": "16600a4dac608dfb81521f43fa9aa8f1ffd44e2f7f07d4d7b3cfc4c9eccd35d8"
+    },
+    {
+      "path": "lib/features/cleaning/review_providers.dart",
+      "sha256": "1d34e50ce231de858f933e15cc0ee8f2c7a60a87e5979f053ff85d0db66ff1a9"
+    },
+    {
+      "path": "lib/features/cleaning/session_providers.dart",
+      "sha256": "5d83cf51014eba80775ff40107ebdd16a71a3cdebb7b26d869098d92a85e6db6"
+    },
+    {
+      "path": "lib/features/cleaning/session_results_providers.dart",
+      "sha256": "f2e200f623c26ec6db5e038daa6bb879eb5e15c3a5e91a7f8d8d62614794c4a1"
+    },
+    {
+      "path": "lib/features/cleaning/trash_execution_providers.dart",
+      "sha256": "d70a6a84c004937af85acdd44815bbcba117be57c51ae9a0344405eb5d7c2e06"
+    },
+    {
+      "path": "lib/features/cleaning/trash_gateway_provider.dart",
+      "sha256": "defc6e2850b9b683529d43c87aa723888ad2f3aed85fbc17ef99f8b926648ab1"
+    },
+    {
+      "path": "lib/features/cleaning/trash_probe_providers.dart",
+      "sha256": "5abf20d81fdfcc9738da2dbdaba78cd9b93f4d0b959299494ae6d1a50c63e10c"
+    },
+    {
+      "path": "lib/features/cleaning/trash_recovery_providers.dart",
+      "sha256": "c213044c0aa550dd8184e75e36a9c06606a9decf272e78872a0fa7a0b630c4af"
+    },
+    {
+      "path": "lib/features/gallery/application/gallery_albums_provider.dart",
+      "sha256": "7418c940917835114d4693b68516ca8d5931f05a307b7a3dc231d035ba0f654b"
+    },
+    {
+      "path": "lib/features/gallery/application/gallery_controller.dart",
+      "sha256": "434a5df240b7f4ad1d0f0411c004d71f283334c86c275c1162c62abe63497bbd"
+    },
+    {
+      "path": "lib/features/gallery/application/gallery_permission_controller.dart",
+      "sha256": "65b2784a8971b2c56cd0962be5af080c61da2500d5a9cc6e61ef8f479aa19db3"
+    },
+    {
+      "path": "lib/features/gallery/application/gallery_read_scope.dart",
+      "sha256": "8382c5fe3d2cf5968718ade809a3d4b9b6d2345c5e51b3adb2d8a9dc57ddc799"
+    },
+    {
+      "path": "lib/features/gallery/application/gallery_thumbnail_provider.dart",
+      "sha256": "08a487c368bb718a1cb1bb8f058f3f54be46f5af0a98ff367f5dd6c717c88fae"
+    },
+    {
+      "path": "lib/features/gallery/application/paged_gallery_controller.dart",
+      "sha256": "2247903d76e2096afdf4efabbea81d97ebe86767ac74786faad63d22cfc20612"
+    },
+    {
+      "path": "lib/features/gallery/data/android_gallery_permission_gateway.dart",
+      "sha256": "0fee22d819650726b8c22734a2720b47d56f48fad8ece4c58ca6e830b8d2ef30"
+    },
+    {
+      "path": "lib/features/gallery/data/device_gallery_repository.dart",
+      "sha256": "d2cca7616a595e678f2f151438ba27df43ce6e49d42fced1954a9efc1c274234"
+    },
+    {
+      "path": "lib/features/gallery/data/fake_gallery_preview_source.dart",
+      "sha256": "d19179e1dca79f106aee9a4612fea51cc551fa5a7e22443a911d6e9a072ddba8"
+    },
+    {
+      "path": "lib/features/gallery/data/fake_gallery_repository.dart",
+      "sha256": "ed4361ba2ffe7c6890ed7121601a55cbbf9bf7bc380529661980a6079ded62ae"
+    },
+    {
+      "path": "lib/features/gallery/data/photo_manager_gallery_probe_source.dart",
+      "sha256": "376662f95e76b4e9c516074057ec7bd40d9615b72aa18fd30268e072627d0ac6"
+    },
+    {
+      "path": "lib/features/gallery/data/thumbnail_loader.dart",
+      "sha256": "7483faaa3addde7b21d57581ac3b28f97404bd9d712c5a56c3ca00a7c7d3a536"
+    },
+    {
+      "path": "lib/features/gallery/domain/asset_page.dart",
+      "sha256": "9cb57259e3fad65dd9eea25b65845a8cb103111328ba725e36a88aaa7adb74d8"
+    },
+    {
+      "path": "lib/features/gallery/domain/gallery_filter.dart",
+      "sha256": "50024f04418380cf9ce326a70e9cf9948cd20bc3c2de2bcd726114386b5d3eb7"
+    },
+    {
+      "path": "lib/features/gallery/domain/gallery_permission_gateway.dart",
+      "sha256": "73b7928576051ab27d79754949a95fdc154f96003bbb3dc5d9174a07a712b995"
+    },
+    {
+      "path": "lib/features/gallery/domain/gallery_preview_source.dart",
+      "sha256": "f9c03c9dfe91fc67d1a25358d036fca025b398e0660eee1115eb2013e26d40d5"
+    },
+    {
+      "path": "lib/features/gallery/domain/gallery_probe_source.dart",
+      "sha256": "a5603ec73049aa13225bc47d052da1e5e7f0a571c797ee3aa9b3b2122bc3060b"
+    },
+    {
+      "path": "lib/features/gallery/domain/gallery_repository.dart",
+      "sha256": "9f621f7c58b02b821450abf44d71706a5fd3cd0088e886e46be831a98b03b91e"
+    },
+    {
+      "path": "lib/features/gallery/domain/media_id.dart",
+      "sha256": "cea32234b768bd642a4022d26837f0f0447f6ec1ed0152575e85fccd46a56035"
+    },
+    {
+      "path": "lib/features/gallery/domain/media_ref.dart",
+      "sha256": "a7dcfe334a9f5a28249c16c75d7bb1c9f93e4c5897676d55e7b1c50929595529"
+    },
+    {
+      "path": "lib/features/gallery/domain/permission_state.dart",
+      "sha256": "3670488dca503ef7d8372ad3d1cef0f45690e7fe4d7fd1e560b66b870e069e26"
+    },
+    {
+      "path": "lib/features/gallery/gallery_permission_providers.dart",
+      "sha256": "f726cdbd3d12ec14d975da3bf95c2d13d87a4e461d7a2b0436c3816cfd860f94"
+    },
+    {
+      "path": "lib/features/gallery/gallery_preview_providers.dart",
+      "sha256": "0d0639fd9fed544f4f16d539787396134e586b8a5fd659e47710c4fbbb64f40a"
+    },
+    {
+      "path": "lib/features/gallery/gallery_probe_providers.dart",
+      "sha256": "6d0e4b7cc95bda2903dbe19ebd0a991f139babee14a5e8a950e0676a62cdd707"
+    },
+    {
+      "path": "lib/features/gallery/gallery_repository_providers.dart",
+      "sha256": "76127deb7e4b5659cba7c84bca33049c9d119601efd32f3745137b9a4b23eae7"
+    },
+    {
+      "path": "lib/features/gallery/presentation/android_gallery_probe_screen.dart",
+      "sha256": "d14a60def4e262dab58eedee37ab74332bbf6c302327837763a3559d1071dc04"
+    },
+    {
+      "path": "lib/features/gallery/presentation/filter_screen.dart",
+      "sha256": "d1eba6368b545cbb8ab758f10eb4cd661c8e66e7bf5e0d84ce79a8fdd2a21848"
+    },
+    {
+      "path": "lib/features/gallery/presentation/gallery_permission_gate.dart",
+      "sha256": "566aa87619fcadee28416a37cbd3db18983b81b502b6f454ce593588597460fb"
+    },
+    {
+      "path": "lib/features/gallery/presentation/gallery_permission_probe_screen.dart",
+      "sha256": "bb5cf4a56303c741ed8f7fa04058dd0c11a23315e8df39a701060744e40dfb97"
+    },
+    {
+      "path": "lib/features/gallery/presentation/gallery_preview_screen.dart",
+      "sha256": "eac6dd1740e693641e86901a876ed4c3db2002f08984e929bd0c2ce9d91b358f"
+    },
+    {
+      "path": "lib/features/gallery/presentation/gallery_repository_probe_screen.dart",
+      "sha256": "eb6ac025d153e3f75ce66c504250cf42b816dee4fd57b692a2f8450c70945bf7"
+    },
+    {
+      "path": "lib/features/home/application/home_overview.dart",
+      "sha256": "94240fdf189d3e7e6f17721738a537beeddee956463be4c4aff2179a03d8a8ee"
+    },
+    {
+      "path": "lib/features/home/presentation/home_screen.dart",
+      "sha256": "2dbc52eceb469ae25f7c6067eacdb2b543095029636cd2c016a84c112121e888"
+    },
+    {
+      "path": "lib/features/settings/application/preferences_controller.dart",
+      "sha256": "9e77069d43e9f286eec61f92ccb7ad3beb15912d408505bd1611c2aa015c52b9"
+    },
+    {
+      "path": "lib/features/settings/data/drift_preferences_repository.dart",
+      "sha256": "41e63579605ebacf735ca0af726fa24ea210adb1d8a34a15194931446c3074f9"
+    },
+    {
+      "path": "lib/features/settings/domain/app_preferences.dart",
+      "sha256": "b20ee5e51657aff7132373d5f54fac13d1f86a28a7aa9d67cbfdf99e183a1d43"
+    },
+    {
+      "path": "lib/features/settings/domain/preferences_repository.dart",
+      "sha256": "b4c9067c605976d69813896d43109e1c94eaa8300f62aa4c9687f6ec98877c33"
+    },
+    {
+      "path": "lib/features/settings/preferences_providers.dart",
+      "sha256": "87090a38d1227bbd5f8e9be9da9242983ac1edefc803627c4439d713671f7e53"
+    },
+    {
+      "path": "lib/features/settings/presentation/settings_screen.dart",
+      "sha256": "800bee4f8fd86a2f22e77636dacac0628cfe833cb3226386dff2ca3cf03cee92"
+    },
+    {
+      "path": "lib/infrastructure/database/app_database.dart",
+      "sha256": "565c9d0763605ef670a2999a7cb591ebe602218d04d783664c17cc99781e893e"
+    },
+    {
+      "path": "lib/infrastructure/database/app_database.g.dart",
+      "sha256": "deabe3c04a3da6b52715d9ec550f3269d3fd6b68308314bc9a2b972c1dbf745a"
+    },
+    {
+      "path": "lib/infrastructure/database/bootstrap_database.dart",
+      "sha256": "ddf427fa8b1cfa4f459144763085ae5c041dac029f64a8d5322d2badd9da0f56"
+    },
+    {
+      "path": "lib/infrastructure/database/bootstrap_database.g.dart",
+      "sha256": "aa75e55609f227e5235c4a906533f1aaa8c074b30ef0b0ee28c6263f07373943"
+    },
+    {
+      "path": "lib/infrastructure/database/database_connection.dart",
+      "sha256": "74c2babdbbdc9a73e4a571526fe6f7b337ff986558b63ca0015669c9b20f0742"
+    },
+    {
+      "path": "lib/infrastructure/database/database_converters.dart",
+      "sha256": "5759313b89345499e0768d7b1d99cf1ac9a28fb54d8e27efe4b7c36251385e11"
+    },
+    {
+      "path": "lib/infrastructure/database/database_migrations.dart",
+      "sha256": "27b7cd5c93b0059f61d834026375b0287e939fd5d4faed4c05c3102a8835c2a6"
+    },
+    {
+      "path": "lib/infrastructure/database/snapshot_staging_database.dart",
+      "sha256": "42e2540fad998caf578dc9e02a07e74ccfb0b32ff0ed696f227ece3d4a0a059d"
+    },
+    {
+      "path": "lib/infrastructure/database/snapshot_staging_database.g.dart",
+      "sha256": "0de1bbcad9c7f209e6b33d6a281cca4ed92799e0006d6cc4e0af9e6b50a9b038"
+    },
+    {
+      "path": "lib/infrastructure/database/tables/cleaning_sessions.dart",
+      "sha256": "72e0438d372e0e2bdadbe1eae194c91942df30b6f065bc854a7536675415c17e"
+    },
+    {
+      "path": "lib/infrastructure/database/tables/decision_events.dart",
+      "sha256": "c4e80e88b77c456e23f6026b56014cffa6e4465b0495d7c6f65d2f733a742c8f"
+    },
+    {
+      "path": "lib/infrastructure/database/tables/media_refs.dart",
+      "sha256": "e6fd4a79c5947e44179791c33985348c1705739489e839780290d5ec5a1e681f"
+    },
+    {
+      "path": "lib/infrastructure/database/tables/session_items.dart",
+      "sha256": "ae132dec072e66423fedae52b936b4fb5d96b7f304aaf319623e81816e9ec2d1"
+    },
+    {
+      "path": "lib/infrastructure/database/tables/settings.dart",
+      "sha256": "20bce24e74b125bf339fcdfa2e6364ae159b6ea9160b142487e53132abf21d81"
+    },
+    {
+      "path": "lib/infrastructure/database/tables/trash_items.dart",
+      "sha256": "be4b18ab3d3846a2a02a57e36b0bda28c4241e64627443e64df6542b6a6a2d4a"
+    },
+    {
+      "path": "lib/infrastructure/database/tables/trash_operations.dart",
+      "sha256": "c073de6400588f368c21a4b396273a30558fdf0bc1d37744147ae6a80e5a3d6c"
+    },
+    {
+      "path": "lib/l10n/gallery_localizations.dart",
+      "sha256": "5ae14215489fba392b1a52ec8478ee7863e02f646bd5fcf78f78f46c7548ebcf"
+    },
+    {
+      "path": "lib/l10n/gallery_localizations_en.dart",
+      "sha256": "c2bf49ecee718ae14d4b356e6f98737052db88ab4f81edaa7aee71568cb688f0"
+    },
+    {
+      "path": "lib/l10n/gallery_localizations_tr.dart",
+      "sha256": "8a498dd4b5222cbad94ee762b2e50b5e34d7935338cfe17019a215a5ecdae7f5"
+    },
+    {
+      "path": "lib/main.dart",
+      "sha256": "3025a6e845935051eb0210c9247e3346e67dd7221c3632904a2e97ee54fe714e"
+    },
+    {
+      "path": "lib/main_android_gallery_spike.dart",
+      "sha256": "49cc84d44af076b74b06c9359aa17f3685872fa8b800338cb9a7d2728171a45a"
+    },
+    {
+      "path": "lib/main_android_trash_bridge_probe.dart",
+      "sha256": "160cbcdb804d46d88db3d5bcfafe69ce68318d521b5560ae45fd32eada23eb39"
+    },
+    {
+      "path": "lib/main_android_trash_spike.dart",
+      "sha256": "3445f6a95461e1f57c166b437830681331772f8b2214b289d18de6f68204f903"
+    },
+    {
+      "path": "lib/main_design_system.dart",
+      "sha256": "a79f3a38c492729c91e934609ee4291d2462b3c2947f3ae090b41e1455ca4ab6"
+    },
+    {
+      "path": "lib/main_gallery_repository_probe.dart",
+      "sha256": "36abc24791973b284bc3347291dbfc15afdd8fad2a86c5992bea47c39aa853f7"
+    },
+    {
+      "path": "lib/main_permission_probe.dart",
+      "sha256": "146e6bae2d930c7636b52275e320e1ebc59269fe96c1320717f7efe156dac65b"
+    },
+    {
+      "path": "lib/platform/trash_channel.dart",
+      "sha256": "7d28764aac22063b1db419e8c02c1e3fd27dc017e7bd302e722e77e011618e3a"
+    },
+    {
+      "path": "lib/platform/trash_gateway_factory.dart",
+      "sha256": "936596520afa6d3b68befadb2f6029e6460308328faf68112a1e00dc6c3c2c0c"
+    },
+    {
+      "path": "lib/shared/widgets/design_system_preview.dart",
+      "sha256": "57e29ed69509e02b07d2afc84a9f18917a7d83d0dc87fab9b156e660316e9d76"
+    },
+    {
+      "path": "lib/shared/widgets/gallery_components.dart",
+      "sha256": "3fd425c22099f41139d50bb58a8fb16d41bfe593e444da7cfbac505f5b3c3b77"
+    },
+    {
+      "path": "test_driver/eng28_profile_contract.dart",
+      "sha256": "285e5e51baa301bb222d04c4152a35473215e495cd03f1864aec03736b77e27a"
+    },
+    {
+      "path": "test_driver/eng28_profile_driver.dart",
+      "sha256": "f237eb7216715820f6a0290167255c3f29ed6a36501c86baa36e40a6dc01ff5b"
+    }
+  ],
   "device": {
     "model": "SM-A336E",
     "manufacturer": "Samsung",

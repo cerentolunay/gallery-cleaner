@@ -1339,3 +1339,11 @@ Native MediaStore/photo_manager/Glide, gerçek büyük cihaz galerisi, Result/do
 History, cold-start, düşük RAM/thermal stres, DevTools GUI ve uzun süreli leak
 kabulü **NOT RUN**; iOS **BLOCKED**. #29/NFR-02 ve #50'nin bu kapıları açık;
 issue kapanışı veya ENG-29'a geçiş yapılmadı. Signing/beta/yayın kapısı açılmadı.
+
+Uzak PR #76'da GitGuardian, üretilmiş kaynak hash'lerini içeren JSON için bir
+Generic High Entropy Secret uyarısı verdi. Kaynak/APK/response digest'leri
+yeniden doğrulandı; credential yok. Dosya manifesti açık `path` / `sha256`
+kayıtlarına dönüştürüldü; 147 hash ve bütün ölçümler değişmedi. Scanner ignore
+edilmedi, geçmiş yeniden yazılmadı. Önceki commit de tarandığından yanlış pozitif
+incelemesi kullanıcıda bekliyor; GitGuardian PASS denmedi ve PR taslak kaldı.
+[Açıklama ve resmi kaynaklar](performance.md#pr-güvenlik-kontrolündeki-hash-uyarısı).
