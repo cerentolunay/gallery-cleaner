@@ -1311,3 +1311,26 @@ ve bir ana devam yolu istedi.
 - APK SM-X610 tablete veri üzerine güncelleme olarak kuruldu; önceki APK
   yedeklendi, native journal özeti eşit ve bekleyen kayıt yok. Bu kayıt son
   insan UI kabulü veya gerçek fotoğraflarda taşıma testi değildir.
+
+### UI-04 tablet geri bildirimi · Kaydırma, ilerleme ve geri dönüş
+
+Önceki tablet sürümünde duraklatma hatası ekranda gözlendi. İkinci girişte
+3/5 konumu görüldü ve aynı geri eylemi başarılı oldu. Duraklatma sırasında
+oturum değişmişse taze kayıt kontrolü eklendi. Yalnız staleRevision durumunda
+sınırlı tekrar yapılır; gerçek kayıt hatası engel olmaya devam eder.
+
+Sürükleme kartı parmağın iki eksendeki konumunu izler. Yatay hareket
+başladıktan sonra yalnız dikey yönde hareket etmek de kartı taşır. Çıkış
+animasyonu bırakma konumundan başlar. Karar eşikleri ve favori koruması
+aynıdır. Son karar veya erişilemeyen öğeler bittikten sonra kalıcı Review
+durumu otomatik açılır. Tamamlanan listede Home menüsünden yeni inceleme
+başlatılabilir; devam kartı ve eski kayıt korunur.
+
+Son analiz ve normal APK PASS. Tam Flutter regresyonu **854/854 PASS**.
+SM-X610 / Android 16 üzerinde önceki adımın izole Flutter/SQLite
+entegrasyonu **5/5 PASS**, native medya çağrısı 0. Art arda iki gesture,
+sonraki kart ve son karttan otomatik Review bu koşuda çalıştı. Son APK
+kuruldu; gerçek kayıtlı Review → Home → devam → Home kontrolü tamamlandı.
+Son APK'da üst menüden filtreye giriş ve geri dönüş ayrıca doğrulandı.
+Cihaz galeri verisiyle yeni swipe kararı verilmedi. Native journal özeti
+değişmedi; önceki APK korundu. UI-04 son görsel ekip kabulü açık.

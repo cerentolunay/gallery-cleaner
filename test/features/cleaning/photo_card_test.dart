@@ -135,25 +135,46 @@ void main() {
     (-180.0, SwipeDecision.candidate),
   ]) {
     testWidgets(
-      'drag ${pair.$1} curves downward and uses the shared decision callback',
+      'drag ${pair.$1} follows vertical changes and exits continuously',
       (tester) async {
         await open(tester);
         final pointer = await tester.startGesture(tester.getCenter(gesture));
         final motion = find.byKey(const ValueKey('swipe-photo-motion'));
-        await pointer.moveBy(Offset(pair.$1 / 2, 0));
+        await pointer.moveBy(Offset(pair.$1 / 2, -24));
         await tester.pump();
-        final near = tester
+        final high = tester
             .widget<Transform>(motion)
             .transform
             .getTranslation();
-        await pointer.moveBy(Offset(pair.$1 / 2, 0));
+        await pointer.moveBy(const Offset(0, 48));
         await tester.pump();
-        final far = tester.widget<Transform>(motion).transform.getTranslation();
-        expect(far.x.sign, pair.$1.sign);
-        expect(near.y, greaterThan(0));
-        expect(far.y, greaterThan(near.y * 2));
+        final low = tester.widget<Transform>(motion).transform.getTranslation();
+        expect(high.y, closeTo(-24, .01));
+        expect(low.x, closeTo(high.x, .01));
+        expect(low.y, closeTo(24, .01));
+        await pointer.moveBy(Offset(pair.$1 / 2, -8));
+        await tester.pump();
+        final released = tester
+            .widget<Transform>(motion)
+            .transform
+            .getTranslation();
+        expect(released.x.sign, pair.$1.sign);
+        expect(released.y, closeTo(16, .01));
         expect(decisions, isEmpty);
         await pointer.up();
+        await tester.pump();
+        final firstFrame = tester
+            .widget<Transform>(motion)
+            .transform
+            .getTranslation();
+        expect(firstFrame.y, closeTo(released.y, .01));
+        await tester.pump(const Duration(milliseconds: 75));
+        final moving = tester
+            .widget<Transform>(motion)
+            .transform
+            .getTranslation();
+        expect(moving.x.abs(), greaterThan(released.x.abs()));
+        expect(moving.y, greaterThan(released.y));
         await tester.pumpAndSettle();
         expect(decisions, [pair.$2]);
         expect(tester.takeException(), isNull);

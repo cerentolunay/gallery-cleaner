@@ -354,30 +354,36 @@ final class _MvpApp {
           .isNotEmpty,
       'Undo did not restore the first position',
     );
-    await tap(tester, strings(tester).swpAction2);
-    await _until(
-      tester,
-      () => find
-          .text(strings(tester).sessionProgress(2, 3))
-          .evaluate()
-          .isNotEmpty,
-      'First candidate did not advance',
-    );
-    await tap(tester, strings(tester).swpAction2);
-    await _until(
-      tester,
-      () => find
-          .text(strings(tester).sessionProgress(3, 3))
-          .evaluate()
-          .isNotEmpty,
-      'Second candidate did not advance',
-    );
+    final card = find.byKey(const ValueKey('swipe-gesture'));
+    for (final (dy, next) in [(-40.0, 2), (65.0, 3)]) {
+      await _until(
+        tester,
+        () => find
+            .widgetWithText(FilledButton, strings(tester).swpAction2)
+            .evaluate()
+            .any((node) => (node.widget as FilledButton).onPressed != null),
+        'Photo card did not become interactive',
+      );
+      await tester.ensureVisible(card);
+      await tester.timedDrag(
+        card,
+        Offset(-285, dy),
+        const Duration(milliseconds: 500),
+      );
+      await _until(
+        tester,
+        () => find
+            .text(strings(tester).sessionProgress(next, 3))
+            .evaluate()
+            .isNotEmpty,
+        'Candidate swipe did not advance to the next photo',
+      );
+    }
     await tap(tester, strings(tester).swpAction1);
-    await tap(tester, strings(tester).reviewTitle);
     await _until(
       tester,
       () => find.byType(ReviewScreen).evaluate().isNotEmpty,
-      'Completed decisions did not reach Review',
+      'Last photo did not automatically open Review',
     );
     expect(trash.requests, isEmpty);
     return id;

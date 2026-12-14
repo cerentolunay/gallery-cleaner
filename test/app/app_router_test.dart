@@ -224,6 +224,23 @@ void main() {
     },
   );
 
+  testWidgets(
+    'back succeeds after decisions move an admitted active session to review',
+    (tester) async {
+      h.repository.sessions['a'] = session('a', CleaningSessionStatus.active);
+      await h.open(tester, initial: '/session/a');
+      h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
+      h.repository.pendingPause = Future.value(
+        const Failed(Failure.invalidSessionState),
+      );
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(h.path, '/home');
+      expect(h.repository.sessions['a']!.status, CleaningSessionStatus.review);
+      expect(h.repository.pauseCalls, 1);
+    },
+  );
+
   testWidgets('system back pauses the session and returns home', (
     tester,
   ) async {

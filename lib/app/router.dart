@@ -104,6 +104,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     };
     if (resultStatus) return isResult ? null : AppRoutes.result(id);
     if (isResult) return sessionDestination(session);
+    if (parts.length == 2 && session.status == CleaningSessionStatus.review) {
+      return AppRoutes.review(id);
+    }
     if (parts.last == 'review' &&
         session.status != CleaningSessionStatus.review) {
       return AppRoutes.session(id);

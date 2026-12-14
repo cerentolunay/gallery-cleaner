@@ -82,7 +82,17 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
     final onBack = busy ? null : widget.onBack;
     final l10n = GalleryLocalizations.of(context);
     final access = ref.watch(galleryPermissionProvider);
-    final snapshot = ref.watch(swipeSnapshotProvider(sessionId));
+    final snapshotSource = swipeSnapshotProvider(sessionId);
+    ref.listen(snapshotSource, (previous, next) {
+      final session = next.asData?.value?.position.session;
+      if (session?.status == CleaningSessionStatus.review &&
+          previous?.asData?.value?.position.session.status !=
+              CleaningSessionStatus.review &&
+          ref.read(galleryPermissionProvider).canRead) {
+        widget.onReview?.call(session!);
+      }
+    });
+    final snapshot = ref.watch(snapshotSource);
     final problem = ref.watch(navigationActionsProvider);
     final children = <Widget>[const TrashRecoveryPanel()];
     if (!access.canRead) {
@@ -112,6 +122,9 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
       final value = snapshot.asData?.value;
       if (value == null) {
         children.add(Text(l10n.sessionUnavailableBody));
+      } else if (value.position.session.status ==
+          CleaningSessionStatus.review) {
+        children.add(GalleryNotice(message: l10n.homeReview));
       } else if (![
         CleaningSessionStatus.active,
         CleaningSessionStatus.paused,

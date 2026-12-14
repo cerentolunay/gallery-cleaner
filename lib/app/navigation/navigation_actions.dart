@@ -39,11 +39,36 @@ class NavigationActions extends Notifier<NavigationProblem?> {
     if (!ref.read(galleryPermissionProvider).canRead) return true;
     var paused = false;
     try {
-      final result = await repository?.pause(id);
-      paused =
-          result is Success<CleaningSession> &&
-          result.value.id == id &&
-          result.value.status == CleaningSessionStatus.paused;
+      if (repository != null) {
+        var result = await repository.pause(id);
+        if (result case Failed<CleaningSession>(:final failure)
+            when failure == Failure.staleRevision ||
+                failure == Failure.invalidSessionState) {
+          if (!ref.mounted) return true;
+          final current = ref.read(galleryPermissionProvider);
+          if (!current.canRead || current.revision != revision) return true;
+          final latest = await repository.load(id);
+          if (!ref.mounted) return true;
+          final after = ref.read(galleryPermissionProvider);
+          if (!after.canRead || after.revision != revision) return true;
+          if (latest case Success<CleaningSession?>(
+            value: final session?,
+          ) when session.id == id) {
+            // A decision may have advanced the revision or finished review
+            // while the admitted route still remembered an active session.
+            if (session.status != CleaningSessionStatus.active) {
+              paused = true;
+            } else if (failure == Failure.staleRevision) {
+              result = await repository.pause(id);
+            }
+          }
+        }
+        paused =
+            paused ||
+            (result is Success<CleaningSession> &&
+                result.value.id == id &&
+                result.value.status == CleaningSessionStatus.paused);
+      }
     } catch (_) {
       // Never surface native/DB exception details.
     }

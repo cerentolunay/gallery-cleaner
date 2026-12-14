@@ -180,6 +180,27 @@ void main() {
     });
   }
 
+  testWidgets(
+    'review of the last photo keeps Home simple and can start again from the menu',
+    (tester) async {
+      h.lookup = (id) async => Success(
+        position(id, status: CleaningSessionStatus.review, ordinal: null),
+      );
+      await h.open(tester, id: 'fixture-session');
+      expect(
+        find.widgetWithText(FilledButton, 'Continue session'),
+        findsOneWidget,
+      );
+      expect(find.text('Review photos'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('home-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Review photos'));
+      await tester.pumpAndSettle();
+      expect(h.starts, 1);
+      expect(h.resumed, isEmpty);
+    },
+  );
+
   for (final status in [
     CleaningSessionStatus.executing,
     CleaningSessionStatus.recoveryRequired,

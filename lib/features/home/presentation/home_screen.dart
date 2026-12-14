@@ -16,7 +16,7 @@ import '../../gallery/domain/permission_state.dart';
 import '../../gallery/gallery_permission_providers.dart';
 import '../application/home_overview.dart';
 
-enum _HomeItem { history, settings, selection, saved }
+enum _HomeItem { startReview, history, settings, selection, saved }
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
@@ -67,6 +67,10 @@ class HomeScreen extends ConsumerWidget {
           _ => false,
         };
     final start = busy || loading || hint.failed || blocked ? null : onStart;
+    final finishedPhotoList =
+        canResume &&
+        position?.session.status == CleaningSessionStatus.review &&
+        position?.session.cursor == null;
     Widget action(
       String label,
       VoidCallback? callback, {
@@ -171,6 +175,22 @@ class HomeScreen extends ConsumerWidget {
             key: const ValueKey('home-menu'),
             onSelected: (item) {
               switch (item) {
+                case _HomeItem.startReview:
+                  final current = ref.read(homeOverviewProvider);
+                  final session = current.asData?.value?.session;
+                  final latestRecovery = ref.read(
+                    trashRecoveryControllerProvider,
+                  );
+                  if (!busy &&
+                      !current.isLoading &&
+                      ref.read(galleryPermissionProvider).canRead &&
+                      !ref.read(homeSessionHintProvider).blocked &&
+                      !latestRecovery.busy &&
+                      !latestRecovery.blocked &&
+                      session?.status == CleaningSessionStatus.review &&
+                      session?.cursor == null) {
+                    onStart();
+                  }
                 case _HomeItem.history:
                   onHistory();
                 case _HomeItem.settings:
@@ -204,6 +224,12 @@ class HomeScreen extends ConsumerWidget {
               }
             },
             itemBuilder: (_) => [
+              if (finishedPhotoList)
+                PopupMenuItem(
+                  enabled: start != null,
+                  value: _HomeItem.startReview,
+                  child: Text(l10n.homeStart),
+                ),
               PopupMenuItem(
                 value: _HomeItem.history,
                 child: Text(l10n.homeHistory),
