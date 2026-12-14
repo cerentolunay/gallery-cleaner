@@ -205,7 +205,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get homeTitle => 'Gallery cleanup';
 
   @override
-  String get homeStart => 'New session';
+  String get homeStart => 'Review photos';
 
   @override
   String get homeHistory => 'History';

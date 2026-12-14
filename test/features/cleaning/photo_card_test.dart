@@ -135,10 +135,26 @@ void main() {
     (-180.0, SwipeDecision.candidate),
   ]) {
     testWidgets(
-      'horizontal drag ${pair.$1} uses the shared decision callback',
+      'drag ${pair.$1} curves downward and uses the shared decision callback',
       (tester) async {
         await open(tester);
-        await drag(tester, pair.$1);
+        final pointer = await tester.startGesture(tester.getCenter(gesture));
+        final motion = find.byKey(const ValueKey('swipe-photo-motion'));
+        await pointer.moveBy(Offset(pair.$1 / 2, 0));
+        await tester.pump();
+        final near = tester
+            .widget<Transform>(motion)
+            .transform
+            .getTranslation();
+        await pointer.moveBy(Offset(pair.$1 / 2, 0));
+        await tester.pump();
+        final far = tester.widget<Transform>(motion).transform.getTranslation();
+        expect(far.x.sign, pair.$1.sign);
+        expect(near.y, greaterThan(0));
+        expect(far.y, greaterThan(near.y * 2));
+        expect(decisions, isEmpty);
+        await pointer.up();
+        await tester.pumpAndSettle();
         expect(decisions, [pair.$2]);
         expect(tester.takeException(), isNull);
       },
@@ -168,7 +184,9 @@ void main() {
     final transform = tester.widget<Transform>(
       find.descendant(of: gesture, matching: find.byType(Transform)).first,
     );
-    expect(transform.transform.getTranslation().x, 0);
+    final settled = transform.transform.getTranslation();
+    expect(settled.x, 0);
+    expect(settled.y, 0);
   });
   testWidgets('protected candidate snaps back but keep remains available', (
     tester,

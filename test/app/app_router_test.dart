@@ -105,12 +105,16 @@ void main() {
   }
 
   for (final (label, path) in [
-    ('New session', '/filter'),
+    ('Review photos', '/filter'),
     ('History', '/history'),
     ('Settings', '/settings'),
   ]) {
     testWidgets('$path is reachable and back returns home', (tester) async {
       await h.open(tester);
+      if (path != '/filter') {
+        await tester.tap(find.byKey(const ValueKey('home-menu')));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(h.path, path);
@@ -125,7 +129,8 @@ void main() {
     (tester) async {
       h.permissions.access = accessFor(PermissionState.limited);
       await h.open(tester);
-      await tester.scrollUntilVisible(find.text('Settings'), 200);
+      await tester.tap(find.byKey(const ValueKey('home-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Photo access'));
@@ -649,8 +654,8 @@ void main() {
     tester,
   ) async {
     await h.open(tester);
-    await tester.tap(find.text('New session'));
-    await tester.tap(find.text('New session'));
+    await tester.tap(find.text('Review photos'));
+    await tester.tap(find.text('Review photos'));
     await tester.pumpAndSettle();
     expect(h.path, '/filter');
     await tester.tap(find.byTooltip('Back'));

@@ -16,6 +16,8 @@ import '../../gallery/domain/permission_state.dart';
 import '../../gallery/gallery_permission_providers.dart';
 import '../application/home_overview.dart';
 
+enum _HomeItem { history, settings, selection, saved }
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
     required this.onStart,
@@ -56,6 +58,15 @@ class HomeScreen extends ConsumerWidget {
         blocksEditing(position?.session) ||
         recovery.busy ||
         recovery.blocked;
+    final canResume =
+        !blocked &&
+        switch (position?.session.status) {
+          CleaningSessionStatus.active ||
+          CleaningSessionStatus.paused ||
+          CleaningSessionStatus.review => true,
+          _ => false,
+        };
+    final start = busy || loading || hint.failed || blocked ? null : onStart;
     Widget action(
       String label,
       VoidCallback? callback, {
@@ -66,8 +77,8 @@ class HomeScreen extends ConsumerWidget {
       kind: secondary ? GalleryActionKind.secondary : GalleryActionKind.primary,
     );
     final children = <Widget>[
-      const TrashRecoveryPanel(),
-      Text(l10n.homeIntro, style: Theme.of(context).textTheme.titleLarge),
+      if (recovery.busy || (recovery.checked && recovery.blocked))
+        const TrashRecoveryPanel(),
       if (!access.canRead) ...[
         GalleryNotice(
           message: l10n.homeAccessLost,
@@ -75,10 +86,6 @@ class HomeScreen extends ConsumerWidget {
         ),
         action(l10n.permissionTitle, onPermission),
       ] else ...[
-        if (access.permission == PermissionState.limited) ...[
-          GalleryNotice(message: l10n.permissionLimited),
-          action(l10n.permissionSelection, onPermission, secondary: true),
-        ],
         if (loading)
           Column(
             children: [
@@ -99,9 +106,9 @@ class HomeScreen extends ConsumerWidget {
             ref.invalidate(homeOverviewProvider);
           }, secondary: true),
         ] else if (position != null)
-          _card(context, position, blocked)
-        else
-          Text(hint.id == null ? l10n.homeReady : l10n.homeSessionMissing),
+          _card(context, position, canResume: canResume)
+        else if (hint.id != null)
+          Text(l10n.homeSessionMissing),
         if (blocked)
           GalleryNotice(
             message: l10n.recoveryReadOnly,
@@ -113,15 +120,38 @@ class HomeScreen extends ConsumerWidget {
             () => onReadOnly(hint.id!),
             secondary: true,
           ),
-        action(
-          l10n.homeStart,
-          busy || loading || hint.failed || blocked ? null : onStart,
-        ),
-        if (onResumeSaved != null)
-          SavedSessionsSection(
-            onResume: onResumeSaved!,
-            excludeId: hint.id,
-            disabled: busy || loading || hint.failed || blocked,
+        if (hint.id == null &&
+            start != null &&
+            position == null &&
+            !overview.hasError)
+          Card(
+            color: GalleryPalette.of(context)['surfaceAlt'],
+            child: Padding(
+              padding: EdgeInsets.all(GalleryLayout.inset),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.photo_library_outlined,
+                    color: GalleryPalette.of(context)['primary'],
+                  ),
+                  SizedBox(height: GalleryLayout.controlGap),
+                  Text(
+                    l10n.homeReady,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  SizedBox(height: GalleryLayout.gap),
+                  action(l10n.homeStart, start),
+                ],
+              ),
+            ),
+          )
+        else if (!canResume)
+          action(l10n.homeStart, start),
+        if (access.permission == PermissionState.limited)
+          Text(
+            l10n.permissionLimited,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         if (problem != null)
           GalleryNotice(
@@ -131,13 +161,70 @@ class HomeScreen extends ConsumerWidget {
             kind: GalleryNoticeKind.error,
           ),
       ],
-      action(l10n.homeHistory, onHistory, secondary: true),
-      action(l10n.homeSettings, onSettings, secondary: true),
     ];
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(l10n.homeTitle),
+        actions: [
+          PopupMenuButton<_HomeItem>(
+            key: const ValueKey('home-menu'),
+            onSelected: (item) {
+              switch (item) {
+                case _HomeItem.history:
+                  onHistory();
+                case _HomeItem.settings:
+                  onSettings();
+                case _HomeItem.selection:
+                  onPermission();
+                case _HomeItem.saved:
+                  final resume = onResumeSaved;
+                  if (resume == null) return;
+                  showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    builder: (sheetContext) => FractionallySizedBox(
+                      heightFactor: .85,
+                      child: ListView(
+                        padding: EdgeInsets.all(GalleryLayout.inset),
+                        children: [
+                          SavedSessionsSection(
+                            onResume: (id) {
+                              Navigator.of(sheetContext).pop();
+                              resume(id);
+                            },
+                            excludeId: hint.id,
+                            disabled: busy || loading || hint.failed || blocked,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: _HomeItem.history,
+                child: Text(l10n.homeHistory),
+              ),
+              PopupMenuItem(
+                value: _HomeItem.settings,
+                child: Text(l10n.homeSettings),
+              ),
+              if (access.permission == PermissionState.limited)
+                PopupMenuItem(
+                  value: _HomeItem.selection,
+                  child: Text(l10n.permissionSelection),
+                ),
+              if (access.canRead && onResumeSaved != null)
+                PopupMenuItem(
+                  value: _HomeItem.saved,
+                  child: Text(l10n.savedSessionsTitle),
+                ),
+            ],
+          ),
+        ],
       ),
       body: SafeArea(
         child: Center(
@@ -156,17 +243,13 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _card(BuildContext context, SessionPosition position, bool blocked) {
+  Widget _card(
+    BuildContext context,
+    SessionPosition position, {
+    required bool canResume,
+  }) {
     final l10n = GalleryLocalizations.of(context);
     final session = position.session;
-    final readOnly =
-        blocked ||
-        switch (session.status) {
-          CleaningSessionStatus.active ||
-          CleaningSessionStatus.paused ||
-          CleaningSessionStatus.review => false,
-          _ => true,
-        };
     final title = switch (session.status) {
       CleaningSessionStatus.active => l10n.homeActive,
       CleaningSessionStatus.paused => l10n.homePaused,
@@ -189,11 +272,12 @@ class HomeScreen extends ConsumerWidget {
         item,
         l10n.homeSaved,
       ].join('\n'),
-      actionLabel: readOnly ? l10n.homeViewSession : l10n.sessionResume,
+      actionLabel: canResume ? l10n.sessionResume : l10n.homeViewSession,
       onPressed: busy
           ? null
-          : () => readOnly ? onReadOnly(session.id) : onResume(session.id),
+          : () => canResume ? onResume(session.id) : onReadOnly(session.id),
       busy: busy,
+      featured: canResume,
     );
   }
 }

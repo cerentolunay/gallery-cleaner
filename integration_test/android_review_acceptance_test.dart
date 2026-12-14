@@ -86,7 +86,10 @@ class DeviceReviewHarness {
       container.read(galleryPermissionProvider).permission,
       PermissionState.limited,
     );
-    await tap(tester, language == 'tr' ? 'Yeni oturum' : 'New session');
+    await tap(
+      tester,
+      language == 'tr' ? 'Fotoğrafları incele' : 'Review photos',
+    );
     l = GalleryLocalizations.of(tester.element(find.byType(FilterScreen)));
     final albums = await gallery.listAlbums();
     expect(albums, isA<Success>());

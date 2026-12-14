@@ -1289,3 +1289,25 @@ integration_test/android_eng21_review_test.dart --use-existing-app=PRIVATE_VM_UR
 ile sonuç kontratı doğrulandı. Özel VM bağlantısı ve cihaz seri numarası
 belgeye konulmaz. Testten sonra mevcut normal uygulama açıldı; normal APK/veri
 üzerine kurulum yapılmadı. [Sayısal cihaz kanıtı](evidence/eng21-ui-android.json).
+## UI-04 ilk geri bildirim turu · 14 Aralık 2026
+
+Taban main `caa0cab`, dal `feature/ui-04`, takip #50. Kullanıcı Home’da
+daha az eylem, sıcak beyaz/turuncu görünüm, iki yönde aşağı kavisli kaydırma
+ve bir ana devam yolu istedi.
+
+- Home, açık oturumda **Oturuma devam et**, açık oturum yoksa **Fotoğrafları
+  incele** eylemini öne çıkarır. Geçmiş, ayarlar, seçili fotoğraf yönetimi
+  ve diğer eski kayıtlar üst menüdedir. Bu, tek ana oturum görünümüdür;
+  önceden kaydedilmiş oturumlar ve veri modeli korunur.
+- Uygulama tema tokenları 0.3: açıkta beyaz/krem ve sıcak turuncu, koyuda
+  sıcak nötrler ve şeftali. Tut/Aday ve uyarı/anlam rolleri ayrı kalır.
+- Kartın düşey hareketi yatay mesafenin karesiyle artar; iki yönde de aşağı
+  yönlüdür. Karar ve geri sekme aynı yolu kullanır. Hareket azaltma tercihinde
+  düşey efekt kapalıdır. Yön/eşik/favori/onay mantığı aynıdır.
+- Analiz temiz. Hedefli **120/120** ve tam **852/852** Flutter testi PASS.
+  Tema token kontrolü ve Android debug APK PASS. İlgili senaryolar: birincil
+  eylem, küçük ekranda %200 yazı, açık/koyu kontrast, menü gezinmesi, iki
+  yönlü kavis ve iptalde kartın merkezine dönmesi.
+- APK SM-X610 tablete veri üzerine güncelleme olarak kuruldu; önceki APK
+  yedeklendi, native journal özeti eşit ve bekleyen kayıt yok. Bu kayıt son
+  insan UI kabulü veya gerçek fotoğraflarda taşıma testi değildir.

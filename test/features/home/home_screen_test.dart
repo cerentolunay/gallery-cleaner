@@ -127,8 +127,18 @@ void main() {
       expect(h.reads, 0);
       expect(find.text('Continue session'), findsNothing);
       expect(find.textContaining('photos in this session'), findsNothing);
-      await tester.tap(find.text('New session'));
+      expect(
+        find.widgetWithText(FilledButton, 'Review photos'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Review photos'));
+      expect(find.text('History'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('home-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('home-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Settings'));
       expect([h.starts, h.history, h.settings], [1, 1, 1]);
       expect(h.permissions.requestCalls, 0);
@@ -147,6 +157,11 @@ void main() {
       );
       expect(find.textContaining('Your selected album'), findsOneWidget);
       expect(find.textContaining('synthetic-private-album-id'), findsNothing);
+      expect(
+        find.widgetWithText(FilledButton, 'Continue session'),
+        findsOneWidget,
+      );
+      expect(find.text('Review photos'), findsNothing);
       await tester.tap(find.text('Continue session'));
       expect(h.resumed, ['fixture-session']);
     },
@@ -181,7 +196,7 @@ void main() {
       expect(h.viewed, ['fixture-session']);
       expect(h.resumed, isEmpty);
       final start = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'New session'),
+        find.widgetWithText(FilledButton, 'Review photos'),
       );
       expect(
         start.onPressed == null,
@@ -224,7 +239,7 @@ void main() {
     expect(
       tester
           .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'New session'),
+            find.widgetWithText(FilledButton, 'Review photos'),
           )
           .onPressed,
       isNull,
@@ -273,7 +288,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Continue session'), findsNothing);
-    await tester.tap(find.text('New session'));
+    await tester.tap(find.text('Review photos'));
     expect(h.starts, 1);
   });
 
@@ -322,7 +337,7 @@ void main() {
       pending.complete(Success(position('fixture-session')));
       await tester.pumpAndSettle();
       expect(find.text('Paused session'), findsNothing);
-      expect(find.text('New session'), findsNothing);
+      expect(find.text('Review photos'), findsNothing);
       expect(
         find.textContaining('Photo access is unavailable.'),
         findsOneWidget,
@@ -342,7 +357,11 @@ void main() {
       find.text('Only the photos you selected are available.'),
       findsOneWidget,
     );
+    expect(find.text('Manage selected photos'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('home-menu')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Manage selected photos'));
+    await tester.pumpAndSettle();
     expect(h.access, 1);
     expect(h.permissions.manageCalls, 0);
   });
@@ -359,7 +378,7 @@ void main() {
     expect(
       tester
           .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'New session'),
+            find.widgetWithText(FilledButton, 'Review photos'),
           )
           .onPressed,
       isNull,
@@ -372,18 +391,11 @@ void main() {
 
   testWidgets('busy card disables repeat activation and start', (tester) async {
     await h.open(tester, id: 'fixture-session', busy: true);
+    expect(find.text('Review photos'), findsNothing);
     expect(
       tester
           .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'New session'),
-          )
-          .onPressed,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<OutlinedButton>(
-            find.widgetWithText(OutlinedButton, 'Continue session'),
+            find.widgetWithText(FilledButton, 'Continue session'),
           )
           .onPressed,
       isNull,
@@ -415,16 +427,17 @@ void main() {
           await tester.pumpAndSettle();
           final node = tester.getSemantics(
             find
-                .ancestor(of: resume, matching: find.byType(OutlinedButton))
+                .ancestor(of: resume, matching: find.byType(FilledButton))
                 .first,
           );
           expect(node.getSemanticsData().flagsCollection.isButton, isTrue);
           await tester.tap(resume);
           expect(h.resumed, ['fixture-session']);
           final settings = find.text(locale == 'tr' ? 'Ayarlar' : 'Settings');
-          await tester.ensureVisible(settings);
+          await tester.tap(find.byKey(const ValueKey('home-menu')));
           await tester.pumpAndSettle();
           await tester.tap(settings);
+          await tester.pumpAndSettle();
           expect(h.settings, 1);
           semantics.dispose();
           expect(tester.takeException(), isNull);

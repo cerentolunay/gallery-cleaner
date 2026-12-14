@@ -428,7 +428,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @homeStart.
   ///
   /// In en, this message translates to:
-  /// **'New session'**
+  /// **'Review photos'**
   String get homeStart;
 
   /// No description provided for @homeHistory.

@@ -312,7 +312,13 @@ class _PhotoCardState extends State<PhotoCard>
                         ),
                       ),
                       Transform.translate(
-                        offset: Offset(_dx, 0),
+                        key: const ValueKey('swipe-photo-motion'),
+                        offset: Offset(
+                          _dx,
+                          MediaQuery.disableAnimationsOf(context)
+                              ? 0
+                              : SwipeMotion.drop(dx: _dx, width: _width),
+                        ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(
                             GalleryLayout.cardRadius,

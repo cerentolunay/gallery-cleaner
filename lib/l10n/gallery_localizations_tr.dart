@@ -205,7 +205,7 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String get homeTitle => 'Galeri temizliği';
 
   @override
-  String get homeStart => 'Yeni oturum';
+  String get homeStart => 'Fotoğrafları incele';
 
   @override
   String get homeHistory => 'Geçmiş';
