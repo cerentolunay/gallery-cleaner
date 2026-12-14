@@ -9,12 +9,23 @@ val fixtureSandbox = providers.gradleProperty("galleryCleanerFixtureSandbox").or
 val fixtureTarget = providers.gradleProperty("target").orNull
 val orchestrationProbe = fixtureTarget == "lib/main_android_trash_orchestration_probe.dart"
 val fixtureRun = providers.gradleProperty("galleryCleanerFixtureRun").orNull ?: "1"
+
+val safetySandbox = providers.gradleProperty("galleryCleanerSafetySandbox").orNull == "true"
+check(!(fixtureSandbox && safetySandbox)) { "Select only one isolated test application" }
 if (fixtureSandbox) {
     check(fixtureRun in setOf("1", "2") && (orchestrationProbe || fixtureRun == "1")) { "Invalid fixture run" }
     check(fixtureTarget in setOf("lib/main_android_trash_bridge_probe.dart", "lib/main_android_trash_orchestration_probe.dart")) {
         "The fixture sandbox requires a dedicated Android fixture probe target"
     }
 }
+
+if (safetySandbox) {
+    check(providers.gradleProperty("target").orNull in setOf(
+        "integration_test/android_mvp_synthetic_test.dart",
+        "lib/main_permission_probe.dart"
+    )) { "The ENG-27 sandbox requires a synthetic integration or permission-only target" }
+}
+
 android {
     namespace = "test.gallerycleaner.gallery_cleaner"
     compileSdk = flutter.compileSdkVersion
@@ -43,6 +54,10 @@ android {
                 applicationIdSuffix = if (orchestrationProbe) ".eng21sandbox${if (fixtureRun == "1") "" else fixtureRun}" else ".eng19sandbox"
                 manifestPlaceholders["galleryCleanerAppLabel"] = if (orchestrationProbe) "Gallery Cleaner ENG21 Test ${fixtureRun}" else "Gallery Cleaner ENG19 Test"
             }
+            if (safetySandbox) {
+                applicationIdSuffix = ".eng27sandbox"
+                manifestPlaceholders["galleryCleanerAppLabel"] = "Gallery Cleaner ENG27 Test"
+            }
         }
     }
 
@@ -50,7 +65,7 @@ android {
 
 androidComponents {
     beforeVariants(selector().all()) { variant ->
-        if (fixtureSandbox && variant.buildType != "debug") variant.enable = false
+        if ((fixtureSandbox || safetySandbox) && variant.buildType != "debug") variant.enable = false
     }
 }
 

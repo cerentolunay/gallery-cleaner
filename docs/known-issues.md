@@ -1,6 +1,6 @@
 # Açık kabul ve yayın kapıları
 
-12 Aralık 2026. Yerel kod geliştirmesi, cihaz kabulü ve mağaza yayını ayrı
+13 Aralık 2026. Yerel kod geliştirmesi, cihaz kabulü ve mağaza yayını ayrı
 durumlardır. Son birleşik doğrulama [teslim kaydındadır](eng-30-delivery.md).
 
 | Öncelik | Açık iş | Etki / tamamlanma kanıtı |
@@ -9,11 +9,11 @@ durumlardır. Son birleşik doğrulama [teslim kaydındadır](eng-30-delivery.md
 | P0 | iOS BLOCKED | Mac/Xcode, gerçek iPhone, PhotoKit izin/limited/iCloud/trash davranışı yok. Mevcut unsupported kapısı korunur; iOS yayınlanabilir sayılmaz. |
 | P0 | İmzalı beta/yayın kimliği BLOCKED | Geçici test kimlikleri kullanılıyor. PM kalıcı kimlik/yayıncı/sürüm kararı vermeli; anahtar sahibi signing sağlamalı. Debug APK mağaza paketi değildir. |
 | P0 | Geniş fotoğraf izni mağaza incelemesi | READ_MEDIA_IMAGES temel işlev gerekçesi ve Play declaration onaylanmalı. İzinleri gizleme veya all-files fallback yok. |
-| P1 | Tam fiziksel Android akışı NOT RUN | İlk açılış, limited/denied, dışarıdan kayıp fixture, force-stop/resume, sonuç/geçmiş, tema/dil yeniden açılışı ve TalkBack matrisi gerekli. |
+| P1 | Tam fiziksel Android gerçek medya akışı NOT RUN | ENG-27'de normal/offline 5/5 + 5/5 sentetik tam-app, gerçek izin reddi/iptali ve izin-only force-stop [PASS](eng27-safety-acceptance.md). Gerçek seçici/medya, ürün native işlem kurtarma ve insan TalkBack matrisi bu kanıt değildir; #50 açık. |
 | P1 | Gerçek profile ölçümü NOT RUN | Sentetik host 50k testi cihaz frame/peak-memory ölçümü değildir; DevTools ve uzun oturum doğrulanmalı. |
-| P1 | GitHub CI runtime NOT RUN | Workflow yerel kaynakta hazır. Yayımlanan gerçek commit ile Linux job'ları ve artefact digest'i kaydedilmeli. |
+| P1 | Yayın CI/artefact kabulü açık | ENG-27 kaynak head 82205f7 için [verify/android-debug CI PASS](https://github.com/cerentolunay/gallery-cleaner/actions/runs/49100656338). Yeni merge head sonucu ayrıca kontrol edilir; signing/beta/artefact kabulü bununla tamamlanmaz. |
 | P1 | Gizlilik/store listing taslak | Yayıncı, destek iletişimi, HTTPS politika URL'si, Data Safety/App Privacy ve release SDK audit'i tamamlanmalı. İkon/mağaza görselleri onaylanmalı. |
-| P1 | OS backup/logcat/ağ kabulü NOT RUN | Kaynak/manifest ve backup XML kontrolleri gerçek restore/logcat/network denetimi yerine geçmez. |
+| P1 | OS backup/restore ve ağ trafiği kabulü NOT RUN | ENG-27 release XML backup politikası ve yalnız test UID/zaman penceresinde bilinen log marker'ları PASS. Gerçek restore, tüm OS logları veya ağ paket yakalama kanıtı değildir. |
 | P2 | Büyük tek oturum özet belleği | Kaynak sayfaları sınırlandırılmıştır; sonuç adaptörü tek oturum receipt'lerini materialize eder. Gerçek cihaz ölçümü ve gerekirse SQL aggregation ayrıca değerlendirilir. |
 
 Native sonucu belirsiz olan kayıtlar kullanıcı verisi silinerek veya UNKNOWN
