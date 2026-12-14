@@ -124,6 +124,8 @@ class _FilterBody extends ConsumerStatefulWidget {
 }
 
 class _FilterBodyState extends ConsumerState<_FilterBody> {
+  static const _columns = 5;
+
   final _scroll = ScrollController();
   final _center = GlobalKey();
   MediaId? _anchor;
@@ -523,6 +525,8 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
         ],
       ],
     ];
+    final photoCount = page?.items.length ?? 0;
+    final rowCount = (photoCount + _columns - 1) ~/ _columns;
     Widget entry(BuildContext context, int index) {
       if (index == 0) {
         return padded(
@@ -532,12 +536,12 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
           ),
         );
       }
-      if (index > page!.items.length) {
+      if (index > rowCount) {
         return padded(
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (page.failure != null) ...[
+              if (page!.failure != null) ...[
                 GalleryNotice(
                   message: l10n.galleryPageError,
                   kind: GalleryNoticeKind.error,
@@ -563,22 +567,45 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
           ),
         );
       }
-      return padded(
-        _PhotoRow(
-          key: ValueKey(page.items[index - 1].id),
-          media: page.items[index - 1],
-          number: page.skipped + index,
-          upcoming: page.items.skip(index).take(3).toList(growable: false),
+      final first = (index - 1) * _columns;
+      final spacing = GalleryLayout.controlGap;
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          GalleryLayout.inset,
+          0,
+          GalleryLayout.inset,
+          spacing,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 608),
+            child: Row(
+              children: [
+                for (var column = 0; column < _columns; column++) ...[
+                  if (column > 0) SizedBox(width: spacing),
+                  Expanded(
+                    child: first + column >= photoCount
+                        ? const SizedBox.shrink()
+                        : _PhotoTile(
+                            key: ValueKey(page!.items[first + column].id),
+                            media: page.items[first + column],
+                            number: page.skipped + first + column + 1,
+                          ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       );
     }
 
-    final total = 1 + (page?.items.length ?? 0) + (page == null ? 0 : 1);
+    final total = 1 + rowCount + (page == null ? 0 : 1);
     final anchorIndex = identical(scope, _anchorScope)
         ? page?.items.indexWhere((item) => item.id == _anchor) ?? -1
         : -1;
     final anchored = anchorIndex >= 0;
-    final lowerStart = anchored ? anchorIndex + 1 : 0;
+    final lowerStart = anchored ? anchorIndex ~/ _columns + 1 : 0;
     return CustomScrollView(
       controller: _scroll,
       center: _center,
@@ -588,10 +615,10 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
         if (anchored)
           SliverList(
             delegate: SliverChildBuilderDelegate(
-              (context, index) => entry(context, anchorIndex - index),
-              childCount: anchorIndex + 1,
+              (context, index) => entry(context, lowerStart - 1 - index),
+              childCount: lowerStart,
               addAutomaticKeepAlives: false,
-              semanticIndexCallback: (_, index) => anchorIndex - index,
+              semanticIndexCallback: (_, index) => lowerStart - 1 - index,
             ),
           ),
         SliverList(
@@ -608,64 +635,63 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
   }
 }
 
-class _PhotoRow extends ConsumerWidget {
-  const _PhotoRow({
-    required this.media,
-    required this.number,
-    required this.upcoming,
-    super.key,
-  });
+class _PhotoTile extends ConsumerWidget {
+  const _PhotoTile({required this.media, required this.number, super.key});
+
   final MediaRef media;
   final int number;
-  final List<MediaRef> upcoming;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = GalleryLocalizations.of(context);
-    final date = media.capturedAt;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final size = galleryThumbnailSize(
-          constraints.maxWidth,
-          MediaQuery.devicePixelRatioOf(context),
-        );
-        final provider = sizedGalleryThumbnailProvider((
+        final request = (
           id: media.id,
-          size: size,
-        ));
+          size: galleryThumbnailSize(
+            constraints.maxWidth,
+            MediaQuery.devicePixelRatioOf(context),
+          ),
+        );
+        final provider = sizedGalleryThumbnailProvider(request);
         final preview = ref.watch(provider);
-        for (final next in upcoming) {
-          ref.watch(sizedGalleryThumbnailProvider((id: next.id, size: size)));
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.filterPhotoLabel(number),
-              style: Theme.of(context).textTheme.titleMedium,
+        final bytes = preview.asData?.value;
+        Widget retry() => IconButton(
+          tooltip: l10n.galleryPreviewRetry,
+          onPressed: () {
+            ref.read(thumbnailLoaderProvider).evictCached(request);
+            ref.invalidate(provider);
+          },
+          icon: const Icon(Icons.broken_image_outlined),
+        );
+        return Semantics(
+          container: true,
+          explicitChildNodes: true,
+          image: true,
+          label: l10n.filterPhotoLabel(number),
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: Material(
+              color: GalleryPalette.of(context)['surfaceAlt'],
+              borderRadius: BorderRadius.circular(GalleryLayout.controlGap),
+              clipBehavior: Clip.antiAlias,
+              child: preview.isLoading
+                  ? Center(
+                      child: GalleryLoadingIndicator(
+                        label: l10n.photoPreviewLoading,
+                        compact: true,
+                      ),
+                    )
+                  : bytes == null || preview.hasError
+                  ? retry()
+                  : Image.memory(
+                      bytes,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                      errorBuilder: (_, _, _) => retry(),
+                    ),
             ),
-            Text(
-              date == null
-                  ? l10n.filterUnknownDate
-                  : MaterialLocalizations.of(
-                      context,
-                    ).formatCompactDate(date.toLocal()),
-            ),
-            SizedBox(height: GalleryLayout.controlGap),
-            GalleryPhotoPreview(
-              bytes: preview.isLoading || preview.hasError
-                  ? null
-                  : preview.asData?.value,
-              loading: preview.isLoading,
-              semanticLabel: l10n.filterPhotoLabel(number),
-            ),
-            if (preview.hasError ||
-                (!preview.isLoading && preview.asData?.value == null))
-              GalleryAction(
-                label: l10n.galleryPreviewRetry,
-                kind: GalleryActionKind.secondary,
-                onPressed: () => ref.invalidate(provider),
-              ),
-          ],
+          ),
         );
       },
     );

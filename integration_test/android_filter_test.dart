@@ -197,7 +197,7 @@ void main() {
       await apply(tester, _expectedCount);
       await reveal(
         tester,
-        find.text(copy(tester).filterPhotoLabel(_expectedCount)),
+        find.bySemanticsLabel(copy(tester).filterPhotoLabel(_expectedCount)),
       );
       expect(find.byType(Image), findsWidgets);
       expect(tester.takeException(), isNull);
@@ -332,7 +332,9 @@ void main() {
           await apply(tester, _expectedCount);
           await reveal(
             tester,
-            find.text(copy(tester).filterPhotoLabel(_expectedCount)),
+            find.bySemanticsLabel(
+              copy(tester).filterPhotoLabel(_expectedCount),
+            ),
           );
           expect(find.byType(Image), findsWidgets);
           expect(tester.takeException(), isNull);

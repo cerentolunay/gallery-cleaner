@@ -1368,3 +1368,15 @@ değişmedi; önceki APK korundu. UI-04 son görsel ekip kabulü açık.
   native medya çağrısı 0. Normal APK kuruldu. Kayıtlı incelemede yeni
   çöp kutusu etiketi ve geri alma simgesinin kaldırıldığı doğrulandı.
   Native günlük özeti korundu ve normal uygulama tekrar açıldı.
+
+### UI-04 tablet geri bildirimi · Filtre sonuçlarında beşli önizleme
+
+- **İncelenecek fotoğraflar** önizlemesi beş sütunlu kare küçük
+  görsellerle gösteriliyor. Son eksik sıra soldan hizalanıyor. Önizleme
+  geniş ekranda sınırlı genişlikte ve görseller ekrana yaklaştıkça
+  üretiliyor. Sonraki sayfa ve baştan yükleme akışları doğrulandı.
+- Kare boyutları, beşli sıra, eksik son sıra, sonraki sayfanın konumu
+  ve izin iptali testleri geçti. Statik analiz temiz. **854/854** Flutter
+  testi ve **5/5** izole Android entegrasyon testi geçti. İzole pakette
+  native medya çağrısı 0. Normal APK SM-X610 tablete kuruldu ve filtre
+  ekranı açıldı. Native günlük özeti korundu.
