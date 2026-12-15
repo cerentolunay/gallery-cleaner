@@ -61,7 +61,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(container.read(appRouterProvider).state.uri.path, '/welcome');
-        expect(find.text('Review your photos'), findsOneWidget);
+        expect(
+          find.text('Organize your photos. Make room for more.'),
+          findsOneWidget,
+        );
         expect(productOpens, 1);
         expect(stagingOpens, 0);
         final recovery = container.read(trashRecoveryControllerProvider);
@@ -72,14 +75,14 @@ void main() {
         expect(recovery.report?.pending, 0);
         expect(nativeCalls, 0);
 
-        final next = find.text('Continue');
+        final next = find.text('Skip');
         await tester.ensureVisible(next);
         await tester.tap(next);
         await tester.pumpAndSettle();
 
         expect(container.read(appRouterProvider).state.uri.path, '/home');
-        expect(find.text('Gallery cleanup'), findsOneWidget);
-        expect(find.text('Review photos'), findsOneWidget);
+        expect(find.text('Your photo archive, ready.'), findsOneWidget);
+        expect(find.text('Start cleaning'), findsOneWidget);
         expect(productOpens, 1);
         expect(stagingOpens, 0);
         final database = container.read(appDatabaseProvider);

@@ -14,6 +14,7 @@ import '../domain/cleaning_session.dart';
 import '../domain/session_repository.dart';
 import '../domain/swipe_decision.dart';
 import 'widgets/photo_card.dart';
+import 'widgets/photo_file_size.dart';
 import 'widgets/undo_action.dart';
 import '../trash_recovery_providers.dart';
 import 'widgets/trash_recovery_panel.dart';
@@ -41,6 +42,7 @@ class SwipeScreen extends ConsumerStatefulWidget {
 
 class _SwipeScreenState extends ConsumerState<SwipeScreen> {
   bool _pending = false;
+  bool _cardActive = false;
   bool _reviewFailed = false;
   DecisionKey? _accepted;
   DecisionKey? _failedFor;
@@ -74,16 +76,60 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Theme(
+    data: GalleryTheme.dark,
+    child: Consumer(
+      builder: (context, ref, _) {
+        final snapshot = ref.watch(swipeSnapshotProvider(widget.sessionId));
+        final value = snapshot.asData?.value;
+        final hasPhoto =
+            ref.watch(galleryPermissionProvider).canRead &&
+            !snapshot.isLoading &&
+            !snapshot.hasError &&
+            value?.photo != null &&
+            value!.position.total > 0 &&
+            [
+              CleaningSessionStatus.active,
+              CleaningSessionStatus.paused,
+            ].contains(value.position.session.status);
+        return UndoAction(
+          sessionId: widget.sessionId,
+          disabled: _pending || _cardActive,
+          labeled: hasPhoto,
+          builder: (undo, feedback) => Consumer(
+            builder: (context, ref, _) =>
+                _screen(context, ref, undo, feedback, hasPhoto),
+          ),
+        );
+      },
+    ),
+  );
+
+  Widget _screen(
+    BuildContext context,
+    WidgetRef ref,
+    Widget undo,
+    List<Widget> undoFeedback,
+    bool hasPhoto,
+  ) {
     final sessionId = widget.sessionId;
     final write = ref.watch(swipeControllerProvider);
     final recovery = ref.watch(trashRecoveryControllerProvider);
-    final busy = _pending || write.busy;
+    final busy = _pending || _cardActive || write.busy;
     final onBack = busy ? null : widget.onBack;
     final l10n = GalleryLocalizations.of(context);
     final access = ref.watch(galleryPermissionProvider);
     final snapshotSource = swipeSnapshotProvider(sessionId);
     ref.listen(snapshotSource, (previous, next) {
+      // A scope refresh can dispose the card while its animation is settling.
+      // Persistence keeps its own single-flight lock; do not retain a visual
+      // animation lock after the corresponding card has disappeared.
+      if (_cardActive &&
+          (next.isLoading ||
+              next.hasError ||
+              next.asData?.value?.photo == null)) {
+        setState(() => _cardActive = false);
+      }
       final session = next.asData?.value?.position.session;
       if (session?.status == CleaningSessionStatus.review &&
           previous?.asData?.value?.position.session.status !=
@@ -163,7 +209,6 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
         ]);
       } else {
         final photo = value.photo!;
-        final ordinal = value.position.ordinal!;
         final availableWidth =
             (MediaQuery.sizeOf(context).width -
                     MediaQuery.paddingOf(context).horizontal)
@@ -176,19 +221,23 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
           ),
         );
         final preview = ref.watch(sizedGalleryThumbnailProvider(request));
-        final index = ordinal + 1;
-        final total = value.position.total;
         children.addAll([
-          Text(
-            '$index/$total',
-            semanticsLabel: l10n.sessionProgress(index, total),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          Text(
-            value.position.session.filter.albumId == null
-                ? l10n.filterAllPhotos
-                : l10n.homeSelectedAlbum,
-          ),
+          if (photo.capturedAt != null || photo.bytes != null)
+            Wrap(
+              spacing: 16,
+              runSpacing: 4,
+              alignment: WrapAlignment.center,
+              children: [
+                if (photo.capturedAt != null)
+                  Text(l10n.photoCaptureDate(photo.capturedAt!.toLocal())),
+                if (photo.bytes != null)
+                  Text(
+                    l10n.photoSizeEstimate(
+                      photoFileSize(photo.bytes!, l10n.localeName),
+                    ),
+                  ),
+              ],
+            ),
           if (access.permission == PermissionState.limited)
             GalleryNotice(message: l10n.permissionLimited),
           if (photo.isFavorite == true)
@@ -209,8 +258,20 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
               value.position.session.revision,
               access.revision,
             ),
+            height:
+                (MediaQuery.sizeOf(context).height -
+                        MediaQuery.paddingOf(context).vertical -
+                        352)
+                    .clamp(240.0, 760.0),
+            centerAction: undo,
+            onActivityChanged: (active) {
+              if (mounted && _cardActive != active) {
+                setState(() => _cardActive = active);
+              }
+            },
             enabled:
-                !busy &&
+                !_pending &&
+                !write.busy &&
                 !write.trashInDoubt &&
                 !recovery.busy &&
                 !recovery.blocked &&
@@ -251,40 +312,39 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
       }
     }
     final currentSession = snapshot.asData?.value?.position.session;
+    Widget? reviewAction;
     if (currentSession != null &&
         [
           CleaningSessionStatus.active,
           CleaningSessionStatus.paused,
           CleaningSessionStatus.review,
         ].contains(currentSession.status)) {
-      children.add(
-        GalleryAction(
-          label: l10n.reviewTitle,
-          kind: GalleryActionKind.secondary,
-          onPressed:
-              busy ||
-                  write.unresolved ||
-                  recovery.busy ||
-                  recovery.blocked ||
-                  !access.canRead ||
-                  widget.onReview == null
-              ? null
-              : () async {
-                  final revision = ref.read(galleryPermissionProvider).revision;
-                  final session = await ref
-                      .read(swipeControllerProvider.notifier)
-                      .openReview(sessionId);
-                  if (!mounted) return;
-                  final permission = ref.read(galleryPermissionProvider);
-                  if (session != null &&
-                      permission.canRead &&
-                      permission.revision == revision) {
-                    widget.onReview?.call(session);
-                  } else {
-                    setState(() => _reviewFailed = true);
-                  }
-                },
-        ),
+      reviewAction = IconButton(
+        tooltip: l10n.reviewTitle,
+        icon: const Icon(Icons.grid_view_outlined),
+        onPressed:
+            busy ||
+                write.unresolved ||
+                recovery.busy ||
+                recovery.blocked ||
+                !access.canRead ||
+                widget.onReview == null
+            ? null
+            : () async {
+                final revision = ref.read(galleryPermissionProvider).revision;
+                final session = await ref
+                    .read(swipeControllerProvider.notifier)
+                    .openReview(sessionId);
+                if (!mounted) return;
+                final permission = ref.read(galleryPermissionProvider);
+                if (session != null &&
+                    permission.canRead &&
+                    permission.revision == revision) {
+                  widget.onReview?.call(session);
+                } else {
+                  setState(() => _reviewFailed = true);
+                }
+              },
       );
     }
     if (_reviewFailed) {
@@ -331,49 +391,70 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
         ),
       );
     }
-    return UndoAction(
-      sessionId: sessionId,
-      disabled: _pending,
-      builder: (undo, undoFeedback) {
-        final content = [...undoFeedback, ...children];
-        return PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) onBack?.call();
-          },
-          child: Scaffold(
-            appBar: AppBar(
-              automaticallyImplyLeading: false,
-              leading: IconButton(
-                tooltip: l10n.goHome,
-                onPressed: onBack,
-                icon: const Icon(Icons.home_outlined),
-              ),
-              title: Text(l10n.sessionTitle),
-              actions: [undo],
-            ),
-            body: SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 608),
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.all(GalleryLayout.inset),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < content.length; i++) ...[
-                          if (i > 0) SizedBox(height: GalleryLayout.gap),
-                          content[i],
-                        ],
-                      ],
+    final content = [...undoFeedback, ...children];
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onBack?.call();
+      },
+      child: Scaffold(
+        backgroundColor: GalleryPalette.of(context)['photoBackdrop'],
+        appBar: AppBar(
+          backgroundColor: GalleryPalette.of(context)['photoBackdrop'],
+          foregroundColor: GalleryPalette.of(context)['photoForeground'],
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            tooltip: l10n.goHome,
+            onPressed: onBack,
+            icon: const Icon(Icons.close),
+          ),
+          title: snapshot.asData?.value?.position.ordinal == null
+              ? Text(l10n.sessionTitle)
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${snapshot.asData!.value!.position.ordinal! + 1}/${snapshot.asData!.value!.position.total}',
+                      semanticsLabel: l10n.sessionProgress(
+                        snapshot.asData!.value!.position.ordinal! + 1,
+                        snapshot.asData!.value!.position.total,
+                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    LinearProgressIndicator(
+                      value: snapshot.asData!.value!.position.total == 0
+                          ? 0
+                          : snapshot.asData!.value!.position.ordinal! /
+                                snapshot.asData!.value!.position.total,
+                      minHeight: 3,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ],
+                ),
+          centerTitle: true,
+          actions: [?reviewAction, if (!hasPhoto) undo],
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 608),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(GalleryLayout.inset),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < content.length; i++) ...[
+                      if (i > 0) SizedBox(height: GalleryLayout.gap),
+                      content[i],
+                    ],
+                  ],
                 ),
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

@@ -10,6 +10,8 @@ import 'navigation/launch_controller.dart';
 import 'navigation/navigation_actions.dart';
 import 'presentation/app_route_screen.dart';
 import 'theme.dart';
+import 'presentation/tab_shell.dart';
+import '../features/gallery/presentation/filter_screen.dart';
 
 final initialAppLocationProvider = Provider<String>((ref) => AppRoutes.home);
 
@@ -199,10 +201,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       route(AppRoutes.launch, AppScreen.launch),
       route(AppRoutes.welcome, AppScreen.welcome),
       route(AppRoutes.permission, AppScreen.permission),
-      route(AppRoutes.home, AppScreen.home),
-      route(AppRoutes.filter, AppScreen.filter),
-      route(AppRoutes.history, AppScreen.history),
-      route(AppRoutes.settings, AppScreen.settings),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            GalleryTabShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(routes: [route(AppRoutes.home, AppScreen.home)]),
+          StatefulShellBranch(
+            routes: [route(AppRoutes.history, AppScreen.history)],
+          ),
+          StatefulShellBranch(
+            routes: [route(AppRoutes.settings, AppScreen.settings)],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.filter,
+        pageBuilder: (context, state) => page(
+          context,
+          state,
+          AppRouteScreen(
+            screen: AppScreen.filter,
+            filterInitialTab: switch (state.uri.queryParameters['tab']) {
+              'album' => PhotoSelectionTab.album,
+              'date' => PhotoSelectionTab.date,
+              _ => PhotoSelectionTab.all,
+            },
+          ),
+        ),
+      ),
       route(AppRoutes.sessionUnavailable, AppScreen.sessionUnavailable),
       GoRoute(
         path: '/session/:id',

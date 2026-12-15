@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/settings/domain/app_preferences.dart';
 import '../features/settings/preferences_providers.dart';
 import '../l10n/gallery_localizations.dart';
+import '../shared/widgets/gallery_brand.dart';
 import 'presentation/app_permission_lifecycle.dart';
 import 'presentation/app_trash_recovery.dart';
 import 'router.dart';
@@ -18,6 +19,7 @@ class GalleryCleanerApp extends ConsumerWidget {
   final ThemeMode? themeMode;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    GalleryBrandAssets.registerLicenses();
     final preferences = ref.watch(preferencesControllerProvider).value;
     final savedTheme = switch (preferences?.theme ?? AppTheme.system) {
       AppTheme.system => ThemeMode.system,

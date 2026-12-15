@@ -307,7 +307,7 @@ final class _MvpApp {
   Future<String> reachReview(WidgetTester tester) async {
     expect(path, '/welcome');
     expect(permissions.requestCalls, 0);
-    await tap(tester, strings(tester).commonContinue);
+    await tap(tester, strings(tester).welcomeSkip);
     await _until(
       tester,
       () => path == '/permission',
@@ -353,7 +353,7 @@ final class _MvpApp {
       () =>
           undo.evaluate().isNotEmpty &&
           tester.widget<IconButton>(undo).onPressed != null,
-      'Toolbar undo did not become ready',
+      'Undo did not become ready',
     );
     await tester.tap(undo);
     await _until(
@@ -527,7 +527,12 @@ void main() {
         await _until(
           tester,
           () => find
-              .text(app.strings(tester).trashCounts(1, 1, 0, 0, 0))
+              .byWidgetPredicate(
+                (widget) =>
+                    widget is Semantics &&
+                    widget.properties.label ==
+                        app.strings(tester).trashCounts(1, 1, 0, 0, 0),
+              )
               .evaluate()
               .isNotEmpty,
           'Result did not show exact partial counts',

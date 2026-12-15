@@ -7,6 +7,85 @@ import '../../l10n/gallery_localizations.dart';
 
 enum GalleryActionKind { primary, secondary, keep, candidate }
 
+/// Shared recoverable loading/empty/error presentation; the caller owns IO.
+class GalleryStateView extends StatelessWidget {
+  const GalleryStateView({
+    required this.title,
+    required this.icon,
+    this.message,
+    this.onAction,
+    this.actionLabel,
+    this.compact = false,
+    super.key,
+  });
+  final String title;
+  final IconData icon;
+  final String? message;
+  final VoidCallback? onAction;
+  final String? actionLabel;
+  final bool compact;
+  @override
+  Widget build(BuildContext context) {
+    final palette = GalleryPalette.of(context);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: compact ? 16 : 32,
+            horizontal: 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  width: compact ? 56 : 88,
+                  height: compact ? 56 : 88,
+                  decoration: BoxDecoration(
+                    color: palette['primaryContainer'],
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: compact ? 28 : 42,
+                    color: palette['primary'],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: compact
+                      ? Theme.of(context).textTheme.titleMedium
+                      : Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              if (message != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  message!,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: palette['muted']),
+                ),
+              ],
+              if (actionLabel != null) ...[
+                const SizedBox(height: 24),
+                GalleryAction(label: actionLabel!, onPressed: onAction),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class GalleryAction extends StatelessWidget {
   const GalleryAction({
     required this.label,

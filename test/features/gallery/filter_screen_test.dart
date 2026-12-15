@@ -27,6 +27,7 @@ class FilterRepository extends ControlledGalleryRepository {
   final albumReplies = Queue<Future<Result<List<GalleryAlbum>>>>();
   final filters = <GalleryFilter>[];
   final cursors = <MediaId?>[];
+  final limits = <int>[];
   var albumCalls = 0;
   @override
   Future<Result<List<GalleryAlbum>>> listAlbums() {
@@ -44,6 +45,7 @@ class FilterRepository extends ControlledGalleryRepository {
   }) {
     filters.add(filter);
     cursors.add(cursor);
+    limits.add(limit);
     return super.pageAssets(filter: filter, cursor: cursor, limit: limit);
   }
 }
@@ -76,6 +78,7 @@ void main() {
     bool dark = false,
     double scale = 1,
     bool settle = true,
+    PhotoSelectionTab initialTab = PhotoSelectionTab.all,
   }) async {
     await container.read(galleryPermissionProvider.notifier).refresh();
     await tester.pumpWidget(
@@ -93,7 +96,7 @@ void main() {
             ),
             child: child!,
           ),
-          home: FilterScreen(onBack: () => backCalls++),
+          home: FilterScreen(onBack: () => backCalls++, initialTab: initialTab),
         ),
       ),
     );
@@ -105,6 +108,24 @@ void main() {
   }
 
   Future<void> select(WidgetTester tester, String current, String next) async {
+    if (current == 'All accessible photos') {
+      await tester.ensureVisible(find.text('Album'));
+      await tester.tap(find.text('Album'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(next));
+      await tester.tap(find.text(next));
+      await tester.pumpAndSettle();
+      return;
+    }
+    if (current == 'All dates' || current == 'Tüm tarihler') {
+      final tab = find.descendant(
+        of: find.byType(SegmentedButton<PhotoSelectionTab>),
+        matching: find.text(current == 'All dates' ? 'Date' : 'Tarih'),
+      );
+      await tester.ensureVisible(tab);
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(find.text(current).first);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text(current).first);
@@ -119,6 +140,66 @@ void main() {
     await tester.tap(find.text('Show photos'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    'album shortcut opens real counts and bounded covers before preview',
+    (tester) async {
+      repository.albums = const [
+        GalleryAlbum(
+          id: 'aggregate',
+          name: 'All native',
+          isAll: true,
+          assetCount: 10,
+        ),
+        GalleryAlbum(id: 'camera', name: 'Camera', assetCount: 5),
+        GalleryAlbum(id: 'screenshots', name: 'Screenshots', assetCount: 5),
+      ];
+      await open(tester, initialTab: PhotoSelectionTab.album);
+      expect(find.text('All native'), findsNothing);
+      expect(find.text('5 photos'), findsNWidgets(2));
+      expect(repository.limits, [1, 1]);
+      await tester.tap(find.byKey(const ValueKey('album-choice-camera')));
+      await tester.pumpAndSettle();
+      final selected = tester.widget<Semantics>(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('album-choice-camera')),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      );
+      expect(selected.properties.selected, isTrue);
+      await apply(tester);
+      expect(repository.limits.last, 50);
+      expect(repository.filters.last.albumId, 'camera');
+      expect(find.text('5 matching photos'), findsOneWidget);
+      expect(permissions.requestCalls, 0);
+    },
+  );
+
+  testWidgets(
+    'album and date filters remain combinable across segmented tabs',
+    (tester) async {
+      await open(tester);
+      await select(tester, 'All accessible photos', 'Camera');
+      await select(tester, 'All dates', 'Month');
+      await apply(tester);
+      expect(repository.filters.single.albumId, 'camera');
+      expect(repository.filters.single.startInclusive, isNotNull);
+      expect(repository.filters.single.endExclusive, isNotNull);
+      final all = find.descendant(
+        of: find.byType(SegmentedButton<PhotoSelectionTab>),
+        matching: find.text('All'),
+      );
+      await tester.ensureVisible(all);
+      await tester.tap(all);
+      await tester.pumpAndSettle();
+      await apply(tester);
+      expect(repository.filters.last.albumId, isNull);
+      expect(repository.filters.last.startInclusive, isNull);
+      expect(repository.filters.last.endExclusive, isNull);
+    },
+  );
 
   testWidgets(
     'explicit all photos; draft does not query before apply; back cancels',

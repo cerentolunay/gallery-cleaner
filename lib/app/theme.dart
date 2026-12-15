@@ -51,11 +51,17 @@ abstract final class GalleryTheme {
   static ThemeData _build(Brightness brightness) {
     final source =
         designTokens['color'][brightness.name] as Map<String, dynamic>;
+    Color parseColor(String hex) => Color(
+      int.parse(
+        hex.length == 9
+            ? '${hex.substring(7, 9)}${hex.substring(1, 7)}'
+            : 'FF${hex.substring(1)}',
+        radix: 16,
+      ),
+    );
     final palette = GalleryPalette({
       for (final entry in source.entries)
-        entry.key: Color(
-          int.parse('FF${(entry.value as String).substring(1)}', radix: 16),
-        ),
+        entry.key: parseColor(entry.value as String),
     });
     // Scrim tokens already include alpha as their final two hex digits.
     final scrim = source['scrim'] as String;
@@ -72,6 +78,7 @@ abstract final class GalleryTheme {
     TextStyle text(String role) {
       final token = designTokens['typography'][role] as Map<String, dynamic>;
       return TextStyle(
+        fontFamily: 'Inter',
         fontSize: (token['size'] as num).toDouble(),
         height: (token['lineHeight'] as num) / (token['size'] as num),
         fontWeight: FontWeight.values[(token['weight'] as int) ~/ 100 - 1],
@@ -86,10 +93,13 @@ abstract final class GalleryTheme {
         ).copyWith(
           primary: colors['primary'],
           onPrimary: colors['onPrimary'],
+          primaryContainer: colors['primaryContainer'],
+          onPrimaryContainer: colors['onSurface'],
           surface: colors['surface'],
           onSurface: colors['onSurface'],
           onSurfaceVariant: colors['muted'],
           outline: colors['outline'],
+          outlineVariant: colors['border'],
           surfaceContainerHighest: colors['surfaceAlt'],
           // Design error/onError are container roles. Material error is foreground.
           error: colors['onError'],
@@ -105,6 +115,7 @@ abstract final class GalleryTheme {
       required Color background,
       required Color foreground,
       bool outlined = false,
+      bool textOnly = false,
     }) => ButtonStyle(
       minimumSize: WidgetStatePropertyAll(
         Size(GalleryLayout.minTap, GalleryLayout.minTap),
@@ -122,7 +133,7 @@ abstract final class GalleryTheme {
         (states) => states.contains(WidgetState.disabled)
             ? colors['disabled']
             : states.contains(WidgetState.pressed)
-            ? outlined
+            ? outlined || textOnly
                   ? colors['surfaceAlt']
                   : colors['primaryPressed']
             : background,
@@ -148,6 +159,7 @@ abstract final class GalleryTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Inter',
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: colors['background'],
@@ -169,6 +181,9 @@ abstract final class GalleryTheme {
         foregroundColor: colors['onSurface'],
         elevation: 0,
         scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: text('heading'),
+        toolbarHeight: 64,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: style(
@@ -187,7 +202,7 @@ abstract final class GalleryTheme {
         style: style(
           background: Colors.transparent,
           foreground: colors['primary'],
-          outlined: true,
+          textOnly: true,
         ),
       ),
       cardTheme: CardThemeData(
@@ -197,7 +212,47 @@ abstract final class GalleryTheme {
           borderRadius: BorderRadius.circular(GalleryLayout.cardRadius),
         ),
       ),
-      dividerTheme: DividerThemeData(color: colors['outline']),
+      dividerTheme: DividerThemeData(color: colors['border'], thickness: 1),
+      listTileTheme: ListTileThemeData(
+        iconColor: colors['primary'],
+        textColor: colors['onSurface'],
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: GalleryLayout.inset,
+          vertical: 4,
+        ),
+        minVerticalPadding: 12,
+        shape: shape,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colors['surface'],
+        indicatorColor: colors['primaryContainer'],
+        elevation: 0,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => text('finePrint').copyWith(
+            color: states.contains(WidgetState.selected)
+                ? colors['primary']
+                : colors['muted'],
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w400,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? colors['primary']
+                : colors['muted'],
+            size: 24,
+          ),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors['surface'],
+        showDragHandle: true,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colors['primary'],
         linearTrackColor: colors['surfaceAlt'],

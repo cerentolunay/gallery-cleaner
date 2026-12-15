@@ -85,10 +85,10 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String get settingsTheme => 'Görünüm';
 
   @override
-  String get swpAction1 => 'Tut';
+  String get swpAction1 => 'Sakla';
 
   @override
-  String get swpAction2 => 'Çöp kutusuna aday yap';
+  String get swpAction2 => 'Adaya ekle';
 
   @override
   String get swpAction3 => 'Geri al';
@@ -123,14 +123,14 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String get galleryError => 'Fotoğraflar yüklenemedi. Tekrar deneyebilirsin.';
 
   @override
-  String get permissionTitle => 'Fotoğraf erişimi';
+  String get permissionTitle => 'Fotoğraflarına erişim izni';
 
   @override
   String get permissionBody =>
       'Albüm seçip fotoğrafları incelemek için erişim gerekiyor. Fotoğrafların cihazında kalır.';
 
   @override
-  String get permissionAction => 'Fotoğraf erişimi iste';
+  String get permissionAction => 'İzin ver';
 
   @override
   String get permissionLimited =>
@@ -198,17 +198,17 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   }
 
   @override
-  String get welcomeTitle => 'Fotoğraflarını gözden geçir';
+  String get welcomeTitle => 'Fotoğraflarını düzenle, alanını özgürleştir.';
 
   @override
   String get welcomeBody =>
       'Fotoğrafların cihazında kalır. Adayları sistem onayından önce inceleyebilirsin.';
 
   @override
-  String get homeTitle => 'Galeri temizliği';
+  String get homeTitle => 'Ana Sayfa';
 
   @override
-  String get homeStart => 'Fotoğrafları incele';
+  String get homeStart => 'Temizlemeye başla';
 
   @override
   String get homeNewSession => 'Yeni oturum';
@@ -220,7 +220,7 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String get homeSettings => 'Ayarlar';
 
   @override
-  String get filterTitle => 'İncelenecek fotoğraflar';
+  String get filterTitle => 'Fotoğraf seçimi';
 
   @override
   String get sessionTitle => 'Fotoğrafı incele';
@@ -433,7 +433,7 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String get galleryPreviewRetry => 'Önizlemeyi yeniden yükle';
 
   @override
-  String get homeIntro => 'Biraz yer, daha düzenli bir galeri.';
+  String get homeIntro => 'Fotoğraf arşivin hazır.';
 
   @override
   String get homeReady =>
@@ -835,4 +835,165 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
   @override
   String get reviewFinish => 'Seçimi hazırla';
+
+  @override
+  String get brandTagline => 'Daha fazla alan.\nDaha fazla anı.';
+
+  @override
+  String get welcomeSkip => 'Atla';
+
+  @override
+  String get welcomeStart => 'Başlayalım';
+
+  @override
+  String get welcomeOrganize => 'Gereksiz fotoğrafları kolayca bul ve temizle.';
+
+  @override
+  String get welcomeSwipeTitle => 'Bir kaydırmayla karar ver.';
+
+  @override
+  String get welcomeSafeTitle => 'Kontrol her zaman sende.';
+
+  @override
+  String welcomePage(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get permissionNotNow => 'Şimdi değil';
+
+  @override
+  String get permissionPrivacy => 'Gizliliğin her zaman sende';
+
+  @override
+  String get permissionLocal => 'Fotoğrafların cihazında kalır';
+
+  @override
+  String get permissionNecessary => 'Sadece gerekli izinler';
+
+  @override
+  String get homeGreeting => 'Merhaba';
+
+  @override
+  String get homeArchiveTitle => 'Fotoğraf arşivin';
+
+  @override
+  String get homeArchiveBody =>
+      'İncelemek istediğin fotoğrafları seç. Fotoğrafların cihazında kalır.';
+
+  @override
+  String get homeQuickSelection => 'Hızlı seçim';
+
+  @override
+  String get homeAlbums => 'Albümler';
+
+  @override
+  String get homeRecentActivity => 'Son oturum';
+
+  @override
+  String get homeAccessiblePhotos => 'Erişilebilir fotoğraflar';
+
+  @override
+  String get filterAll => 'Tümü';
+
+  @override
+  String get filterSelectionIntro => 'İncelemeye nereden başlamak istersin?';
+
+  @override
+  String get filterChooseAlbum => 'Bir albüm seç';
+
+  @override
+  String photoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotoğraf',
+      one: '1 fotoğraf',
+      zero: 'Fotoğraf yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get swipePhotoDetailsLabel => 'Fotoğraf bilgileri';
+
+  @override
+  String get reviewPhotoDetails => 'Fotoğrafı görüntüle';
+
+  @override
+  String get reviewCandidateHelp =>
+      'Fotoğrafları kontrol et. Saklamak istediklerini listeden çıkar.';
+
+  @override
+  String get resultTotal => 'Oturumdaki fotoğraflar';
+
+  @override
+  String get resultInspected => 'İncelenen';
+
+  @override
+  String get resultKept => 'Saklanan';
+
+  @override
+  String get resultCandidates => 'İnceleme adayları';
+
+  @override
+  String get resultUnreviewed => 'İncelenmeyen';
+
+  @override
+  String get resultVerifiedTrash => 'Çöp kutusuna taşındığı doğrulanan';
+
+  @override
+  String get resultCancelled => 'İptal edilen';
+
+  @override
+  String get resultFailed => 'Başarısız';
+
+  @override
+  String get resultUnknown => 'Doğrulanamayan';
+
+  @override
+  String get resultNotRequested => 'İstek gönderilmeyen';
+
+  @override
+  String get resultPotentialSize => 'Bilinen potansiyel boyut';
+
+  @override
+  String get resultCancelledTitle => 'İşlem iptal edildi';
+
+  @override
+  String get historyIntro =>
+      'Bu cihazdaki oturumların ve doğrulanmış sonuçları.';
+
+  @override
+  String historyReviewed(int count) {
+    return '$count fotoğraf incelendi';
+  }
+
+  @override
+  String get settingsPreferences => 'Tercihler';
+
+  @override
+  String get settingsManage => 'Yönetim';
+
+  @override
+  String get settingsInformation => 'Bilgi';
+
+  @override
+  String get settingsAppData => 'Uygulama verileri';
+
+  @override
+  String get settingsPrivacyTitle => 'Gizlilik';
+
+  @override
+  String get settingsAbout => 'Uygulama hakkında';
+
+  @override
+  String get settingsLicenses => 'Açık kaynak lisansları';
+
+  @override
+  String get settingsAboutBody =>
+      'Gallery Cleaner, fotoğraflarını cihazında incelemeni sağlar. Kaydırma yalnızca karar kaydeder. Sistem çöp kutusuna taşıma için açık onay gerekir.';
+
+  @override
+  String get commonClose => 'Kapat';
 }

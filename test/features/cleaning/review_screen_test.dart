@@ -146,6 +146,49 @@ void main() {
   }
 
   testWidgets(
+    'three column grid opens a read-only contain preview and drops bytes on access loss',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final h = ReviewHarness();
+      try {
+        await h.open(tester, image);
+        final first = find.byKey(const ValueKey('review-preview-0'));
+        final second = find.byKey(const ValueKey('review-preview-1'));
+        final third = find.byKey(const ValueKey('review-preview-2'));
+        await tester.ensureVisible(first);
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(first).dy, tester.getTopLeft(second).dy);
+        expect(tester.getTopLeft(second).dy, tester.getTopLeft(third).dy);
+        expect(
+          tester.getTopLeft(third).dx,
+          greaterThan(tester.getTopLeft(second).dx),
+        );
+        await tester.tap(first);
+        await h.idle(tester);
+        expect(find.byType(InteractiveViewer), findsOneWidget);
+        final detail = find.descendant(
+          of: find.byType(InteractiveViewer),
+          matching: find.byType(Image),
+        );
+        expect(tester.widget<Image>(detail).fit, BoxFit.contain);
+        expect((await tester.runAsync(() => firstReview(h.f)))!.count, 3);
+        expect(await tester.runAsync(() => h.f.count('decision_event')), 3);
+        expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
+        h.permissions.access = accessFor(PermissionState.denied);
+        await h.container.read(galleryPermissionProvider.notifier).refresh();
+        await tester.pumpAndSettle();
+        expect(find.byType(Image), findsNothing);
+        expect(h.snapshots, isEmpty);
+        expect(h.permissions.requestCalls, 0);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await h.close(tester);
+      }
+    },
+  );
+
+  testWidgets(
     'confirmed clear saves Keep and returns home while dialog cancellation keeps the review open',
     (tester) async {
       final h = ReviewHarness();

@@ -2,6 +2,7 @@ import '../trash_execution_providers.dart';
 import '../trash_recovery_providers.dart';
 import '../domain/trash_operation_repository.dart';
 import 'widgets/trash_recovery_panel.dart';
+import 'widgets/review_photo_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +11,6 @@ import '../../../core/result.dart';
 import '../../../l10n/gallery_localizations.dart';
 import '../../../shared/widgets/gallery_components.dart';
 import '../../gallery/application/gallery_read_scope.dart';
-import '../../gallery/application/gallery_thumbnail_provider.dart';
 import '../../gallery/domain/permission_state.dart';
 import '../../gallery/gallery_permission_providers.dart';
 import '../application/review_controller.dart';
@@ -329,27 +329,22 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         Semantics(
           liveRegion: true,
           child: Text(
-            l.reviewSummary(page.count, page.knownBytes, page.unknownSizes),
-            style: Theme.of(context).textTheme.titleMedium,
+            l.reviewCount(page.count),
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
-        Text(l.reviewSizeHelp),
+        Text(l.reviewCandidateHelp),
+        Text(
+          l.reviewSummary(page.count, page.knownBytes, page.unknownSizes),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        Text(l.reviewSizeHelp, style: Theme.of(context).textTheme.bodySmall),
         if (page.blocked)
           GalleryNotice(
             message: l.reviewBlocked,
             kind: GalleryNoticeKind.warning,
           ),
         if (page.count == 0) Text(l.reviewEmpty),
-        GalleryAction(
-          label: l.reviewPrepare,
-          busy: _preparing,
-          onPressed: locked || page.count == 0 ? null : () => _prepare(page),
-        ),
-        GalleryAction(
-          label: l.reviewClear,
-          kind: GalleryActionKind.secondary,
-          onPressed: locked || page.count == 0 ? null : () => _clear(page),
-        ),
       ],
       if (write.reviewSessionId == widget.sessionId &&
           write.failure != null) ...[
@@ -401,73 +396,168 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           ),
           title: Text(l.reviewTitle),
         ),
+        bottomNavigationBar: page == null
+            ? null
+            : SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    GalleryLayout.inset,
+                    12,
+                    GalleryLayout.inset,
+                    12,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      GalleryAction(
+                        label: l.reviewPrepare,
+                        busy: _preparing,
+                        onPressed: locked || page.count == 0
+                            ? null
+                            : () => _prepare(page),
+                      ),
+                      TextButton(
+                        onPressed: locked || page.count == 0
+                            ? null
+                            : () => _clear(page),
+                        child: Text(l.reviewClear, textAlign: TextAlign.center),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 608),
-              child: ListView.builder(
-                controller: _scroll,
-                padding: EdgeInsets.all(GalleryLayout.inset),
-                itemCount: (page?.items.length ?? 0) + 2,
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final child in header)
-                          Padding(
-                            padding: EdgeInsets.only(bottom: GalleryLayout.gap),
-                            child: child,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final textScale =
+                      MediaQuery.textScalerOf(context).scale(14) / 14;
+                  final columns = (constraints.maxWidth / (100 * textScale))
+                      .floor()
+                      .clamp(1, 5);
+                  final items = page?.items ?? const <ReviewItem>[];
+                  final rows = (items.length / columns).ceil();
+                  return CustomScrollView(
+                    controller: _scroll,
+                    slivers: [
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          GalleryLayout.inset,
+                          12,
+                          GalleryLayout.inset,
+                          0,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final child in header)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: child,
+                                ),
+                            ],
                           ),
-                      ],
-                    );
-                  }
-                  if (index <= (page?.items.length ?? 0)) {
-                    final item = page!.items[index - 1];
-                    return _ReviewTile(
-                      key: ValueKey(item.media.id),
-                      item: item,
-                      enabled: !locked,
-                      onRemove: () => ref
-                          .read(swipeControllerProvider.notifier)
-                          .editReview(page, remove: item.media.id),
-                    );
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_previous.isNotEmpty)
-                        GalleryAction(
-                          label: l.reviewPrevious,
-                          kind: GalleryActionKind.secondary,
-                          onPressed: locked
-                              ? null
-                              : () {
-                                  setState(
-                                    () => _after = _previous.removeLast(),
-                                  );
-                                  _top();
-                                },
                         ),
-                      if (page?.nextAfter != null)
-                        GalleryAction(
-                          label: l.reviewNext,
-                          kind: GalleryActionKind.secondary,
-                          onPressed: locked
-                              ? null
-                              : () {
-                                  setState(() {
-                                    _previous.add(_after);
-                                    _after = page.nextAfter;
-                                    _revision = page.revision;
-                                  });
-                                  _top();
-                                },
+                      ),
+                      SliverPadding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: GalleryLayout.inset,
                         ),
-                      GalleryAction(
-                        label: l.commonBack,
-                        kind: GalleryActionKind.secondary,
-                        onPressed: backLocked ? null : _back,
+                        sliver: SliverList.builder(
+                          key: const ValueKey('review-photo-grid'),
+                          itemCount: rows,
+                          itemBuilder: (context, row) => Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (
+                                  var column = 0;
+                                  column < columns;
+                                  column++
+                                ) ...[
+                                  if (column > 0) const SizedBox(width: 8),
+                                  Expanded(
+                                    child:
+                                        row * columns + column >= items.length
+                                        ? const SizedBox.shrink()
+                                        : ReviewPhotoTile(
+                                            key: ValueKey(
+                                              items[row * columns + column]
+                                                  .media
+                                                  .id,
+                                            ),
+                                            item: items[row * columns + column],
+                                            enabled: !locked,
+                                            onRemove: () => ref
+                                                .read(
+                                                  swipeControllerProvider
+                                                      .notifier,
+                                                )
+                                                .editReview(
+                                                  page!,
+                                                  remove:
+                                                      items[row * columns +
+                                                              column]
+                                                          .media
+                                                          .id,
+                                                ),
+                                          ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: EdgeInsets.all(GalleryLayout.inset),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (_previous.isNotEmpty)
+                                GalleryAction(
+                                  label: l.reviewPrevious,
+                                  kind: GalleryActionKind.secondary,
+                                  onPressed: locked
+                                      ? null
+                                      : () {
+                                          setState(
+                                            () =>
+                                                _after = _previous.removeLast(),
+                                          );
+                                          _top();
+                                        },
+                                ),
+                              if (page?.nextAfter != null)
+                                GalleryAction(
+                                  label: l.reviewNext,
+                                  kind: GalleryActionKind.secondary,
+                                  onPressed: locked
+                                      ? null
+                                      : () {
+                                          setState(() {
+                                            _previous.add(_after);
+                                            _after = page.nextAfter;
+                                            _revision = page.revision;
+                                          });
+                                          _top();
+                                        },
+                                ),
+                              GalleryAction(
+                                label: l.commonBack,
+                                kind: GalleryActionKind.secondary,
+                                onPressed: backLocked ? null : _back,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   );
@@ -476,98 +566,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ReviewTile extends ConsumerWidget {
-  const _ReviewTile({
-    required this.item,
-    required this.enabled,
-    required this.onRemove,
-    super.key,
-  });
-  final ReviewItem item;
-  final bool enabled;
-  final VoidCallback onRemove;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = GalleryLocalizations.of(context);
-    final fresh = ref.watch(reviewMediaProvider(item.media.id));
-    final media = fresh.asData?.value;
-    final request = (id: item.media.id, size: 192);
-    final preview = ref.watch(sizedGalleryThumbnailProvider(request));
-    return Padding(
-      padding: EdgeInsets.only(bottom: GalleryLayout.controlGap),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l.reviewPhoto(item.ordinal + 1),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          if (fresh.isLoading)
-            GalleryLoadingIndicator(label: l.swipeLoading)
-          else if (fresh.hasError || media == null)
-            Text(l.reviewMissing)
-          else ...[
-            SizedBox(
-              height: 160,
-              child: preview.isLoading
-                  ? GalleryLoadingIndicator(label: l.swipeLoading)
-                  : preview.asData?.value == null
-                  ? Center(child: Text(l.reviewPreviewError))
-                  : Image.memory(
-                      preview.asData!.value!,
-                      fit: BoxFit.contain,
-                      excludeFromSemantics: true,
-                      errorBuilder: (_, _, _) => GalleryAction(
-                        label: l.commonRetry,
-                        kind: GalleryActionKind.secondary,
-                        onPressed: !enabled
-                            ? null
-                            : () {
-                                ref
-                                    .read(thumbnailLoaderProvider)
-                                    .evictCached(request);
-                                ref.invalidate(
-                                  sizedGalleryThumbnailProvider(request),
-                                );
-                              },
-                      ),
-                    ),
-            ),
-            if (media.isFavorite != false)
-              GalleryNotice(
-                message: l.reviewProtected,
-                kind: GalleryNoticeKind.protected,
-              ),
-          ],
-          if (fresh.hasError ||
-              (!fresh.isLoading && media == null) ||
-              preview.hasError ||
-              (!preview.isLoading && preview.asData?.value == null))
-            GalleryAction(
-              label: l.commonRetry,
-              kind: GalleryActionKind.secondary,
-              onPressed: !enabled
-                  ? null
-                  : () {
-                      ref.invalidate(reviewMediaProvider(item.media.id));
-                      ref.read(thumbnailLoaderProvider).evictCached(request);
-                      ref.invalidate(sizedGalleryThumbnailProvider(request));
-                    },
-            ),
-          Semantics(
-            label: l.reviewPhoto(item.ordinal + 1),
-            child: GalleryAction(
-              label: l.reviewRemove,
-              kind: GalleryActionKind.secondary,
-              onPressed: enabled ? onRemove : null,
-            ),
-          ),
-        ],
       ),
     );
   }

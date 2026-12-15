@@ -7,6 +7,7 @@ import 'package:gallery_cleaner/core/result.dart';
 import 'package:gallery_cleaner/features/gallery/data/device_gallery_repository.dart';
 import 'package:gallery_cleaner/features/gallery/domain/asset_page.dart';
 import 'package:gallery_cleaner/features/gallery/domain/gallery_filter.dart';
+import 'package:gallery_cleaner/features/gallery/domain/gallery_repository.dart';
 import 'package:gallery_cleaner/features/gallery/domain/media_id.dart';
 import 'package:gallery_cleaner/features/gallery/domain/media_ref.dart';
 import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
@@ -33,6 +34,7 @@ void main() {
   Completer<void>? versionPending;
   void Function()? afterAlbums;
   void Function()? afterPage;
+  void Function()? afterCount;
   Map<String, Object?> asset(int number, {int type = 1}) => {
     'id': '$number',
     'type': type,
@@ -71,6 +73,7 @@ void main() {
     versionPending = null;
     afterAlbums = null;
     afterPage = null;
+    afterCount = null;
     permissions = FakeGalleryPermissionGateway()
       ..access = accessFor(PermissionState.authorized);
     repository = DeviceGalleryRepository(
@@ -97,11 +100,14 @@ void main() {
                       'id': 'fixtures',
                       'name': 'Generated fixtures',
                       'assetCount': count,
-                      'isAll': (call.arguments as Map)['onlyAll'] == true,
+                      'isAll':
+                          (call.arguments as Map)['onlyAll'] == true ||
+                          (call.arguments as Map)['hasAll'] == true,
                     },
                   ],
           };
         case 'getAssetCountFromPath':
+          afterCount?.call();
           return count;
         case 'getAssetListPaged':
           expect((call.arguments as Map)['type'], 1);
@@ -140,6 +146,63 @@ void main() {
     });
   });
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+  test(
+    'album summaries use native image counts without enumerating assets',
+    () async {
+      final result =
+          await repository.listAlbums() as Success<List<GalleryAlbum>>;
+      expect(result.value.single.assetCount, 5);
+      expect(result.value.single.isAll, isTrue);
+      expect(calls.map((call) => call.method), [
+        'systemVersion',
+        'getAssetPathList',
+        'getAssetCountFromPath',
+      ]);
+      final arguments =
+          calls
+                  .firstWhere((call) => call.method == 'getAssetPathList')
+                  .arguments
+              as Map;
+      expect(arguments['hasAll'], isTrue);
+      expect(arguments['option'].toString(), contains('media_type = 1'));
+      expect(arguments['option'].toString(), contains('is_trashed = 0'));
+      expect(permissions.requestCalls, 0);
+    },
+  );
+
+  test('limited album summaries expose only the native scoped count', () async {
+    permissions.access = accessFor(PermissionState.limited);
+    count = 2;
+    final result = await repository.listAlbums() as Success<List<GalleryAlbum>>;
+    expect(result.value.single.assetCount, 2);
+    expect(permissions.requestCalls, 0);
+    expect(permissions.manageCalls, 0);
+  });
+
+  test('an unavailable native count is not displayed as zero', () async {
+    count = -1;
+    final result = await repository.listAlbums() as Success<List<GalleryAlbum>>;
+    expect(result.value.single.assetCount, isNull);
+  });
+
+  test('album summary revision loss prevents count reads', () async {
+    afterAlbums = () => current = false;
+    expect(await repository.listAlbums(), isA<Failed<List<GalleryAlbum>>>());
+    expect(
+      calls.any((call) => call.method == 'getAssetCountFromPath'),
+      isFalse,
+    );
+  });
+
+  test(
+    'permission revoked during count never publishes album metadata',
+    () async {
+      afterCount = () => permissions.access = accessFor(PermissionState.denied);
+      expect(await repository.listAlbums(), isA<Failed<List<GalleryAlbum>>>());
+      expect(calls.any((call) => call.method == 'getAssetListPaged'), isFalse);
+    },
+  );
 
   test(
     'five images map with UTC date, identity, favorite and nullable metadata',

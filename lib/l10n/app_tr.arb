@@ -23,8 +23,8 @@
   "themeDark": "Koyu",
   "settingsLanguage": "Uygulama dili",
   "settingsTheme": "Görünüm",
-  "swpAction1": "Tut",
-  "swpAction2": "Çöp kutusuna aday yap",
+  "swpAction1": "Sakla",
+  "swpAction2": "Adaya ekle",
   "swpAction3": "Geri al",
   "swipeGestureHelp": "Sola kaydır, aday yap. Sağa kaydır, tut.",
   "candidateHelp": "Fotoğraf, adayları inceleyip çöp kutusuna taşımayı onaylayana kadar galerinde kalır.",
@@ -35,9 +35,9 @@
   "galleryLoading": "Fotoğraflar yükleniyor",
   "galleryEmpty": "İncelenecek fotoğraf yok",
   "galleryError": "Fotoğraflar yüklenemedi. Tekrar deneyebilirsin.",
-  "permissionTitle": "Fotoğraf erişimi",
+  "permissionTitle": "Fotoğraflarına erişim izni",
   "permissionBody": "Albüm seçip fotoğrafları incelemek için erişim gerekiyor. Fotoğrafların cihazında kalır.",
-  "permissionAction": "Fotoğraf erişimi iste",
+  "permissionAction": "İzin ver",
   "permissionLimited": "Yalnızca seçtiğin fotoğraflara erişilebilir.",
   "permissionDenied": "Fotoğraf erişimi kapalı. Hazır olduğunda izin verebilirsin.",
   "permissionSettings": "Uygulama ayarlarını aç",
@@ -52,14 +52,14 @@
   "reviewCount": "{count, plural, =0{Aday yok} other{{count} aday}}",
   "photoSizeEstimate": "Tahmini boyut: {formattedSize}",
   "photoCaptureDate": "{date}",
-  "welcomeTitle": "Fotoğraflarını gözden geçir",
+  "welcomeTitle": "Fotoğraflarını düzenle, alanını özgürleştir.",
   "welcomeBody": "Fotoğrafların cihazında kalır. Adayları sistem onayından önce inceleyebilirsin.",
-  "homeTitle": "Galeri temizliği",
-  "homeStart": "Fotoğrafları incele",
+  "homeTitle": "Ana Sayfa",
+  "homeStart": "Temizlemeye başla",
   "homeNewSession": "Yeni oturum",
   "homeHistory": "Geçmiş",
   "homeSettings": "Ayarlar",
-  "filterTitle": "İncelenecek fotoğraflar",
+  "filterTitle": "Fotoğraf seçimi",
   "sessionTitle": "Fotoğrafı incele",
   "reviewTitle": "Adayları incele",
   "resultTitle": "Oturum sonucu",
@@ -118,7 +118,7 @@
   "galleryReload": "Baştan yükle",
   "galleryWindow": "Fotoğraf {first}–{last} gösteriliyor. Belleği sınırlamak için önceki önizlemeler bırakılır.",
   "galleryPreviewRetry": "Önizlemeyi yeniden yükle",
-  "homeIntro": "Biraz yer, daha düzenli bir galeri.",
+  "homeIntro": "Fotoğraf arşivin hazır.",
   "homeReady": "Fotoğraflarını incelemek için bir albüm veya tarih aralığı seç.",
   "homeLoading": "Oturumun yükleniyor…",
   "homeLoadError": "Kayıtlı oturum yüklenemedi. Yeniden deneyebilirsin.",
@@ -361,5 +361,77 @@
   "reviewError": "Adaylar güncellenemedi. Tekrar deneyebilirsin.",
   "reviewBlocked": "Bu oturumda işlem kaydı var. Adaylar değiştirilemez ve yeni işlem başlatılamaz.",
   "reviewPreviewError": "Önizleme yüklenemedi.",
-  "reviewFinish": "Seçimi hazırla"
+  "reviewFinish": "Seçimi hazırla",
+  "brandTagline": "Daha fazla alan.\nDaha fazla anı.",
+  "welcomeSkip": "Atla",
+  "welcomeStart": "Başlayalım",
+  "welcomeOrganize": "Gereksiz fotoğrafları kolayca bul ve temizle.",
+  "welcomeSwipeTitle": "Bir kaydırmayla karar ver.",
+  "welcomeSafeTitle": "Kontrol her zaman sende.",
+  "welcomePage": "{current} / {total}",
+  "permissionNotNow": "Şimdi değil",
+  "permissionPrivacy": "Gizliliğin her zaman sende",
+  "permissionLocal": "Fotoğrafların cihazında kalır",
+  "permissionNecessary": "Sadece gerekli izinler",
+  "homeGreeting": "Merhaba",
+  "homeArchiveTitle": "Fotoğraf arşivin",
+  "homeArchiveBody": "İncelemek istediğin fotoğrafları seç. Fotoğrafların cihazında kalır.",
+  "homeQuickSelection": "Hızlı seçim",
+  "homeAlbums": "Albümler",
+  "homeRecentActivity": "Son oturum",
+  "homeAccessiblePhotos": "Erişilebilir fotoğraflar",
+  "filterAll": "Tümü",
+  "filterSelectionIntro": "İncelemeye nereden başlamak istersin?",
+  "filterChooseAlbum": "Bir albüm seç",
+  "photoCount": "{count, plural, =0{Fotoğraf yok} =1{1 fotoğraf} other{{count} fotoğraf}}",
+  "swipePhotoDetailsLabel": "Fotoğraf bilgileri",
+  "reviewPhotoDetails": "Fotoğrafı görüntüle",
+  "reviewCandidateHelp": "Fotoğrafları kontrol et. Saklamak istediklerini listeden çıkar.",
+  "resultTotal": "Oturumdaki fotoğraflar",
+  "resultInspected": "İncelenen",
+  "resultKept": "Saklanan",
+  "resultCandidates": "İnceleme adayları",
+  "resultUnreviewed": "İncelenmeyen",
+  "resultVerifiedTrash": "Çöp kutusuna taşındığı doğrulanan",
+  "resultCancelled": "İptal edilen",
+  "resultFailed": "Başarısız",
+  "resultUnknown": "Doğrulanamayan",
+  "resultNotRequested": "İstek gönderilmeyen",
+  "resultPotentialSize": "Bilinen potansiyel boyut",
+  "resultCancelledTitle": "İşlem iptal edildi",
+  "historyIntro": "Bu cihazdaki oturumların ve doğrulanmış sonuçları.",
+  "historyReviewed": "{count} fotoğraf incelendi",
+  "settingsPreferences": "Tercihler",
+  "settingsManage": "Yönetim",
+  "settingsInformation": "Bilgi",
+  "settingsAppData": "Uygulama verileri",
+  "settingsPrivacyTitle": "Gizlilik",
+  "settingsAbout": "Uygulama hakkında",
+  "settingsLicenses": "Açık kaynak lisansları",
+  "settingsAboutBody": "Gallery Cleaner, fotoğraflarını cihazında incelemeni sağlar. Kaydırma yalnızca karar kaydeder. Sistem çöp kutusuna taşıma için açık onay gerekir.",
+  "commonClose": "Kapat",
+  "@photoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@historyReviewed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@welcomePage": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

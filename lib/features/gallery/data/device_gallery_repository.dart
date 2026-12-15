@@ -113,13 +113,33 @@ final class DeviceGalleryRepository implements GalleryRepository {
 
   @override
   Future<Result<List<GalleryAlbum>>> listAlbums() => _read(() async {
+    final sdk = await _sdk();
+    if (sdk == null || !isCurrent()) {
+      throw StateError('Access revision expired');
+    }
     final albums = await pm.PhotoManager.getAssetPathList(
       type: pm.RequestType.image,
-      hasAll: false,
+      hasAll: true,
+      filterOption: pm.CustomFilter.sql(
+        where: 'media_type = 1${sdk >= 30 ? ' AND is_trashed = 0' : ''}',
+      ),
     );
-    return List.unmodifiable([
-      for (final album in albums) GalleryAlbum(id: album.id, name: album.name),
-    ]);
+    final summaries = <GalleryAlbum>[];
+    for (final album in albums) {
+      if (!isCurrent()) throw StateError('Access revision expired');
+      // photo_manager 3.12.0 resolves a native COUNT, without asset enumeration.
+      final count = await album.assetCountAsync;
+      if (!isCurrent()) throw StateError('Access revision expired');
+      summaries.add(
+        GalleryAlbum(
+          id: album.id,
+          name: album.name,
+          assetCount: count >= 0 ? count : null,
+          isAll: album.isAll,
+        ),
+      );
+    }
+    return List.unmodifiable(summaries);
   });
 
   @override

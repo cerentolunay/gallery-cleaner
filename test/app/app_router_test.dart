@@ -8,6 +8,7 @@ import 'package:gallery_cleaner/core/result.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/cleaning_session.dart';
 import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
+import 'package:gallery_cleaner/features/home/presentation/home_screen.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/gallery/support/fake_gallery_permission_gateway.dart';
@@ -18,6 +19,39 @@ void main() {
   setUp(() => h = NavigationHarness());
 
   testWidgets(
+    'bottom tabs retain Home state and leave task routes unobstructed',
+    (tester) async {
+      await h.open(tester);
+      final router = h.router;
+      final home = tester.element(find.byType(HomeScreen));
+      expect(find.byType(NavigationDestination), findsNWidgets(3));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Settings'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(h.path, '/settings');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Home'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.element(find.byType(HomeScreen)), same(home));
+      expect(h.router, same(router));
+      await tester.tap(find.text('Start cleaning'));
+      await tester.pumpAndSettle();
+      expect(h.path, '/filter');
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(h.permissions.requestCalls, 0);
+      expect(h.repository.forbiddenCalls, 0);
+    },
+  );
+
+  testWidgets(
     'first launch shows welcome; only explicit access action requests permission',
     (tester) async {
       h.launch.snapshot = const LaunchSnapshot(welcomeCompleted: false);
@@ -25,13 +59,13 @@ void main() {
       await h.open(tester);
       expect(h.path, '/welcome');
       expect(h.permissions.requestCalls, 0);
-      await tester.tap(find.text('Continue'));
+      await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
       expect(h.path, '/permission');
       expect(h.launch.saves, 1);
       expect(h.permissions.requestCalls, 0);
       h.permissions.access = accessFor(PermissionState.authorized);
-      await tester.tap(find.text('Request photo access'));
+      await tester.tap(find.text('Allow access'));
       await tester.pumpAndSettle();
       expect(h.path, '/home');
       expect(h.permissions.requestCalls, 1);
@@ -77,7 +111,7 @@ void main() {
     h.launch.snapshot = const LaunchSnapshot(welcomeCompleted: false);
     h.launch.failSave = true;
     await h.open(tester);
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     expect(h.path, '/launch');
     expect(h.permissions.requestCalls, 0);
@@ -105,20 +139,20 @@ void main() {
   }
 
   for (final (label, path) in [
-    ('Review photos', '/filter'),
+    ('Start cleaning', '/filter'),
     ('History', '/history'),
     ('Settings', '/settings'),
   ]) {
     testWidgets('$path is reachable and back returns home', (tester) async {
       await h.open(tester);
-      if (path != '/filter') {
-        await tester.tap(find.byKey(const ValueKey('home-menu')));
-        await tester.pumpAndSettle();
-      }
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(h.path, path);
-      await tester.tap(find.byTooltip('Back'));
+      if (path == '/filter') {
+        await tester.tap(find.byTooltip('Back'));
+      } else {
+        await tester.binding.handlePopRoute();
+      }
       await tester.pumpAndSettle();
       expect(h.path, '/home');
     });
@@ -129,12 +163,10 @@ void main() {
     (tester) async {
       h.permissions.access = accessFor(PermissionState.limited);
       await h.open(tester);
-      await tester.tap(find.byKey(const ValueKey('home-menu')));
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Photo access'));
-      await tester.tap(find.text('Photo access'));
+      await tester.ensureVisible(find.text('Access to your photos'));
+      await tester.tap(find.text('Access to your photos'));
       await tester.pumpAndSettle();
       expect(h.path, '/permission');
       expect(
@@ -483,7 +515,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     h.permissions.access = accessFor(PermissionState.denied);
     await h.open(tester, locale: 'tr');
-    expect(find.text('Fotoğraf erişimi'), findsOneWidget);
+    expect(find.text('Fotoğraflarına erişim izni'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -647,6 +679,10 @@ void main() {
       (tester) async {
         h.launch.snapshot = const LaunchSnapshot(welcomeCompleted: false);
         await h.open(tester, locale: locale);
+        for (var page = 0; page < 2; page++) {
+          await tester.tap(find.text(locale == 'tr' ? 'Devam' : 'Continue'));
+          await tester.pumpAndSettle();
+        }
         expect(
           find.text(
             locale == 'tr'
@@ -671,8 +707,8 @@ void main() {
     tester,
   ) async {
     await h.open(tester);
-    await tester.tap(find.text('Review photos'));
-    await tester.tap(find.text('Review photos'));
+    await tester.tap(find.text('Start cleaning'));
+    await tester.tap(find.text('Start cleaning'));
     await tester.pumpAndSettle();
     expect(h.path, '/filter');
     await tester.tap(find.byTooltip('Back'));
