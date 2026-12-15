@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from GalleryBrandGlyph; regenerate with tools/generate_brand_assets.dart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+  <group android:translateX="144.0" android:translateY="144.0"
+      android:scaleX="1.1" android:scaleY="1.1">
+    <group android:rotation="0">
+      <path android:fillColor="@color/gallery_brand_primary" android:pathData="M -3 -3 L -15 -3 C -22 -3 -25 -8 -25 -15 L -25 -25 L -15 -25 C -8 -25 -3 -22 -3 -15 Z" />
+    </group>
+    <group android:rotation="90">
+      <path android:fillColor="@color/gallery_brand_secondary" android:pathData="M -3 -3 L -15 -3 C -22 -3 -25 -8 -25 -15 L -25 -25 L -15 -25 C -8 -25 -3 -22 -3 -15 Z" />
+    </group>
+    <group android:rotation="180">
+      <path android:fillColor="@color/gallery_brand_primary" android:pathData="M -3 -3 L -15 -3 C -22 -3 -25 -8 -25 -15 L -25 -25 L -15 -25 C -8 -25 -3 -22 -3 -15 Z" />
+    </group>
+    <group android:rotation="270">
+      <path android:fillColor="@color/gallery_brand_secondary" android:pathData="M -3 -3 L -15 -3 C -22 -3 -25 -8 -25 -15 L -25 -25 L -15 -25 C -8 -25 -3 -22 -3 -15 Z" />
+    </group>
+  </group>
+</vector>

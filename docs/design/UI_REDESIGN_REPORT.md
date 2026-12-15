@@ -9,7 +9,7 @@ Kullanıcının referansı ve tam uygulama brief'i; merkezi mavi design system, 
 | Alan | Sonuç |
 |---|---|
 | Tema | Tek JSON, üretilmiş Dart, açık/koyu/sistem; düz yüzey, sakin mavi, semantik durum |
-| Font/asset | Inter 4.1 OFL yerel TTF; Türkçe cmap kontrolü. İki mevcut sentetik fotoğraf ve geçici kodla marka |
+| Font/asset | Inter 4.1 OFL yerel TTF; Türkçe cmap kontrolü. İki mevcut sentetik fotoğraf ve ortak vektör marka; Android/iOS simge dışa aktarmaları |
 | Navigasyon | State koruyan Home/Geçmiş/Ayarlar; giriş/seçim/session/review/sonuç dışarıda |
 | Giriş | Yapay beklemesiz splash, üç sayfalı onboarding, gerçek izin ve güvenli Şimdi değil |
 | Home/seçim | Gerçek aggregate adet, Albüm/Tarih, gerçek albüm metadata/cover; filtre/paging korunur |
@@ -123,4 +123,40 @@ dark preference/review persistence and original-phone preservation checked.
 See docs/test-evidence.md for commands, local artifacts and cleanup warning.
 Remaining platform acceptance: iOS/Xcode, human screen-reader checks and any
 real-gallery/low-RAM measurements marked NOT RUN or BLOCKED.
+```
+
+
+## Ek teslim: logo ve uygulama amblemi
+
+15 Aral?k 2026, kullan?c?n?n ek iste?i: d?rt foto?raf yapra?? tek vekt?r
+kayna??ndan ?izildi. Uygulama i?i logo, Android legacy/adaptive/monochrome simge
+ve a??k/koyu native a??l?? i?areti ayn? kimli?i kullan?r. iOS'un 15 opak RGB
+simge dosyas? ve alt? native a??l?? g?rseli de yenilendi. Kaynak, SVG/PNG
+ba?lant?lar? ve tekrar ?retim [asset kayd?ndad?r](assets.md#logo-ve-native-simge-?retimi).
+
+Ek de?i?iklikte **18/18 hedefli test PASS**, son token/vekt?r/PNG ?retim
+kontrol? **1/1 PASS**, analiz/format ve normal/ayr? preview Android derlemeleri
+**PASS**. ?ki splash golden yenilendi ve incelendi. ?nceki 905 tam test ko?usu
+marka ek iste?i ?ncesindeki kabul kayd?d?r; burada tekrar ?al??t?r?lmad?.
+Yeni Kotlin i? mant??? yok. [Ger?ek komutlar ve s?n?rlar](../test-evidence.md#ui-marka-ek-iste?i--15-aral?k-2026).
+
+Yukar?daki APK yollar? yeni logolu s?r?mle yenilendi: normal APK **196.394.057 byte**,
+arm64 telefon ?nizlemesi **101.953.074 byte**. `.uipreview` telefonda `install -r`
+ile g?ncellendi ve ?ndirilenler kopyas? yenilendi; kurulu APK yeni derlemeyle
+birebir do?ruland?. As?l paketin alt? korunan dosyas? guard kontrol?nde ayn? kald?,
+hata 0. Kullan?c? tercihi veya kay?t temizleme yap?lmad?.
+
+Android kaynak/paket kontrol? PASS; launcher/native a??l?? ekran?n?n cihazda
+manuel g?rsel kabul? NOT RUN. iOS Xcode/cihaz do?rulamas? BLOCKED.
+Bu ek teslim yerel feature dal?ndad?r; remote push/main merge yap?lmad?.
+
+PR tasla??na ek:
+
+```text
+Unify the in-app mark, Android adaptive/themed launcher and native launch
+artwork around one four-photo-leaf vector. Export opaque iOS icon bitmaps,
+day/night launch variants and reusable SVG/PNG artwork without a new package.
+Validate deterministic exports, 18 entry/export checks, analysis and both
+Android debug variants. Update the separate phone preview while preserving
+the original app and its pending records. iOS build remains blocked by Xcode.
 ```

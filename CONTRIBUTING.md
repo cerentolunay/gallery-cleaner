@@ -20,6 +20,8 @@ sonra yeni PR'ın tabanı main'e alınır ve diff/kontroller yeniden değerlendi
 Temiz checkout doğrulaması: `flutter pub get`, `dart run build_runner build`,
 `flutter gen-l10n`, `dart format --output=none --set-exit-if-changed lib test integration_test test_driver`,
 `flutter analyze`, `flutter test`, `dart run tools/generate_design_tokens.dart --check`.
+Marka/native simge değiştiğinde ayrıca `flutter test --no-pub tools/generate_brand_assets.dart`
+ile vektör, renk ve PNG dışa aktarmalarının kaynakla aynı kaldığını doğrula.
 Generated dosya ve lockfile farkı kalmamalı; sonuçlar `docs/test-evidence.md`
 içinde gerçek commit'e bağlanır. Cihaz integration hedefi normal ürün APK'sının
 yerine kurulursa test sonunda normal `lib/main.dart` APK'sı `adb install -r`

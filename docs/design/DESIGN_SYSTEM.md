@@ -8,6 +8,13 @@ Tek kaynak [tokens/theme.json](tokens/theme.json). `tools/generate_design_tokens
 
 Token değişince mevcut generator ve kontrol komutları çalıştırılır; üretilmiş Dart ayrı kaynak gibi elle düzenlenmez. Ölçümler [contrast.md](tokens/contrast.md) içindedir.
 
+Marka geometrisinin tek kaynağı `GalleryBrandGlyph` içindeki dört fotoğraf yaprağıdır.
+Flutter `GalleryBrandMark` aynı vektörü çizer; `tools/generate_brand_assets.dart`
+Android/iOS simgelerini, native açılış işaretlerini ve renk kaynaklarını bu geometri
+ve tokenlardan üretir. Telefon simgesinde sabit Everyday Blue zemin üzerinde beyaz
+ve açık mavi kullanılır; platformun yuvarlatma maskesi çizime gömülmez.
+[Varlıklar ve yeniden üretim](assets.md#logo-ve-native-simge-üretimi).
+
 ## Renk rolleri
 
 | Rol | Açık | Koyu | Amaç |
@@ -72,7 +79,7 @@ Custom engine'in %25 mesafe veya aynı yönde en az %10 + 800 mantıksal px/s h�
 | `GalleryPhotoPreview` | Yerel byte, loading/erişilemiyor; contain |
 | `GalleryProgress` | Gerçek index/total ve semantik ilerleme |
 | `GalleryConfirmation` | Ayrı uygulama onayı; native yetkilendirme değildir |
-| `GalleryBrandMark`, `GalleryPhotoComposition` | Geçici kodla marka ve yerel sentetik onboarding fotoğrafları |
+| `GalleryBrandMark`, `GalleryPhotoComposition` | Ortak vektör marka ve yerel sentetik onboarding fotoğrafları |
 | `GalleryTabShell` | Üç branch ve korunmuş ekran durumu |
 | `GalleryDiagnosticApp` | Altı isteğe bağlı teknik girişte aynı tema/l10n/font lisansı; platform işi başlatmaz, ürün navigasyonuna eklenmez |
 | Feature widget'ları | Cache'li thumbnail, albüm satırı, `SwipeActionButton`, `ReviewPhotoTile`, `SessionHistoryTile` |

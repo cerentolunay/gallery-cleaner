@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gallery_brand_primary">#91B3D8</color>
+    <color name="gallery_brand_secondary">#B9CBDF</color>
+    <color name="gallery_launch_background">#171B20</color>
+</resources>

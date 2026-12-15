@@ -1581,3 +1581,51 @@ eklenmedi. Fiziksel telefon tam galeri/swipe/native onay matrisi **NOT RUN**;
 TalkBack insan testi, düşük RAM/gerçek büyük galeri profili **NOT RUN**.
 iOS/Mac/Xcode doğrulaması **BLOCKED**. Bu UI teslimi mevcut yayın/mağaza/native
 üretim kapılarını kapatmaz. [Tam rapor ve PR taslağı](design/UI_REDESIGN_REPORT.md).
+
+
+## UI marka ek iste?i ? 15 Aral?k 2026
+
+Kapsam: d?rt foto?raf yapra??n?n ortak vekt?r kayna??, uygulama i?i marka,
+Android launcher/native a??l?? ve iOS simge/a??l?? varl?klar?. Domain, DB,
+izin ve ta??ma protokol? de?i?medi. ?al??ma dal? `feature/ui-swiss-everyday-blue`;
+ba?lang?? `cfd81f0`. ?nceki 905 testlik tam UI ko?usu ?stte tarihsel olarak korunur;
+bu ek de?i?iklik i?in ayn? tam ko?unun tekrar ?al??t?r?ld??? iddia edilmez.
+
+| Komut / kontrol | Sonu? | Kan?t |
+|---|---|---|
+| `flutter test --no-pub tools/generate_brand_assets.dart --dart-define=WRITE_BRAND_ASSETS=true --reporter expanded` | **1/1 PASS**, varl?klar ?retildi | `build/redesign/brand-export-write.log` |
+| `flutter test --no-pub test/app/swiss_entry_golden_test.dart --plain-name 'bundled splash' --update-goldens --reporter expanded` | **2/2 PASS**; a??k/koyu iki golden yenilendi ve g?rsel olarak incelendi | `brand-splash-update.log` |
+| `flutter test --no-pub tools/generate_brand_assets.dart test/app/swiss_entry_golden_test.dart --reporter expanded` | **18/18 PASS**, 13 giri? golden kar??la?t?rmas? dahil | `brand-focused-tests.log` |
+| Renk kaynaklar?n? da kapsayan son `flutter test --no-pub tools/generate_brand_assets.dart --reporter expanded` | **1/1 PASS**; SVG/XML/PNG birebir, ?l??ler/RGB ve adaptive g?venli alan do?ruland? | `brand-export-final-check.log` |
+| `flutter analyze` | **PASS**, no issues, 11,3 sn | `brand-analyze.log` |
+| Son generator ekinden sonra `dart analyze tools/generate_brand_assets.dart` | **PASS**, no issues | Terminal ??kt?s? |
+| `dart format --output=none --set-exit-if-changed lib/shared/branding/gallery_brand_glyph.dart lib/shared/widgets/gallery_brand.dart tools/generate_brand_assets.dart` | **PASS**, 3 dosya, 0 de?i?iklik | Terminal ??kt?s? |
+| `flutter build apk --debug --no-pub --target lib/main.dart` | **PASS**, Gradle 56,8 sn | `brand-android-build.log` |
+| Yerel init script ile `.uipreview` / `:app:assembleDebug` | **PASS**, 41 sn | `brand-preview-build.log` |
+| APK `aapt` + ZIP kontrol? | **PASS**; normal package ayn?, 3 marka drawable ve 2 adaptive varyant paketlendi | `brand-apk-check.json` |
+| XML/iOS katalog kontrol? | **PASS**, 12 XML parse; 19 iOS kayd? / 15 opak RGB PNG, 6 a??l?? varyant? | `brand-resource-check.json` |
+
+Normal APK `build/redesign/gallery-cleaner-swiss-blue-debug.apk`:
+**196.394.057 byte**. Ayr? arm64 ?nizleme APK's?
+`build/redesign/gallery-cleaner-swiss-blue-preview.apk`: **101.953.074 byte**.
+Bu yollar?n ?nceki UI teslimindeki dosyalar? yeni logolu APK ile yenilendi.
+Standart `build/app/outputs/flutter-apk/app-debug.apk` normal ?r?n kopyas?na geri kondu.
+Android derlemeleri mevcut KGP/Gradle gelecek s?r?m uyumluluk uyar?lar?yla ge?ti;
+ba??ml?l?k y?kseltmesi bu marka kapsam?na eklenmedi.
+
+iOS kaynak varl?klar? g?ncellendi; Xcode derlemesi, simulator/ger?ek iPhone
+ve native a??l?? g?r?n?m? **BLOCKED** (Mac/Xcode yok). Android launcher/native
+splash g?rselinin cihaz ekran?nda manuel incelenmesi **NOT RUN**; kaynak/golden
+ve paket kontrol? bu manuel kontrol diye raporlanmaz. Yeni Kotlin/native i?
+mant??? olmad??? i?in ?nceki 40 Kotlin ve 8 gizlilik testi tekrar ?al??t?r?lmad?.
+
+
+Telefon teslimi: mevcut `.uipreview` native journal yoklu?u do?ruland?ktan sonra
+`python -X utf8 -B ../install_swiss_preview.py --update-owned-preview` ile
+`adb install -r`, Download kopyalama ve activity a??l?? iste?i **PASS**.
+`brand-phone-install.log` ve `phone-preview-result.json` yerel kan?tt?r.
+Kurulu ?nizleme APK's?n?n SHA-256 de?eri yeni derlemeyle e?le?ti
+(`brand-phone-verify.json`; ?zel dosya yolu/hash rapora yaz?lmad?).
+As?l paket ?nce/sonra guard'? **PASS**, `matchesSnapshot=true`, 6 dosya, hata 0.
+As?l uygulama update/uninstall/clear edilmedi; ki?isel medyayla test yap?lmad?,
+foto?raf izni istenmedi veya foto?raf ta??ma ba?lat?lmad?.

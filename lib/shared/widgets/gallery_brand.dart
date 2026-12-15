@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/gallery_localizations.dart';
+import '../branding/gallery_brand_glyph.dart';
 
 /// Bundled synthetic scenery; never sourced from the user's gallery.
 abstract final class GalleryBrandAssets {
@@ -23,7 +24,7 @@ abstract final class GalleryBrandAssets {
   }
 }
 
-/// Temporary four-leaf brand symbol drawn as a vector, not a copied screenshot.
+/// The same four-photo-leaf glyph used by the native launcher and splash.
 class GalleryBrandMark extends StatelessWidget {
   const GalleryBrandMark({this.size = 48, super.key});
   final double size;
@@ -47,17 +48,12 @@ class _LeafPainter extends CustomPainter {
   final Color light;
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.scale(size.shortestSide / 48);
-    final leaf = Path()
-      ..moveTo(-2, -2)
-      ..cubicTo(-17, -1, -22, -8, -21, -21)
-      ..cubicTo(-8, -22, -1, -17, -2, -2)
-      ..close();
-    for (var index = 0; index < 4; index++) {
-      canvas.drawPath(leaf, Paint()..color = index < 2 ? primary : light);
-      canvas.rotate(math.pi / 2);
-    }
+    GalleryBrandGlyph.paint(
+      canvas,
+      Offset.zero & size,
+      primary: primary,
+      secondary: light,
+    );
   }
 
   @override

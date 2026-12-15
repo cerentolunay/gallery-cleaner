@@ -8,12 +8,34 @@ Swiss Modern × Everyday Blue redesign, aşağıdaki mevcut yerel varlıkları y
 |---|---|---|---|
 | Sentetik kıyı | [coast.png](high-fidelity/coast.png) | 1448×1086 · 3.718.648 byte | Splash ve onboarding; `GalleryBrandAssets.coast` |
 | Sentetik patika | [cove-g.png](prototype/photos/cove-g.png) | 1448×1086 · 2.985.174 byte | Onboarding kart kompozisyonu; `GalleryBrandAssets.trail` |
-| Geçici dört yaprak | [gallery_brand.dart](../../lib/shared/widgets/gallery_brand.dart) içindeki `GalleryBrandMark` | Flutter CustomPainter, raster dosyası yok | Merkezi marka işareti |
+| Dört fotoğraf yaprağı | [gallery_brand_glyph.dart](../../lib/shared/branding/gallery_brand_glyph.dart) içindeki `GalleryBrandGlyph` | 56×56 ortak vektör geometrisi | `GalleryBrandMark`, native açılış ve uygulama simgelerinin kaynağı |
+| Şeffaf marka işareti | [gallery-cleaner-mark.svg](../../assets/brand/gallery-cleaner-mark.svg), [gallery-cleaner-mark.png](../../assets/brand/gallery-cleaner-mark.png) | SVG; 512×512 şeffaf PNG | Tasarım ve dışa aktarma; Flutter aynı geometriden doğrudan çizer |
+| Mavi zeminli uygulama simgesi | [app-icon.svg](../../assets/brand/app-icon.svg), [app-icon.png](../../assets/brand/app-icon.png) | SVG; 1024×1024 opak RGB PNG | Native simge boyutlarının ortak dışa aktarma tasarımı |
 | Material ikonları | Mevcut Flutter SDK Material Icons | SDK ile paketlenen icon font | Arayüz ikonları; yeni ikon paketi yok |
 
 Kıyı önceki UX-05 çalışması için 7 Aralık 2026'da, patika 8 Aralık 2026 tasarım paketi içinde yerleşik ImageGen ile üretildi. Bunlar geçici sentetik ürün görselleridir; üçüncü taraf stok fotoğraf lisansı veya kullanıcı medyası değillerdir. Nihai ticari asset/marka uygunluğu ayrıca incelenir. Marka sembolünün referansa benzemesi marka hakkı veya tescil uygunluğu kanıtı değildir.
 
-Mevcut PNG'ler değiştirilmeden kullanılır. Decode hedefi `ResizeImage`/`cacheWidth` ile sınırlanır (kompozisyonda 640, splash'ta 960 piksel); kaynak dosyaların yeniden sıkıştırıldığı iddia edilmez. Golden testlerindeki kıyı, gerçek galeri içeriyormuş gibi sunulmaz.
+Mevcut sentetik kıyı ve patika PNG'leri değiştirilmeden kullanılır. Decode hedefi `ResizeImage`/`cacheWidth` ile sınırlanır (kompozisyonda 640, splash'ta 960 piksel); bu kaynakların yeniden sıkıştırıldığı iddia edilmez. Golden testlerindeki kıyı, gerçek galeri içeriyormuş gibi sunulmaz. Marka ve native simge PNG'leri aşağıdaki ortak vektör kaynağından yeniden üretilir.
+
+### Logo ve native simge üretimi
+
+Logo ve uygulama ambleminin kaynağı bu depoda yazılan `GalleryBrandGlyph` vektör kodudur; ImageGen ile üretilmiş raster bir logo kullanılmaz. [generate_brand_assets.dart](../../tools/generate_brand_assets.dart), Flutter Canvas ile bu geometriden SVG, PNG ve Android vector drawable dosyalarını üretir. Renkler mevcut tasarım tokenlarından alınır; ek paket bağımlılığı yoktur.
+
+Repo kökünde, projenin sabitlenmiş Flutter SDK'sıyla tüm marka dışa aktarmalarını yenile:
+
+```powershell
+flutter test --no-pub tools/generate_brand_assets.dart --dart-define=WRITE_BRAND_ASSETS=true
+```
+
+Dosyaları değiştirmeden kaynakla uyumunu denetle:
+
+```powershell
+flutter test --no-pub tools/generate_brand_assets.dart
+```
+
+Denetim modu metin ve deterministik PNG çıktısını karşılaştırır; PNG boyutlarını ve opak simgelerde RGB biçimini doğrular. Android'de legacy launcher PNG'leri, API 26+ adaptive foreground/background, API 33+ monochrome ve açık/koyu native açılış işareti aynı kaynaktan gelir. Adaptive şekil merkezdeki 66dp güvenli daire içinde kalır. Platform yuvarlatma maskesi görsele gömülmez.
+
+iOS AppIcon kataloğundaki 19 kayıt için 15 benzersiz kare, alpha kanalı içermeyen RGB PNG üretilir. Native açılış işareti 1×/2×/3× açık ve koyu varyantlarıyla, tema uyumlu `LaunchBackground` üzerinde kullanılır. Windows ortamında dosya/metaveri doğrulaması yapılabilir; **iOS derleme ve runtime doğrulaması BLOCKED**: macOS/Xcode erişimi gerekir.
 
 ### Inter 4.1
 

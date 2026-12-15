@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 108 108">
+  <title>Gallery Cleaner</title>
+  <path fill="#42658C" d="M0 0h108v108H0z" />
+  <g transform="translate(54.0 54.0) scale(1.4657142857142857)">
+    <path transform="rotate(0)" fill="#FFFFFF" d="M -3 -3 L -15 -3 C -22 -3 -25 -8 -25 -15 L -25 -25 L -15 -25 C -8 -25 -3 -22 -3 -15 Z" />
+    <path transform="rotate(90)" fill="#B9CBDF" d="M -3 -3 L -15 -3 C -22 -3 -25 -8 -25 -15 L -25 -25 L -15 -25 C -8 -25 -3 -22 -3 -15 Z" />
+    <path transform="rotate(180)" fill="#FFFFFF" d="M -3 -3 L -15 -3 C -22 -3 -25 -8 -25 -15 L -25 -25 L -15 -25 C -8 -25 -3 -22 -3 -15 Z" />
+    <path transform="rotate(270)" fill="#B9CBDF" d="M -3 -3 L -15 -3 C -22 -3 -25 -8 -25 -15 L -25 -25 L -15 -25 C -8 -25 -3 -22 -3 -15 Z" />
+  </g>
+</svg>
