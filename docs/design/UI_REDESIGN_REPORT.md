@@ -125,32 +125,32 @@ Remaining platform acceptance: iOS/Xcode, human screen-reader checks and any
 real-gallery/low-RAM measurements marked NOT RUN or BLOCKED.
 ```
 
-
 ## Ek teslim: logo ve uygulama amblemi
 
-15 Aral?k 2026, kullan?c?n?n ek iste?i: d?rt foto?raf yapra?? tek vekt?r
-kayna??ndan ?izildi. Uygulama i?i logo, Android legacy/adaptive/monochrome simge
-ve a??k/koyu native a??l?? i?areti ayn? kimli?i kullan?r. iOS'un 15 opak RGB
-simge dosyas? ve alt? native a??l?? g?rseli de yenilendi. Kaynak, SVG/PNG
-ba?lant?lar? ve tekrar ?retim [asset kayd?ndad?r](assets.md#logo-ve-native-simge-?retimi).
+15 Aralık 2026, kullanıcının ek isteği: dört fotoğraf yaprağı tek vektör
+kaynağından çizildi. Uygulama içi logo, Android legacy/adaptive/monochrome simge
+ve açık/koyu native açılış işareti aynı kimliği kullanır. iOS'un 15 opak RGB
+simge dosyası ve altı native açılış görseli de yenilendi. Kaynak, SVG/PNG
+bağlantıları ve tekrar üretim [asset kaydındadır](assets.md#logo-ve-native-simge-üretimi).
 
-Ek de?i?iklikte **18/18 hedefli test PASS**, son token/vekt?r/PNG ?retim
-kontrol? **1/1 PASS**, analiz/format ve normal/ayr? preview Android derlemeleri
-**PASS**. ?ki splash golden yenilendi ve incelendi. ?nceki 905 tam test ko?usu
-marka ek iste?i ?ncesindeki kabul kayd?d?r; burada tekrar ?al??t?r?lmad?.
-Yeni Kotlin i? mant??? yok. [Ger?ek komutlar ve s?n?rlar](../test-evidence.md#ui-marka-ek-iste?i--15-aral?k-2026).
+Ek değişiklikte **18/18 hedefli test PASS**, son token/vektör/PNG üretim
+kontrolü **1/1 PASS**, analiz/format ve normal/ayrı preview Android derlemeleri
+**PASS**. İki splash golden yenilendi ve incelendi. Önceki 905 tam test koşusu
+marka ek isteği öncesindeki kabul kaydıdır; burada tekrar çalıştırılmadı.
+Yeni Kotlin iş mantığı yok. [Gerçek komutlar ve sınırlar](../test-evidence.md#ui-marka-ek-isteği--15-aralık-2026).
 
-Yukar?daki APK yollar? yeni logolu s?r?mle yenilendi: normal APK **196.394.057 byte**,
-arm64 telefon ?nizlemesi **101.953.074 byte**. `.uipreview` telefonda `install -r`
-ile g?ncellendi ve ?ndirilenler kopyas? yenilendi; kurulu APK yeni derlemeyle
-birebir do?ruland?. As?l paketin alt? korunan dosyas? guard kontrol?nde ayn? kald?,
-hata 0. Kullan?c? tercihi veya kay?t temizleme yap?lmad?.
+Yukarıdaki APK yolları yeni logolu sürümle yenilendi: normal APK **196.394.057 byte**,
+arm64 telefon önizlemesi **101.953.074 byte**. `.uipreview` telefonda `install -r`
+ile güncellendi ve İndirilenler kopyası yenilendi; kurulu APK yeni derlemeyle
+birebir doğrulandı. Asıl paketin altı korunan dosyası guard kontrolünde aynı kaldı,
+hata 0. Kullanıcı tercihi veya kayıt temizleme yapılmadı.
 
-Android kaynak/paket kontrol? PASS; launcher/native a??l?? ekran?n?n cihazda
-manuel g?rsel kabul? NOT RUN. iOS Xcode/cihaz do?rulamas? BLOCKED.
-Bu ek teslim yerel feature dal?ndad?r; remote push/main merge yap?lmad?.
+Android kaynak/paket kontrolü PASS; launcher/native açılış ekranının cihazda
+manuel görsel kabulü NOT RUN. iOS Xcode/cihaz doğrulaması BLOCKED.
+Uygulama commit'i `9882319`, takip eden dokümantasyon düzeltmesi bu dalın
+geçmişindedir. Remote push/main merge yapılmadı.
 
-PR tasla??na ek:
+PR taslağına ek:
 
 ```text
 Unify the in-app mark, Android adaptive/themed launcher and native launch
