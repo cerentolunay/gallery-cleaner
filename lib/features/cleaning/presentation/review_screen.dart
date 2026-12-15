@@ -22,11 +22,13 @@ class ReviewScreen extends ConsumerStatefulWidget {
   const ReviewScreen({
     required this.sessionId,
     required this.onBack,
+    required this.onCleared,
     this.onSnapshot,
     super.key,
   });
   final String sessionId;
   final void Function(CleaningSession) onBack;
+  final VoidCallback onCleared;
   // Only isolated tests supply a fake continuation. Production has no gateway.
   final void Function(ReviewSelection)? onSnapshot;
   @override
@@ -81,6 +83,15 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     }
   }
 
+  Future<void> _saveClear(Future<bool> Function() save) async {
+    final id = widget.sessionId;
+    final revision = ref.read(galleryPermissionProvider).revision;
+    final saved = await save();
+    if (!mounted || !saved || widget.sessionId != id) return;
+    final access = ref.read(galleryPermissionProvider);
+    if (access.canRead && access.revision == revision) widget.onCleared();
+  }
+
   Future<void> _clear(ReviewPage page) async {
     final state = ref.read(swipeControllerProvider);
     if (_preparing ||
@@ -121,7 +132,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         setState(() => _problem = true);
         return;
       }
-      await ref.read(swipeControllerProvider.notifier).editReview(page);
+      await _saveClear(
+        () => ref.read(swipeControllerProvider.notifier).editReview(page),
+      );
     } finally {
       if (mounted) setState(() => _confirming = false);
     }
@@ -352,7 +365,16 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             label: l.commonRetry,
             onPressed: busy || !access.canRead
                 ? null
-                : () => ref.read(swipeControllerProvider.notifier).retry(),
+                : () {
+                    final retry = ref
+                        .read(swipeControllerProvider.notifier)
+                        .retry;
+                    if (write.reviewRetry?.edit == ReviewEdit.clear) {
+                      _saveClear(retry);
+                    } else {
+                      retry();
+                    }
+                  },
           ),
       ],
       if (_preparing || write.busy)

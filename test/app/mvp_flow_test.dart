@@ -925,7 +925,7 @@ void main() {
       final app = await fixture(tester);
       try {
         await app.open(tester);
-        await app.reachReview(tester);
+        final id = await app.reachReview(tester);
         await app.tap(tester, app.strings(tester).reviewPrepare);
         await _until(
           tester,
@@ -1001,6 +1001,7 @@ void main() {
 
         await app.tap(tester, l10n.reviewClear);
         await app.tap(tester, l10n.commonCancel);
+        expect(app.path, '/session/$id/review');
         expect(
           (await tester.runAsync(
             () => app.database.select(app.database.sessionItems).get(),
@@ -1011,8 +1012,8 @@ void main() {
         await app.tap(tester, l10n.reviewClearConfirm);
         await _until(
           tester,
-          () => find.text(l10n.reviewEmpty).evaluate().isNotEmpty,
-          'Clearing the resumed review did not empty the candidate list',
+          () => app.path == '/home',
+          'Clearing the resumed review did not return to Home',
         );
         expect(
           (await tester.runAsync(
@@ -1022,12 +1023,6 @@ void main() {
         );
         expect(app.trash.requests, isEmpty);
 
-        await tester.tap(find.byTooltip(l10n.commonBack));
-        await _until(
-          tester,
-          () => app.path == '/home',
-          'Cleared Review did not exit',
-        );
         await app.tap(tester, l10n.homeNewSession);
         await _until(
           tester,

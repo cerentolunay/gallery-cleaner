@@ -1432,3 +1432,33 @@ değişmedi; önceki APK korundu. UI-04 son görsel ekip kabulü açık.
   testi ve **5/5** izole Android entegrasyon testi geçti. İzole pakette
   native medya çağrısı 0. Normal APK SM-X610 tablete kuruldu ve filtre
   ekranı açıldı. Native günlük özeti korundu.
+
+### 15 Aralık 2026 — Toplu aday iptalinden sonra ana ekran
+
+Toplu iptal kaydı başarılı olduğunda ana ekran açılıyor. Onaydan
+vazgeçildiğinde veya kayıt başarısız olduğunda aday inceleme ekranı
+açık kalıyor. Toplu iptalin başarılı kayıt tekrarı da ana ekrana dönüyor.
+İnceleme ve devam senaryosunda adaylar Tut olarak kaydedildi; native
+taşıma isteği sıfır kaldı.
+
+Flutter analiz temiz, 25 hedefli test ve tam 854 Flutter testi geçti.
+Android'in gerçek sınırlı fixture galeri kabul testi yeni akışa uyarlandı;
+bu hedef bu turda çalıştırılmadı.
+
+SM-X610 / Android 16 üzerinde ayrı `.eng27sandbox` paketindeki Flutter/SQLite
+entegrasyonu **5/5 PASS**, widget failure **0**, native medya sınırı çağrısı
+**0**. Devam edilen Review'da toplu iptalden vazgeçme iki adayı korudu;
+onay, tüm kararları Tut olarak kaydetti ve Home'a döndü. Home'dan yeni oturum
+açılabildiği de doğrulandı. Bu koşuda galeri ve izin portları sentetiktir.
+Normal uygulamanın mevcut fotoğraflarıyla karar veya taşıma testi yapılmadı.
+
+İlk Flutter test derlemesinin paket kimliği beklenen sandbox kimliğiyle
+uyuşmadığı için kurulum öncesi durduruldu. Açık ve tırnaklanmış Gradle
+parametreleriyle `assembleDebug -PgalleryCleanerSafetySandbox=true
+-Ptarget=integration_test/android_mvp_synthetic_test.dart` derlemesi ve
+`aapt` paket kontrolü geçti; ardından mevcut `eng27_safety_driver.dart`
+kontratıyla ayrı test APK'sı çalıştırıldı. Normal `lib/main.dart` debug
+derlemesi PASS; önceki APK yedeklenerek `adb install --user 0 -r` ile
+güncellendi ve Home etiketleri doğrulandı. Normal native journal özeti aynı,
+unresolved **0**; geçici USB ekran açık tutma ayarı başlangıçtaki **0**
+değerine döndürüldü. Ürün oturumları ve fotoğraf izni korundu.
