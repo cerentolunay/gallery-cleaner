@@ -26,7 +26,7 @@ class ReviewHarness {
   final permissions = FakeGalleryPermissionGateway()
     ..access = accessFor(PermissionState.authorized);
   late ProviderContainer container;
-  int backs = 0;
+  int backs = 0, clears = 0;
   late GalleryLocalizations l10n;
   Future<void> open(
     WidgetTester tester, {
@@ -73,6 +73,7 @@ class ReviewHarness {
           home: ReviewScreen(
             sessionId: 'decision-fixture-session',
             onBack: (_) => backs++,
+            onCleared: () => clears++,
           ),
         ),
       ),
@@ -165,11 +166,13 @@ void main() {
           isNotNull,
         );
         expect(await tester.runAsync(() => h.f.count('decision_event')), 4);
+        expect(h.clears, 0);
         expect(find.text(l.reviewSummary(2, 200, 1)), findsOneWidget);
         await tester.runAsync(
           () => h.f.db.customStatement('DROP TRIGGER fixture_abort'),
         );
         await h.tap(tester, l.commonRetry);
+        expect(h.clears, 1);
         expect(find.text(l.reviewEmpty), findsOneWidget);
         expect(
           tester

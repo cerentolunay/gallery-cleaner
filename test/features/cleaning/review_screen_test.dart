@@ -27,6 +27,7 @@ class ReviewHarness {
   late ProviderContainer container;
   final snapshots = <ReviewSelection>[];
   final backs = <CleaningSession>[];
+  int clears = 0;
   late GalleryLocalizations l;
   Future<void> open(
     WidgetTester tester,
@@ -67,6 +68,7 @@ class ReviewHarness {
           home: ReviewScreen(
             sessionId: reviewFixtureId,
             onBack: backs.add,
+            onCleared: () => clears++,
             onSnapshot: fake ? snapshots.add : null,
           ),
         ),
@@ -144,7 +146,7 @@ void main() {
   }
 
   testWidgets(
-    'clear can cancel; confirming clear persists Keep and empty disables preparation',
+    'confirmed clear saves Keep and returns home while dialog cancellation keeps the review open',
     (tester) async {
       final h = ReviewHarness();
       try {
@@ -154,6 +156,7 @@ void main() {
         expect(find.byType(AlertDialog), findsOneWidget);
         await h.tap(tester, h.l.commonCancel);
         expect((await tester.runAsync(() => firstReview(h.f)))!.count, 3);
+        expect(h.clears, 0);
         await tester.tap(find.text(h.l.reviewClear));
         await h.idle(tester);
         expect(find.byType(AlertDialog), findsOneWidget);
@@ -161,6 +164,7 @@ void main() {
         await h.idle(tester);
         await h.tap(tester, h.l.reviewClearConfirm);
         expect((await tester.runAsync(() => firstReview(h.f)))!.count, 0);
+        expect(h.clears, 1);
         expect(find.text(h.l.reviewEmpty), findsOneWidget);
         expect(
           tester

@@ -175,6 +175,13 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
     if (widget.screen == AppScreen.review) {
       return ReviewScreen(
         sessionId: widget.session!.id,
+        onCleared: () {
+          if (mounted &&
+              GoRouter.of(context).state.uri.path ==
+                  AppRoutes.review(widget.session!.id)) {
+            context.go(AppRoutes.home);
+          }
+        },
         onBack: (session) => context.go(
           ref.read(swipeControllerProvider).trashInDoubt ||
                   {

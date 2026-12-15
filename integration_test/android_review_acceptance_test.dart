@@ -346,14 +346,9 @@ void main() {
           await h.tap(tester, h.l.reviewClear);
           await h.tap(tester, h.l.reviewClearConfirm);
           expect((await h.review()).count, 0);
-          expect(
-            tester
-                .widget<FilledButton>(
-                  find.widgetWithText(FilledButton, h.l.reviewPrepare),
-                )
-                .onPressed,
-            isNull,
-          );
+          expect(h.path, '/home');
+          await h.tap(tester, h.l.sessionResume);
+          expect(find.byType(ReviewScreen), findsOneWidget);
           await tester.binding.handlePopRoute();
           await ui.settle(tester);
           expect(find.byType(SwipeScreen), findsOneWidget);
