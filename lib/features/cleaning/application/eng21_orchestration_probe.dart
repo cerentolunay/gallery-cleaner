@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../core/result.dart';
 import '../../gallery/domain/gallery_permission_gateway.dart';
 import '../../gallery/domain/gallery_repository.dart';
@@ -24,10 +26,29 @@ final class Eng21OrchestrationProbe {
     required this.newNonce,
     this.nativeTimeout = const Duration(seconds: 65),
     bool Function()? isForeground,
+    bool holdSecondCancellation = false,
   }) : isForeground = isForeground ?? (() => true) {
-    _observed = _ObservedGateway(gateway, fixtures, () {
-      onChanged?.call();
-    });
+    _observed = _ObservedGateway(
+      gateway,
+      fixtures,
+      () => onChanged?.call(),
+      afterReceipt: holdSecondCancellation
+          ? (request, receipt) async {
+              if (request != 2 ||
+                  receipt.items.isEmpty ||
+                  receipt.items.values.any(
+                    (item) => item.status != TrashItemStatus.cancelled,
+                  )) {
+                return;
+              }
+              message = 'ENG22_RECEIPT_READY';
+              onChanged?.call();
+              // The device test stops this process before Flutter stores the
+              // already durable Android cancellation.
+              await Completer<void>().future;
+            }
+          : null,
+    );
   }
   final Eng21FixturePort fixtures;
   final TrashOperationRepository repository;
@@ -49,6 +70,7 @@ final class Eng21OrchestrationProbe {
   int get count => _ids.length;
   int get requestCount => _observed.requests;
   int get reconcileCount => _observed.reconciles;
+  ReconcileTrash createRecovery() => recovery(_observed, workLock);
   bool get current => !disposed && hasAccess && isForeground();
   bool get canRun => !busy && current && count == 201 && progress?.next != null;
   Future<void> _access() async {
@@ -125,7 +147,7 @@ final class Eng21OrchestrationProbe {
   Future<void> reconcile() => _action(() async {
     await _reload();
     if (count != 201) throw StateError('Existing synthetic catalog required');
-    await recovery(_observed, workLock)();
+    await createRecovery()();
     progress = await fixtures.inspect();
     message = progress!.pending
         ? 'Belirsizlik korunuyor. Yeni taşıma isteği gönderilmedi.'
@@ -249,7 +271,13 @@ final class Eng21OrchestrationProbe {
 }
 
 final class _ObservedGateway implements TrashGateway, TrashConfirmationGate {
-  _ObservedGateway(this.inner, this.fixtures, this.changed);
+  _ObservedGateway(
+    this.inner,
+    this.fixtures,
+    this.changed, {
+    this.afterReceipt,
+  });
+  final Future<void> Function(int request, TrashResult receipt)? afterReceipt;
   final TrashGateway inner;
   final Eng21FixturePort fixtures;
   final void Function() changed;
@@ -270,7 +298,12 @@ final class _ObservedGateway implements TrashGateway, TrashConfirmationGate {
     }
     requests++;
     changed();
-    return inner.requestTrash(operationId: operationId, assetIds: assetIds);
+    final receipt = await inner.requestTrash(
+      operationId: operationId,
+      assetIds: assetIds,
+    );
+    await afterReceipt?.call(requests, receipt);
+    return receipt;
   }
 
   @override

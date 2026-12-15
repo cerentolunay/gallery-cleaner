@@ -1,5 +1,57 @@
 # Test kanıtları
 
+## 15 Aralık 2026 — ENG-22 Android kesinti testi
+
+Güncel main tabanı bdec81f, yerel feature/eng-22. SM-X610 / API 36 üzerinde debug
+test paketi eng22sandbox ve 201 yeni üretilmiş kareli görsel kullanıldı.
+Paket ve albüm, ürünün ve önceki ENG-21 senaryolarının kayıtlarından ayrıdır.
+
+- Flutter analiz temiz. Hedefli recovery/SQLite/lifecycle/UI paketi **95/95**,
+  tam Flutter paketi **854/854**, Android native birim testleri **40/40**
+  geçti. İzole APK ve normal Android debug APK derlendi, paket kimlikleri
+  doğrulandı. Recovery fixture ayarı normal Flutter hedefinde reddedildi.
+- Android sistem onayı beklerken ilk 100 test öğesi için tek bekleyen native
+  kayıt oluştu. Yalnız test paketi force-stop edildi. Android onay penceresi
+  önde kaldığı için ilk yeniden açma denetimi uygulama ekranına ulaşamadı.
+  Kullanıcı eski pencerede İptal'e dokunduktan sonra test paketi yeniden açıldı.
+- Yeniden açılışta yeni native taşıma isteği **0**, yeni işlem engelli.
+  Manuel doğrulamada **1** salt okunur native sorgu ve **0** yeni taşıma isteği
+  gözlemlendi. Kesin Android makbuzu bulunmadığı için **100 UNKNOWN ve
+  101 NOT_REQUESTED** kaldı. Native günlükte tek bekleyen kayıt korundu.
+- Yalnız ENG-22 test paketinin seçili fotoğraf izni kaldırıldı. Manuel
+  kontrolde native sorgu ve taşıma sayıları **0**, iki sonuç grubu ve engel
+  aynı kaldı. Test paketi izinsiz ve kaydı korunmuş durumda bırakıldı.
+  Normal uygulama yeniden açıldı, native günlük özeti başlangıçla eşleşti.
+- Fiziksel test bu oturumda kesinti ve izin kaybı kapsamındadır. Canlı sistem
+  onayından dönüşte executor sahipliği ve kesin native kanıtla engelin
+  kalkması ayrı cihaz adımları olarak açıktır. Üretim taşıma kapısı kapalı.
+  [ENG-22 takip kaydı](https://github.com/cerentolunay/gallery-cleaner/issues/23)
+
+### 15 Aralık 2026 — Canlı dönüş ve kesin kayıttan kurtarma
+
+Aynı SM-X610 / API 36 tablette yeni eng22receiptsandbox paketi ve
+GalleryCleaner_ENG22_Receipt_Fixtures albümüyle 201 üretilmiş görsel
+kullanıldı. Sınırlı izin bu albüme verildi. Her iki Android penceresinde
+kullanıcı İptal'e dokundu; başarılı taşıma sayısı 0 kaldı.
+
+- Canlı dönüşte aynı uygulama süreci korundu. Flutter kaydı **100 iptal,
+  101 gönderilmeyen, 0 belirsiz** oldu. Kurtarma canlı işlemi devralmadı;
+  1 native istek ve 0 native kurtarma sorgusu kaydedildi.
+- İkinci denemede debug düzeneği Android'in kesin iptal makbuzunu bekledi
+  ve Dart sonucunu SQLite'a yazmadan tuttu. Süreç durduruldu. Yeni süreçte
+  ürünün AppTrashRecovery gözlemcisi ve controller'ı **1 salt okunur
+  sorgu ve 0 yeni taşıma isteği** ile işlemi kapattı. Sonuç **100 iptal,
+  101 gönderilmeyen, 0 belirsiz**. Bekleyen kayıt engeli kalktı ve native
+  makbuzlar byte olarak aynı kaldı.
+- Analiz, 854 Flutter testi, 40 Android native birim testi ve debug test
+  APK derlemesi geçti. Normal uygulama tekrar açıldı, native günlük özeti
+  korundu. Üretim için gerçek taşıma anahtarı kapalı kaldı.
+
+Debug APK hedefi lib/main_android_trash_orchestration_probe.dart,
+Gradle ayarları galleryCleanerFixtureSandbox=true ve
+galleryCleanerFixtureRun=receipt, Dart define ENG22_RECEIPT_TEST=true.
+
+
 ## 12 Aralık 2026 — ENG-22 hata kurtarma ve doğrulama
 
 Yerel `feature/eng-22`, ENG-21 ve önceki yerel bağımlılıklarının üzerindedir.

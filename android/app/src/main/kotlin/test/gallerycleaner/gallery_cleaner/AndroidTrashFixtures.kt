@@ -28,8 +28,13 @@ class AndroidTrashFixtures(private val activity: Activity, messenger: BinaryMess
     private val runtime: AndroidTrashRuntime, private val armRecreation: (String) -> Unit,
     private val profile: TrashFixtureProfile = TrashFixtureProfile.BRIDGE) {
     private val channel = MethodChannel(messenger, "gallery_cleaner/${profile.tag}_fixtures.v1")
-    private val album = if (profile == TrashFixtureProfile.ORCHESTRATION && activity.packageName.endsWith(".eng21sandbox2"))
-        "${profile.album}_Run2" else profile.album
+    private val album = when {
+        profile != TrashFixtureProfile.ORCHESTRATION -> profile.album
+        activity.packageName.endsWith(".eng22receiptsandbox") -> "GalleryCleaner_ENG22_Receipt_Fixtures"
+        activity.packageName.endsWith(".eng22sandbox") -> "GalleryCleaner_ENG22_Recovery_Fixtures"
+        activity.packageName.endsWith(".eng21sandbox2") -> "${profile.album}_Run2"
+        else -> profile.album
+    }
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private val file = File(activity.noBackupFilesDir, "${profile.tag}-fixtures.json")

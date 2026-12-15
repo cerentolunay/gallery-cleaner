@@ -781,7 +781,7 @@ Bu kayıt issue'nun veya bağımlılıklarının tamamlandığı anlamına gelme
 
 ## ENG-22 — Hata kurtarma ve doğrulama
 
-**Planlanan gün:** 22 | **Bağımlılık:** ENG-21 | **Branch:** `feature/eng-22` | **Durum:** Kod/test hazır; Android sentetik recovery PASS, gerçek native lifecycle kabulü açık — #23
+**Planlanan gün:** 22 | **Bağımlılık:** ENG-21 | **Branch:** `feature/eng-22` | **Durum:** Android kesinti, izin kaybı, canlı dönüş ve kesin kayıttan kurtarma kabulü PASS — #23
 
 Startup/resume ve açık kontrol salt okunurdur; canlı executor ortak kilitle
 korunur, kalıcı lease eski yanıtı reddeder. İzin ekranında da belirsizlik paneli
