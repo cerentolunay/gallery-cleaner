@@ -59,30 +59,47 @@ void main() {
     );
   });
 
-  testWidgets(
-    'candidate review three column grid and explicit confirmation entry',
-    (tester) async {
-      await phone(tester);
-      final h = review.ReviewHarness();
-      try {
-        await h.open(tester, scenery, language: 'tr', fake: false);
-        await tester.runAsync(
-          () => precacheImage(
-            MemoryImage(scenery),
-            tester.element(find.byType(ReviewScreen)),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byKey(const ValueKey('review-photo-grid')), findsOneWidget);
-        expect(h.snapshots, isEmpty);
-        await expectLater(
-          find.byType(ReviewScreen),
-          matchesGoldenFile('goldens/swiss_review_light.png'),
-        );
-        expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
-      } finally {
-        await h.close(tester);
-      }
-    },
-  );
+  for (final language in ['tr', 'en']) {
+    testWidgets(
+      '$language candidate review three column grid and explicit confirmation entry',
+      (tester) async {
+        await phone(tester);
+        final h = review.ReviewHarness();
+        try {
+          await h.open(tester, scenery, language: language, fake: false);
+          await tester.runAsync(
+            () => precacheImage(
+              MemoryImage(scenery),
+              tester.element(find.byType(ReviewScreen)),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('review-photo-grid')),
+            findsOneWidget,
+          );
+          expect(h.snapshots, isEmpty);
+          expect(
+            tester
+                .getSize(
+                  find.widgetWithText(TextButton, h.l.reviewRemove).first,
+                )
+                .height,
+            greaterThanOrEqualTo(48),
+          );
+          await expectLater(
+            find.byType(ReviewScreen),
+            matchesGoldenFile(
+              language == 'tr'
+                  ? 'goldens/swiss_review_light.png'
+                  : 'goldens/swiss_review_light_en.png',
+            ),
+          );
+          expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
+        } finally {
+          await h.close(tester);
+        }
+      },
+    );
+  }
 }

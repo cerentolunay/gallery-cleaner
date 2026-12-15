@@ -34,6 +34,10 @@ class ReviewPhotoTile extends ConsumerWidget {
     final unavailable =
         preview.hasError ||
         (!preview.isLoading && preview.asData?.value == null);
+    final actionStyle = TextButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      minimumSize: Size.square(GalleryLayout.minTap),
+    );
     void retry() {
       ref.invalidate(reviewMediaProvider(item.media.id));
       ref.read(thumbnailLoaderProvider).evictCached(request);
@@ -143,10 +147,12 @@ class ReviewPhotoTile extends ConsumerWidget {
           ),
         if (missing || unavailable)
           TextButton(
+            style: actionStyle,
             onPressed: enabled ? retry : null,
             child: Text(l.commonRetry),
           ),
         TextButton(
+          style: actionStyle,
           onPressed: enabled ? onRemove : null,
           child: Text(l.reviewRemove, textAlign: TextAlign.center),
         ),
