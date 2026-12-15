@@ -5,7 +5,7 @@ durumlardır. Son birleşik doğrulama [teslim kaydındadır](eng-30-delivery.md
 
 | Öncelik | Açık iş | Etki / tamamlanma kanıtı |
 |---|---|---|
-| P0 | Android ürün kapısı / gerçek recovery kabulü açık | ENG-19 bridge ve ENG-21 gerçek 100/100/1 orkestrasyonu PASS; kontrollü Review cihaz regresyonu 13/13 PASS ([kanıt](eng-21-android-acceptance.md)). Prompt sırasında process death ve ürün recovery gerçek medya kabulü #23, insan/tüm UI kabulü #50 altında açık. `trashExecutionEnabledProvider=false`; fake UI/native bridge kanıtı tek başına ürün/yayın kapısını açmaz. |
+| P0 | Android ürün taşıma ve son cihaz kabulü | ENG-21 gerçek 100/100/1 orkestrasyonu ve ENG-22 izole gerçek Android kurtarma kabulü PASS ([test kaydı](test-evidence.md)). Üretim kullanımı için fiziksel tam-app ve son UI kabulü #50 kapsamında. `trashExecutionEnabledProvider=false`. |
 | P0 | iOS BLOCKED | Mac/Xcode, gerçek iPhone, PhotoKit izin/limited/iCloud/trash davranışı yok. Mevcut unsupported kapısı korunur; iOS yayınlanabilir sayılmaz. |
 | P0 | İmzalı beta/yayın kimliği BLOCKED | Geçici test kimlikleri kullanılıyor. PM kalıcı kimlik/yayıncı/sürüm kararı vermeli; anahtar sahibi signing sağlamalı. Debug APK mağaza paketi değildir. |
 | P0 | Geniş fotoğraf izni mağaza incelemesi | READ_MEDIA_IMAGES temel işlev gerekçesi ve Play declaration onaylanmalı. İzinleri gizleme veya all-files fallback yok. |

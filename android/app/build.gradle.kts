@@ -13,7 +13,7 @@ val fixtureRun = providers.gradleProperty("galleryCleanerFixtureRun").orNull ?: 
 val safetySandbox = providers.gradleProperty("galleryCleanerSafetySandbox").orNull == "true"
 check(!(fixtureSandbox && safetySandbox)) { "Select only one isolated test application" }
 if (fixtureSandbox) {
-    check(fixtureRun in setOf("1", "2") && (orchestrationProbe || fixtureRun == "1")) { "Invalid fixture run" }
+    check(fixtureRun in setOf("1", "2", "recovery", "receipt") && (orchestrationProbe || fixtureRun == "1")) { "Invalid fixture run" }
     check(fixtureTarget in setOf("lib/main_android_trash_bridge_probe.dart", "lib/main_android_trash_orchestration_probe.dart")) {
         "The fixture sandbox requires a dedicated Android fixture probe target"
     }
@@ -52,8 +52,19 @@ android {
     buildTypes {
         getByName("debug") {
             if (fixtureSandbox) {
-                applicationIdSuffix = if (orchestrationProbe) ".eng21sandbox${if (fixtureRun == "1") "" else fixtureRun}" else ".eng19sandbox"
-                manifestPlaceholders["galleryCleanerAppLabel"] = if (orchestrationProbe) "Gallery Cleaner ENG21 Test ${fixtureRun}" else "Gallery Cleaner ENG19 Test"
+                applicationIdSuffix = when {
+                    !orchestrationProbe -> ".eng19sandbox"
+                    fixtureRun == "receipt" -> ".eng22receiptsandbox"
+                    fixtureRun == "recovery" -> ".eng22sandbox"
+                    fixtureRun == "2" -> ".eng21sandbox2"
+                    else -> ".eng21sandbox"
+                }
+                manifestPlaceholders["galleryCleanerAppLabel"] = when {
+                    !orchestrationProbe -> "Gallery Cleaner ENG19 Test"
+                    fixtureRun == "receipt" -> "Gallery Cleaner ENG22 Receipt Test"
+                    fixtureRun == "recovery" -> "Gallery Cleaner ENG22 Recovery Test"
+                    else -> "Gallery Cleaner ENG21 Test ${fixtureRun}"
+                }
             }
             if (safetySandbox) {
                 applicationIdSuffix = if (fixtureTarget == "integration_test/android_eng21_review_test.dart") ".eng21uisandbox" else ".eng27sandbox"

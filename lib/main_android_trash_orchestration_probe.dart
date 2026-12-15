@@ -4,8 +4,10 @@ import 'dart:math';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart' as pm;
+import 'app/presentation/app_trash_recovery.dart';
 import 'core/clock.dart';
 import 'features/cleaning/application/eng21_orchestration_probe.dart';
 import 'features/cleaning/application/reconcile_trash.dart';
@@ -14,6 +16,8 @@ import 'features/cleaning/data/drift_trash_operation_repository.dart';
 import 'features/cleaning/data/drift_trash_recovery_repository.dart';
 import 'features/cleaning/domain/eng21_fixture_port.dart';
 import 'features/cleaning/domain/trash_operation_repository.dart';
+import 'features/cleaning/trash_execution_providers.dart';
+import 'features/cleaning/trash_recovery_providers.dart';
 import 'features/gallery/data/android_gallery_permission_gateway.dart';
 import 'features/gallery/data/device_gallery_repository.dart';
 import 'infrastructure/database/app_database.dart';
@@ -51,6 +55,8 @@ Future<void> main() async {
     );
     final permissions = AndroidGalleryPermissionGateway();
     final fixtures = AndroidEng21FixtureStore(database: db);
+    const receiptTest = bool.fromEnvironment('ENG22_RECEIPT_TEST');
+    if (receiptTest) await fixtures.catalog();
     late Eng21OrchestrationProbe probe;
     bool foreground() =>
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
@@ -71,6 +77,7 @@ Future<void> main() async {
       newNonce: _nonce,
       nativeTimeout: const Duration(minutes: 5, seconds: 5),
       isForeground: foreground,
+      holdSecondCancellation: receiptTest,
       recovery: (observed, lock) => ReconcileTrash(
         repository: DriftTrashRecoveryRepository(
           database: db,
@@ -82,10 +89,21 @@ Future<void> main() async {
         workLock: lock,
       ),
     );
+    final screen = MaterialApp(
+      home: Eng21ProbeScreen(probe: probe, close: db.close),
+    );
     runApp(
-      MaterialApp(
-        home: Eng21ProbeScreen(probe: probe, close: db.close),
-      ),
+      receiptTest
+          ? ProviderScope(
+              overrides: [
+                trashWorkLockProvider.overrideWithValue(probe.workLock),
+                reconcileTrashProvider.overrideWithValue(
+                  probe.createRecovery(),
+                ),
+              ],
+              child: AppTrashRecovery(child: screen),
+            )
+          : screen,
     );
   } catch (_) {
     runApp(
