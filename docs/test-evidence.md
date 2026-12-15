@@ -1462,3 +1462,122 @@ derlemesi PASS; önceki APK yedeklenerek `adb install --user 0 -r` ile
 güncellendi ve Home etiketleri doğrulandı. Normal native journal özeti aynı,
 unresolved **0**; geçici USB ekran açık tutma ayarı başlangıçtaki **0**
 değerine döndürüldü. Ürün oturumları ve fotoğraf izni korundu.
+
+## 2026-12-15 · Swiss Modern × Everyday Blue UI redesign
+
+Kapsam kullanıcı brief'i ve referans görselidir. Başlangıç `e516017`, ayrı çalışma
+dalı `feature/ui-swiss-everyday-blue`; UI/test commit'i `b4d6be5`, gerçek emülatörde
+bulunan dar aday düğmesi düzeltmesi `41a1fde`. Ana checkout ve mevcut telefon
+uygulamasının kayıtları korunur. Remote push/main merge yapılmadı.
+
+Windows'ta sabit SDK: Flutter **3.44.0**, Dart **3.12.0**. Flutter komutları aynı
+SDK'nin `C:\src\flutter-eng05\bin\cache\dart-sdk\bin\dart.exe` ve
+`C:\src\flutter-eng05\bin\cache\flutter_tools.snapshot` üzerinden çağrıldı;
+PATH'teki başka SDK kullanılmadı. Android için Android Studio JBR kullanıldı.
+
+| Gerçek komut / kontrol | Sonuç | Yerel kanıt |
+|---|---|---|
+| Redesign öncesi `flutter test` | **854/854 PASS** | `baseline-tests.log` |
+| `flutter pub get --offline --enforce-lockfile` | **PASS**, lockfile değişmedi | `build/redesign/final-pub.log` |
+| `dart run build_runner build` | **PASS**, DB generated farkı/şema değişimi yok | `build/redesign/final-build-runner.log` |
+| `flutter gen-l10n` | **PASS**, ARB/TR/EN kaynakları tutarlı | `build/redesign/final-gen-l10n.log` |
+| `dart format --output=none --set-exit-if-changed lib test integration_test test_driver` | **PASS**, 280 dosya, 0 fark | Son kaynak üzerinde çalıştırıldı |
+| `flutter analyze` | **PASS**, no issues, 12,3 sn | `build/redesign/final-flutter-analyze.log` |
+| `flutter test --no-pub --reporter expanded` | **905/905 PASS**, son kaynak | `build/redesign/final-host-tests-delivery.log` |
+| `dart tools/generate_design_tokens.dart --check` | **PASS** | Canonical JSON ve generated Dart eşit |
+| `python -B -m unittest tools.test_audit_android_privacy -v` | **8/8 PASS** | Mevcut gizlilik regresyonları |
+| Release manifest/backup/data-rules audit | **PASS**, forbidden permission 0, Internet 0 | `tools/audit_android_privacy.py` |
+| `gradlew.bat :app:testDebugUnitTest --no-daemon` | **40/40 PASS**, failure/error 0 | `build/redesign/final-native-tests.log`, JUnit XML toplamı |
+| Golden üretimi ve karşılaştırma | **25 PNG**, tüm karşılaştırmalar son 905 test içinde PASS | [Görsel harita](design/screens.md#görsel-kanıt-haritası) |
+| sRGB kontrast hesabı | **32/32 PASS** | [Ölçüm](design/tokens/contrast.md) |
+| Inter 4.1 OFL ve Türkçe karakter kontrolü | **PASS** | Üç TTF cmap'inde ÇĞİÖŞÜçğıöşü; yerel lisans uygulamada kayıtlı |
+
+`CONTRIBUTING.md` temiz checkout üretim/format/analiz/test adımları uygulandı.
+Paket sürümü, DB şeması, native taşıma protokolü ve üretim kapısı değiştirilmedi.
+Flutter testleri Windows native DLL kilidi nedeniyle tek süreç halinde yürütüldü.
+
+İlk hedefli UI denemeleri 59 PASS/17 FAIL ve 54 PASS/4 FAIL idi: eski metin/tek
+sayfalı onboarding beklentileri güncellendi; salt okunur sonuç açıklaması
+yükleniyor/hata durumlarına da geri kondu. İlk tam koşu 900 PASS/4 FAIL idi:
+üç başlangıç metni ve yeni SDK ön kontrolünün eksik native mock'u düzeltildi.
+Gizlilik testi hâlâ native hata ayrıntılarının sızmadığını denetler. Başarısız
+loglar `root-tests-first.log`, `root-navigation-second.log`, `final-host-tests.log`
+olarak `build/redesign/` içinde tutulur; sonraki 904 ve son **905** tam koşu PASS.
+
+### Android UI ve veri koruma
+
+Normal ürün APK kimliği **`test.gallerycleaner.gallery_cleaner`** olarak kaldı;
+`aapt dump badging` ile doğrulandı. İzole `GalleryCleanerSwissUi` emülatörü Android
+16 / API 36, `android-36.1` Google Play x86_64 imajından oluşturuldu. İki mevcut sentetik sahne bu temiz
+emülatöre kopyalandı; fotoğraf okuma izni ADB ile yalnız UI kontrolü için seed edildi.
+Bu adım gerçek izin penceresi kullanıcı kabulü değildir.
+
+Gerçek Android galeri portunda toplam **2** erişilebilir fotoğraf, filtre sonucu
+**2**, swipe'ta **1 aday + 1 sakla**, ardından **1 adaylı Review** görüldü.
+Fotoğraf taşınmadı; native onay çağrısı başlatılmadı. Onboarding, permission,
+Home, filtre, swipe, Review, boş geçmiş, ayarlar ve açık/koyu tema kontrol edildi.
+Görsel incelemede İngilizce aday düğmesinin kelime bölmesi bulundu ve düzeltildi;
+48 dp hedef korundu, TR/EN Review golden/regresyon grubu **24/24 PASS** oldu.
+
+İlk emülatör açılışında sistem Wellbeing uygulamasının ANR penceresi göründü;
+yalnız bu yeni emülatörde sistem uygulaması force-stop edilerek kapatıldı.
+Bu bir Gallery Cleaner crash'i olarak raporlanmadı. Telefonun sistem ayarları
+değiştirilmedi.
+
+Telefona ayrı **Gallery Cleaner UI Preview** debug uygulaması (`.uipreview`)
+kuruldu; APK `Download/GalleryCleaner-SwissBlue-Preview.apk` konumuna kopyalandı.
+Bu yalnız yerel Gradle init script ile üretilen test varyantıdır; repository'deki
+ürün applicationId, build.gradle ve manifest değişmedi. Otomasyon telefonda
+fotoğraf izni istemedi veya kişisel galeriyle işlem testi yapmadı. Fiziksel
+telefonda TR boş Geçmiş ekranı görsel olarak incelendi.
+
+Mevcut asıl telefon uygulamasının eski native UNKNOWN kayıtları çözülmüş gibi
+gösterilmedi. APK ve üç özel hedefin salt okunur snapshot guard'ı öncesinde ve
+ayrı önizleme kurulumu sonrasında **PASS**: `matchesSnapshot=true`, 6 dosya,
+`errorCount=0`. Asıl paket uninstall/clear/update edilmedi.
+
+### Nihai Android teslim kaydı
+
+- `flutter build apk --debug --no-pub --target lib/main.dart`: **PASS**, son
+  kaynak `41a1fde`, 54,3 sn Gradle. Normal APK
+  `build/redesign/gallery-cleaner-swiss-blue-debug.apk` (**176.183.252 byte**),
+  Android arm/arm64/x86_64 içerir. Standart `build/app/outputs/flutter-apk/app-debug.apk`
+  de aynı normal APK'ya geri kondu. Package ID **değişmedi**.
+- Yalnız yerel `--init-script` ile ayrı `.uipreview` debug derlemesi: **PASS**.
+  `aapt` doğru paket/etiketi doğruladı. Son APK
+  `build/redesign/gallery-cleaner-swiss-blue-preview.apk`; fiziksel telefonda
+  native journal yokluğu salt okunur doğrulandıktan sonra `adb install -r`
+  **PASS**, Download kopyası da yenilendi. Veri temizleme yok.
+- `flutter drive --no-pub --driver test_driver/mvp_acceptance_driver.dart --target
+  integration_test/android_mvp_synthetic_test.dart -d emulator-5554`: **PASS**,
+  gerçek Android Flutter/SQLite üzerinde **5/5**, `widgetFailures=0`,
+  `outerBoundaryCalls=0`, `syntheticOnly=true`. Rapor
+  `build/mvp-device/synthetic-response.json`, log
+  `build/redesign/final-emulator-integration.log`. Onboarding/izin/filtre/swipe/undo,
+  uygulama onayından vazgeçme, partial sonuç/geçmiş, UNKNOWN yeniden açılış ve
+  salt okunur recovery, sonradan erişim kaybı/eksik fixture senaryoları geçti.
+- Driver testleri ve çıkış kodu 0 olmasına karşın kapanışta önceki preview ID'sini
+  emülatörden kaldırmayı deneyip nonfatal uyarı verdi; o paket emülatörde yoktu.
+  Normal APK emülatöre **`install -r` ile geri kuruldu**, gerçek iki fixture,
+  Review durumu ve koyu tema tercihi yeniden açılışta doğrulandı. Hiçbir telefon
+  paketi bu cleanup adımının hedefi değildi.
+- Son Review ekran görüntüsü yeniden çekildi: İngilizce eylem artık kelimeleri
+  bölmüyor. `emulator-review-before-fix.png` ve `emulator-review.png` yerel kanıtta
+  ayrı tutulur. `emulator-restored-home.png` kalıcılık kontrolüdür.
+- Son telefon guard'ı: **PASS**, asıl paket APK ve özel kayıtları önceki
+  snapshot ile aynı; 6 dosya, hata 0. Fiziksel cihazın sistem ayarları değiştirilmedi.
+
+İlk preview build komutunda PowerShell'in tırnaksız `-Ptarget` ayrımı `.dart`
+görev hatası verdi; tırnaklı argümanlarla düzeltildi. İlk telefon güncelleme
+kontrolü ADB `exec-out` birleşik hata çıktısını kayıt sanıp kurulumu durdurdu;
+sabit ABSENT/PRESENT çıktılı salt okunur kontrolle journal yokluğu doğrulandı ve
+güncelleme yapıldı. Bu denemelerde uninstall/clear veya UNKNOWN retry yapılmadı.
+
+### Sınırlar
+
+25 golden yalnız sentetik fixture'lı Flutter ekranlarıdır. Android ekran
+görüntüleri `build/redesign/screenshots/` içinde yereldir; kişisel medya repository'ye
+eklenmedi. Fiziksel telefon tam galeri/swipe/native onay matrisi **NOT RUN**;
+TalkBack insan testi, düşük RAM/gerçek büyük galeri profili **NOT RUN**.
+iOS/Mac/Xcode doğrulaması **BLOCKED**. Bu UI teslimi mevcut yayın/mağaza/native
+üretim kapılarını kapatmaz. [Tam rapor ve PR taslağı](design/UI_REDESIGN_REPORT.md).

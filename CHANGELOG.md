@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- UI redesign: Swiss Modern × Everyday Blue, offline Inter, üç sayfalı tanıtım, durumunu koruyan Ana Sayfa/Geçmiş/Ayarlar sekmeleri ve bütün ürün ekranları yenilendi. Gerçek albüm adetleri, sınırlı kapak önizlemeleri ve erişilebilir swipe/aday kontrolleri eklendi; mevcut oturum/izin/recovery ve ürün taşıma kapısı korundu. [Tasarım ve doğrulama raporu](docs/design/UI_REDESIGN_REPORT.md).
 - ENG-19: Activity yenilemesini eşleşen native launch/pause sonrasına bağlayan tek kullanımlık debug hook; görünmeyen medya için salt okunur fixture kurtarma, yeni istekte tekrar içerik doğrulaması ve ayrı debug sandbox. UNKNOWN politikası/ürün kapısı korunur. [Kanıt](docs/eng19-lifecycle-recovery.md).
 - ENG-23–25: kalıcı oturum keşfi/devamı, NULL kararı koruyan eksik öğe atlama, dürüst sonuç/geçmiş, onaylı yerel geçmiş temizliği ve kalıcı tema/TR/EN/onboarding; gerçek özellik ekranları normal uygulamaya bağlandı.
 - ENG-26–28: gereksinim–test eşleştirmesi, preference generation yarış regresyonları, tam sentetik uygulama/recovery E2E ve 50.000 metadata/receipt benchmark; sonuç üyelik kontrolü tek geçişle indekslenir.

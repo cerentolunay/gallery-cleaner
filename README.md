@@ -88,6 +88,25 @@ lifecycle kabulü **NOT RUN**, iOS **BLOCKED**. Üretim taşıma kapısı false 
 
 ## Tasarım
 
+15 Aralık 2026 kullanıcı brief'i ile bütün ürün akışı **Swiss Modern × Everyday
+Blue** tasarımına taşındı. Ana Sayfa, Geçmiş ve Ayarlar alt sekmeleridir; fotoğraf
+seçimi, swipe, aday inceleme ve sonuç ayrı görev ekranlarıdır. Tanıtım üç sayfadır.
+Swipe ekranındaki Adaya ekle / Geri al / Sakla eylemleri aynı güvenli karar
+mekanizmasını kullanır. Açık/koyu/sistem teması, kalıcı TR/EN tercihi ve yerel
+lisanslı Inter fontu desteklenir. Fotoğraf sayıları gerçek erişilebilir katalogdan
+gelir; örnek görseller yalnız tanıtım ve sentetik test içindir.
+
+[Güncel tasarım sistemi](docs/design/DESIGN_SYSTEM.md) ·
+[Ekranlar](docs/design/screens.md) ·
+[Navigasyon](docs/design/NAVIGATION.md) ·
+[Redesign teslim raporu](docs/design/UI_REDESIGN_REPORT.md)
+
+Normal geliştirme APK'sı `flutter build apk --debug` ile
+`build/app/outputs/flutter-apk/app-debug.apk` konumunda oluşturulur. Native
+journal'da bekleyen/belirsiz işlem bulunan telefondaki APK değiştirilmez;
+önizleme için temiz emülatör kullanılır. Bu UI çalışması ürün taşıma kapısını
+açmaz ve iOS kabulünü tamamlamaz.
+
 ENG-21 toplu onay/use case ve kalıcı parti kaydı geliştirildi. Gerçek Android
 sistem kabulü tamamlanana kadar ürün taşıma kapısı kapalıdır; iOS desteklenmez.
 [İşlem sözleşmesi ve sınırlar](docs/trash-orchestration.md),
