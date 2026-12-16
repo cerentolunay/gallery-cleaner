@@ -1674,3 +1674,24 @@ Fiziksel Android'de bu ek aralık düzeltmesi **NOT RUN**; telefon APK'sı bu
 adımda değiştirilmedi. iOS/Mac/Xcode **BLOCKED**. Önceki cihaz kabul kayıtları
 bu yeni görsel değişikliğin cihaz testi olarak sunulmaz. GitHub CI/PR ve merge
 durumu ilgili PR kaydından doğrulanır; zorunlu başarısız kontrol atlanmaz.
+
+### PR #81 ilk uzak koşu ve golden ortamı
+
+`f98f1e2`, [run 49867863386](https://github.com/cerentolunay/gallery-cleaner/actions/runs/49867863386):
+Ubuntu `verify` kaynak üretimi/lockfile, format ve analizi geçti; host testleri
+**885 PASS / 24 FAIL** oldu. Başarısızlıkların tamamı Windows'ta üretilen PNG
+golden'ların Linux piksel karşılaştırmasıdır (yaklaşık %0,65–4,64 fark).
+Bağımlı Android işi bu nedenle **SKIPPED**; bu koşu başarılı diye sunulmaz.
+GitGuardian Security Checks **PASS**, altı commit'te secret saptanmadı.
+
+Doğrulama işi referans host ile aynı Windows platformuna alınır; Android
+native işi Ubuntu'da kalır. Bütün testler ve tam piksel karşılaştırması korunur.
+PowerShell adımları harici komutların exit kodlarını denetler; SDK revision ve
+üretim/lockfile kontrolleri sürer. [Teknik gerekçe ve kaynaklar](CI_DESIGN.md#ui-golden-ortamı--16-aralık-2026).
+Yeni koşunun gerçek sonucu PR check/workflow kaydında takip edilir.
+
+Yerel workflow doğrulaması **PASS**: PyYAML BaseLoader ile runner/shell ve
+job yapısı, 10 PowerShell adımında AST parse ve `git diff --check` denetlendi.
+Android job bloğu önceki commit ile byte bazında aynı kaldı. Dosya envanteri
+main tabanına göre **157 yol** ile eşleşir. Bu statik kontrol uzak CI PASS
+olarak sunulmaz; yeni Windows runner'ın gerçek sonucu beklenir.

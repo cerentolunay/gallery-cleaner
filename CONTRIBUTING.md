@@ -22,6 +22,9 @@ Temiz checkout doğrulaması: `flutter pub get`, `dart run build_runner build`,
 `flutter analyze`, `flutter test`, `dart run tools/generate_design_tokens.dart --check`.
 Marka/native simge değiştiğinde ayrıca `flutter test --no-pub tools/generate_brand_assets.dart`
 ile vektör, renk ve PNG dışa aktarmalarının kaynakla aynı kaldığını doğrula.
+Mevcut UI golden referansları Windows/Flutter 3.44.0 üzerinde üretilir ve CI'ın
+Windows doğrulama işiyle birebir karşılaştırılır. Başka işletim sisteminde
+font çizimi farkını ürün hatasıyla karıştırma; [CI ortamı](docs/CI_DESIGN.md#ui-golden-ortamı--16-aralık-2026).
 Generated dosya ve lockfile farkı kalmamalı; sonuçlar `docs/test-evidence.md`
 içinde gerçek commit'e bağlanır. Cihaz integration hedefi normal ürün APK'sının
 yerine kurulursa test sonunda normal `lib/main.dart` APK'sı `adb install -r`
