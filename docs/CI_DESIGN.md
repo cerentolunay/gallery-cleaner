@@ -11,3 +11,23 @@ Android debug APK/native unit testlerini tanımlar. Action'lar doğrulanmış ta
 ile pinlidir; contents read ve secretsız PR job kullanılır. Yalnız coverage/APK/digest
 saklanır. Release/signing/upload job'ı yoktur. GitHub runtime NOT RUN; yerel kaynak
 doğrulaması uzak yeşil CI sayılmaz. [Kaynaklar](release-sources.md).
+
+## UI golden ortamı — 16 Aralık 2026
+
+Swiss Modern görsel referansları sabitlenmiş Flutter 3.44.0 ve yerel Inter ile
+Windows'ta üretildi. PR #81'in ilk Ubuntu koşusunda 885 test geçti, 24 golden
+karşılaştırması farklı piksel çizimi nedeniyle başarısız oldu. Flutter'ın
+[golden karşılaştırıcı belgesi](https://api.flutter.dev/flutter/flutter_test/GoldenFileComparator-class.html)
+özel fontlu referansların işletim sistemleri arasında farklılaşabileceğini açıklar.
+
+`verify` işi bu referansların platformuyla eşleşen `windows-2025` ve `pwsh`
+kullanır; native Android derlemesi/testleri `ubuntu-24.04` üzerinde kalır.
+SDK revision, lockfile, codegen diff, format, analiz, bütün host testleri,
+coverage, token ve gizlilik kontrolleri korunur. Piksel toleransı artırılmaz,
+golden karşılaştırması veya işlevsel test atlanmaz. Yeni referanslar aynı
+SDK/font/host ortamında üretilip görsel olarak incelenmelidir.
+
+Standart Windows ve Ubuntu runner etiketleri
+[GitHub runner kaynağında](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+doğrulandı. Bu bölüm yayın/signing işi eklemez; uzak sonuçlar PR'ın gerçek
+check ve workflow kayıtlarından takip edilir.

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gallery_cleaner/app/theme.dart';
@@ -13,6 +14,17 @@ import 'package:gallery_cleaner/l10n/gallery_localizations.dart';
 import 'support/controlled_preferences_repository.dart';
 
 void main() {
+  setUpAll(() async {
+    final loader = FontLoader('Inter')
+      ..addFont(rootBundle.load('assets/fonts/Inter-Regular.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/Inter-SemiBold.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/Inter-Bold.ttf'));
+    await loader.load();
+    await (FontLoader(
+      'MaterialIcons',
+    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+  });
+
   Future<ProviderContainer> mount(
     WidgetTester tester,
     ControlledPreferencesRepository repository, {
@@ -20,6 +32,7 @@ void main() {
     ThemeMode mode = ThemeMode.light,
     VoidCallback? onBack,
     VoidCallback? onPermission,
+    VoidCallback? onHistory,
   }) async {
     final container = ProviderContainer(
       overrides: [preferencesRepositoryProvider.overrideWithValue(repository)],
@@ -41,6 +54,7 @@ void main() {
           home: SettingsScreen(
             onBack: onBack ?? () {},
             onPermission: onPermission ?? () {},
+            onHistory: onHistory,
           ),
         ),
       ),
@@ -51,6 +65,19 @@ void main() {
 
   GalleryLocalizations strings(WidgetTester tester) =>
       GalleryLocalizations.of(tester.element(find.byType(SettingsScreen)));
+
+  Future<void> openPreference(WidgetTester tester, String key) async {
+    final row = find.byKey(ValueKey(key));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> closeSheet(WidgetTester tester) async {
+    await tester.ensureVisible(find.text(strings(tester).commonClose));
+    await tester.tap(find.text(strings(tester).commonClose));
+    await tester.pumpAndSettle();
+  }
 
   for (final locale in ['en', 'tr']) {
     for (final mode in [ThemeMode.light, ThemeMode.dark]) {
@@ -68,19 +95,32 @@ void main() {
           await mount(tester, repository, locale: locale, mode: mode);
           final l10n = strings(tester);
           expect(find.text(l10n.settingsTheme), findsOneWidget);
+          expect(find.byType(Card), findsNothing);
+          expect(find.byType(RadioListTile<AppTheme>), findsNothing);
+          await openPreference(tester, 'settings-theme');
           expect(find.byType(RadioListTile<AppTheme>), findsNWidgets(3));
-          expect(find.byType(RadioListTile<AppLanguage>), findsNWidgets(3));
           expect(find.byType(Switch), findsNothing);
           expect(find.byType(Checkbox), findsNothing);
           await tester.ensureVisible(find.text(l10n.themeDark));
           await tester.tap(find.text(l10n.themeDark));
           await tester.pumpAndSettle();
           expect(repository.value.theme, AppTheme.dark);
+          await closeSheet(tester);
+          await openPreference(tester, 'settings-language');
+          expect(find.byType(RadioListTile<AppLanguage>), findsNWidgets(3));
           await tester.ensureVisible(find.text(l10n.settingsLanguageEnglish));
           await tester.tap(find.text(l10n.settingsLanguageEnglish));
           await tester.pumpAndSettle();
           expect(repository.value.language, AppLanguage.en);
+          await closeSheet(tester);
+          await tester.ensureVisible(find.text(l10n.settingsPrivacyTitle));
+          await tester.tap(find.text(l10n.settingsPrivacyTitle));
+          await tester.pumpAndSettle();
           expect(find.text(l10n.settingsFavoriteProtection), findsOneWidget);
+          await closeSheet(tester);
+          await tester.ensureVisible(find.text(l10n.settingsAppData));
+          await tester.tap(find.text(l10n.settingsAppData));
+          await tester.pumpAndSettle();
           expect(find.text(l10n.settingsHistoryRetention), findsOneWidget);
           expect(tester.takeException(), isNull);
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -100,6 +140,7 @@ void main() {
       repository.onTheme = (_) => pending.future;
       final container = await mount(tester, repository);
       final l10n = strings(tester);
+      await openPreference(tester, 'settings-theme');
       await tester.tap(find.text(l10n.themeDark));
       await tester.pump();
       expect(
@@ -137,15 +178,16 @@ void main() {
       final repository = ControlledPreferencesRepository()..failWrite = true;
       final container = await mount(tester, repository);
       final l10n = strings(tester);
+      await openPreference(tester, 'settings-theme');
       await tester.tap(find.text(l10n.themeDark));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.settingsSaveError), findsOneWidget);
+      expect(find.text(l10n.settingsSaveError).hitTestable(), findsOneWidget);
       expect(
         container.read(preferencesControllerProvider).value?.theme,
         AppTheme.system,
       );
-      await tester.ensureVisible(find.text(l10n.commonRetry));
-      await tester.tap(find.text(l10n.commonRetry));
+      await tester.ensureVisible(find.text(l10n.commonRetry).last);
+      await tester.tap(find.text(l10n.commonRetry).last);
       await tester.pumpAndSettle();
       expect(repository.themes, 1);
       expect(find.text(l10n.settingsSaveError), findsNothing);
@@ -170,12 +212,13 @@ void main() {
       repository.failRead = false;
       await tester.tap(find.text(l10n.commonRetry));
       await tester.pumpAndSettle();
-      expect(find.byType(RadioListTile<AppTheme>), findsNWidgets(3));
+      expect(find.byKey(const ValueKey('settings-theme')), findsOneWidget);
       await tester.ensureVisible(find.text(l10n.permissionTitle));
       await tester.tap(find.text(l10n.permissionTitle));
       await tester.pumpAndSettle();
       expect(permissions, 1);
-      await tester.tap(find.byTooltip(l10n.commonBack));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(backs, 1);
       expect(repository.themes, 0);
       expect(repository.languages, 0);
@@ -183,4 +226,49 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets(
+    'information rows expose local facts, history callback and working licenses',
+    (tester) async {
+      final repository = ControlledPreferencesRepository();
+      var histories = 0;
+      await mount(tester, repository, onHistory: () => histories++);
+      final l10n = strings(tester);
+      await tester.ensureVisible(find.text(l10n.settingsAppData));
+      await tester.tap(find.text(l10n.settingsAppData));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.settingsHistoryRetention), findsOneWidget);
+      await tester.tap(find.text(l10n.homeHistory));
+      await tester.pumpAndSettle();
+      expect(histories, 1);
+      expect(repository.themes, 0);
+      expect(repository.languages, 0);
+      await tester.ensureVisible(find.text(l10n.settingsAbout));
+      await tester.tap(find.text(l10n.settingsAbout));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.settingsAboutBody), findsOneWidget);
+      await tester.tap(find.text(l10n.settingsLicenses));
+      await tester.pumpAndSettle();
+      expect(find.byType(LicensePage), findsOneWidget);
+      expect(find.byType(Switch), findsNothing);
+      expect(find.byType(Checkbox), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('$mode settings matches the reviewed design', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await mount(tester, ControlledPreferencesRepository(), mode: mode);
+      await expectLater(
+        find.byType(SettingsScreen),
+        matchesGoldenFile('goldens/settings_${mode.name}.png'),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

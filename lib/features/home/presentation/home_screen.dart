@@ -12,6 +12,7 @@ import '../../cleaning/domain/session_repository.dart';
 import '../../cleaning/trash_recovery_providers.dart';
 import '../../cleaning/presentation/widgets/trash_recovery_panel.dart';
 import '../../cleaning/presentation/widgets/saved_sessions_section.dart';
+import '../../gallery/application/gallery_albums_provider.dart';
 import '../../gallery/domain/permission_state.dart';
 import '../../gallery/gallery_permission_providers.dart';
 import '../application/home_overview.dart';
@@ -27,6 +28,9 @@ class HomeScreen extends ConsumerWidget {
     required this.onResume,
     required this.onReadOnly,
     this.onResumeSaved,
+    this.onAlbums,
+    this.onDate,
+    this.hasBottomNavigation = false,
     this.busy = false,
     super.key,
   });
@@ -37,6 +41,9 @@ class HomeScreen extends ConsumerWidget {
   final ValueChanged<String> onResume;
   final ValueChanged<String> onReadOnly;
   final ValueChanged<String>? onResumeSaved;
+  final VoidCallback? onAlbums;
+  final VoidCallback? onDate;
+  final bool hasBottomNavigation;
   final bool busy;
 
   @override
@@ -45,6 +52,13 @@ class HomeScreen extends ConsumerWidget {
     final access = ref.watch(galleryPermissionProvider);
     final hint = ref.watch(homeSessionHintProvider);
     final overview = ref.watch(homeOverviewProvider);
+    final albums = access.canRead ? ref.watch(galleryAlbumsProvider) : null;
+    final archiveCount = albums != null && !albums.isLoading && !albums.hasError
+        ? albums.asData?.value
+              .where((album) => album.isAll)
+              .firstOrNull
+              ?.assetCount
+        : null;
     final problem = ref.watch(navigationActionsProvider);
     final loading = hint.loading || overview.isLoading;
     // Never render an AsyncValue's old data during refresh or access changes.
@@ -77,6 +91,7 @@ class HomeScreen extends ConsumerWidget {
       kind: secondary ? GalleryActionKind.secondary : GalleryActionKind.primary,
     );
     final children = <Widget>[
+      Text(l10n.homeIntro, style: Theme.of(context).textTheme.headlineSmall),
       if (recovery.busy || (recovery.checked && recovery.blocked))
         const TrashRecoveryPanel(),
       if (!access.canRead) ...[
@@ -105,9 +120,14 @@ class HomeScreen extends ConsumerWidget {
             }
             ref.invalidate(homeOverviewProvider);
           }, secondary: true),
-        ] else if (position != null)
-          _card(context, position, canResume: canResume)
-        else if (hint.id != null)
+        ] else if (position != null) ...[
+          if (archiveCount != null) _ArchiveSummary(count: archiveCount),
+          Text(
+            l10n.homeRecentActivity,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          _card(context, position, canResume: canResume),
+        ] else if (hint.id != null)
           Text(l10n.homeSessionMissing),
         if (blocked)
           GalleryNotice(
@@ -124,32 +144,53 @@ class HomeScreen extends ConsumerWidget {
             start != null &&
             position == null &&
             !overview.hasError)
-          Card(
-            color: GalleryPalette.of(context)['surfaceAlt'],
-            child: Padding(
-              padding: EdgeInsets.all(GalleryLayout.inset),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.photo_library_outlined,
-                    color: GalleryPalette.of(context)['primary'],
-                  ),
-                  SizedBox(height: GalleryLayout.controlGap),
-                  Text(
-                    l10n.homeReady,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  SizedBox(height: GalleryLayout.gap),
-                  action(l10n.homeStart, start),
-                ],
-              ),
-            ),
+          _ArchiveSummary(
+            count: archiveCount,
+            action: action(l10n.homeStart, start),
           )
         else if (canResume && !overview.hasError)
           TextButton(onPressed: start, child: Text(l10n.homeNewSession))
         else if (!canResume)
           action(l10n.homeStart, start),
+        Text(
+          l10n.homeQuickSelection,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final stacked =
+                constraints.maxWidth < 360 &&
+                MediaQuery.textScalerOf(context).scale(16) > 24;
+            final choices = [
+              _QuickSelection(
+                label: l10n.homeAlbums,
+                icon: Icons.photo_album_outlined,
+                onPressed: start == null ? null : onAlbums ?? onStart,
+              ),
+              _QuickSelection(
+                label: l10n.filterDate,
+                icon: Icons.calendar_month_outlined,
+                onPressed: start == null ? null : onDate ?? onStart,
+              ),
+            ];
+            return stacked
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      choices[0],
+                      SizedBox(height: GalleryLayout.controlGap),
+                      choices[1],
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: choices[0]),
+                      SizedBox(width: GalleryLayout.controlGap),
+                      Expanded(child: choices[1]),
+                    ],
+                  );
+          },
+        ),
         if (access.permission == PermissionState.limited)
           Text(
             l10n.permissionLimited,
@@ -169,75 +210,88 @@ class HomeScreen extends ConsumerWidget {
         automaticallyImplyLeading: false,
         title: Text(l10n.homeTitle),
         actions: [
-          PopupMenuButton<_HomeItem>(
-            key: const ValueKey('home-menu'),
-            onSelected: (item) {
-              switch (item) {
-                case _HomeItem.history:
-                  onHistory();
-                case _HomeItem.settings:
-                  onSettings();
-                case _HomeItem.selection:
-                  onPermission();
-                case _HomeItem.saved:
-                  final resume = onResumeSaved;
-                  if (resume == null) return;
-                  showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    builder: (sheetContext) => FractionallySizedBox(
-                      heightFactor: .85,
-                      child: ListView(
-                        padding: EdgeInsets.all(GalleryLayout.inset),
-                        children: [
-                          SavedSessionsSection(
-                            onResume: (id) {
-                              Navigator.of(sheetContext).pop();
-                              resume(id);
-                            },
-                            excludeId: hint.id,
-                            disabled: busy || loading || hint.failed || blocked,
-                          ),
-                        ],
+          if (!hasBottomNavigation ||
+              access.permission == PermissionState.limited ||
+              (access.canRead && onResumeSaved != null))
+            PopupMenuButton<_HomeItem>(
+              key: const ValueKey('home-menu'),
+              onSelected: (item) {
+                switch (item) {
+                  case _HomeItem.history:
+                    onHistory();
+                  case _HomeItem.settings:
+                    onSettings();
+                  case _HomeItem.selection:
+                    onPermission();
+                  case _HomeItem.saved:
+                    final resume = onResumeSaved;
+                    if (resume == null) return;
+                    showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      useSafeArea: true,
+                      builder: (sheetContext) => FractionallySizedBox(
+                        heightFactor: .85,
+                        child: ListView(
+                          padding: EdgeInsets.all(GalleryLayout.inset),
+                          children: [
+                            SavedSessionsSection(
+                              onResume: (id) {
+                                Navigator.of(sheetContext).pop();
+                                resume(id);
+                              },
+                              excludeId: hint.id,
+                              disabled:
+                                  busy || loading || hint.failed || blocked,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-              }
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: _HomeItem.history,
-                child: Text(l10n.homeHistory),
-              ),
-              PopupMenuItem(
-                value: _HomeItem.settings,
-                child: Text(l10n.homeSettings),
-              ),
-              if (access.permission == PermissionState.limited)
-                PopupMenuItem(
-                  value: _HomeItem.selection,
-                  child: Text(l10n.permissionSelection),
-                ),
-              if (access.canRead && onResumeSaved != null)
-                PopupMenuItem(
-                  value: _HomeItem.saved,
-                  child: Text(l10n.savedSessionsTitle),
-                ),
-            ],
-          ),
+                    );
+                }
+              },
+              itemBuilder: (_) => [
+                if (!hasBottomNavigation) ...[
+                  PopupMenuItem(
+                    value: _HomeItem.history,
+                    child: Text(l10n.homeHistory),
+                  ),
+                  PopupMenuItem(
+                    value: _HomeItem.settings,
+                    child: Text(l10n.homeSettings),
+                  ),
+                ],
+                if (access.permission == PermissionState.limited)
+                  PopupMenuItem(
+                    value: _HomeItem.selection,
+                    child: Text(l10n.permissionSelection),
+                  ),
+                if (access.canRead && onResumeSaved != null)
+                  PopupMenuItem(
+                    value: _HomeItem.saved,
+                    child: Text(l10n.savedSessionsTitle),
+                  ),
+              ],
+            ),
         ],
       ),
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             // HOM handoff: a single column, at most 608 logical pixels on tablets.
             constraints: const BoxConstraints(maxWidth: 608),
-            child: ListView.separated(
+            child: SingleChildScrollView(
               padding: EdgeInsets.all(GalleryLayout.inset),
-              itemCount: children.length,
-              separatorBuilder: (_, _) => SizedBox(height: GalleryLayout.gap),
-              itemBuilder: (_, index) => children[index],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var index = 0; index < children.length; index++) ...[
+                    if (index > 0) SizedBox(height: GalleryLayout.gap),
+                    children[index],
+                  ],
+                ],
+              ),
             ),
           ),
         ),
@@ -273,6 +327,9 @@ class HomeScreen extends ConsumerWidget {
         l10n.homePhotoCount(position.total),
         item,
         l10n.homeSaved,
+        MaterialLocalizations.of(
+          context,
+        ).formatMediumDate(session.updatedAt.toLocal()),
       ].join('\n'),
       actionLabel: canResume ? l10n.sessionResume : l10n.homeViewSession,
       onPressed: busy
@@ -280,6 +337,131 @@ class HomeScreen extends ConsumerWidget {
           : () => canResume ? onResume(session.id) : onReadOnly(session.id),
       busy: busy,
       featured: canResume,
+    );
+  }
+}
+
+class _ArchiveSummary extends StatelessWidget {
+  const _ArchiveSummary({this.count, this.action});
+
+  final int? count;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = GalleryLocalizations.of(context);
+    final colors = GalleryPalette.of(context);
+    return Container(
+      padding: EdgeInsets.all(GalleryLayout.inset),
+      decoration: BoxDecoration(
+        color: colors['surface'],
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(GalleryLayout.cardRadius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.all(GalleryLayout.controlGap),
+                decoration: BoxDecoration(
+                  color: colors['surfaceAlt'],
+                  borderRadius: BorderRadius.circular(
+                    GalleryLayout.controlRadius,
+                  ),
+                ),
+                child: Icon(
+                  Icons.photo_library_outlined,
+                  color: colors['primary'],
+                ),
+              ),
+              SizedBox(width: GalleryLayout.gap),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.homeArchiveTitle,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    if (count != null) ...[
+                      SizedBox(height: GalleryLayout.controlGap / 2),
+                      Text(
+                        l10n.photoCount(count!),
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      Text(
+                        l10n.homeAccessiblePhotos,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (action != null) ...[
+            SizedBox(height: GalleryLayout.gap),
+            Text(l10n.homeArchiveBody),
+            SizedBox(height: GalleryLayout.gap),
+            action!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickSelection extends StatelessWidget {
+  const _QuickSelection({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = GalleryPalette.of(context);
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      child: Material(
+        color: colors['surfaceAlt'],
+        borderRadius: BorderRadius.circular(GalleryLayout.controlRadius),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(GalleryLayout.controlRadius),
+          child: Padding(
+            padding: EdgeInsets.all(GalleryLayout.gap),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  color: onPressed == null
+                      ? Theme.of(context).disabledColor
+                      : colors['primary'],
+                ),
+                SizedBox(height: GalleryLayout.controlGap),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: onPressed == null
+                        ? Theme.of(context).disabledColor
+                        : colors['onSurface'],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

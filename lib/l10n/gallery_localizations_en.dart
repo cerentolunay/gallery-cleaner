@@ -88,7 +88,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get swpAction1 => 'Keep';
 
   @override
-  String get swpAction2 => 'Mark for trash review';
+  String get swpAction2 => 'Add candidate';
 
   @override
   String get swpAction3 => 'Undo';
@@ -124,14 +124,14 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get galleryError => 'Photos could not be loaded. Try again.';
 
   @override
-  String get permissionTitle => 'Photo access';
+  String get permissionTitle => 'Access to your photos';
 
   @override
   String get permissionBody =>
       'Allow access to choose an album and review photos. Your photos stay on your device.';
 
   @override
-  String get permissionAction => 'Request photo access';
+  String get permissionAction => 'Allow access';
 
   @override
   String get permissionLimited => 'Only the photos you selected are available.';
@@ -199,17 +199,17 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   }
 
   @override
-  String get welcomeTitle => 'Review your photos';
+  String get welcomeTitle => 'Organize your photos. Make room for more.';
 
   @override
   String get welcomeBody =>
       'Your photos stay on your device. Review candidates before the system asks for confirmation.';
 
   @override
-  String get homeTitle => 'Gallery cleanup';
+  String get homeTitle => 'Home';
 
   @override
-  String get homeStart => 'Review photos';
+  String get homeStart => 'Start cleaning';
 
   @override
   String get homeNewSession => 'New session';
@@ -221,7 +221,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get homeSettings => 'Settings';
 
   @override
-  String get filterTitle => 'Photos to review';
+  String get filterTitle => 'Photo selection';
 
   @override
   String get sessionTitle => 'Review photo';
@@ -432,7 +432,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get galleryPreviewRetry => 'Reload preview';
 
   @override
-  String get homeIntro => 'A little space, a clearer gallery.';
+  String get homeIntro => 'Your photo archive, ready.';
 
   @override
   String get homeReady =>
@@ -834,4 +834,166 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String get reviewFinish => 'Prepare selection';
+
+  @override
+  String get brandTagline => 'More space.\nMore memories.';
+
+  @override
+  String get welcomeSkip => 'Skip';
+
+  @override
+  String get welcomeStart => 'Let’s get started';
+
+  @override
+  String get welcomeOrganize =>
+      'Find the photos you no longer need, at your own pace.';
+
+  @override
+  String get welcomeSwipeTitle => 'One swipe. Your choice.';
+
+  @override
+  String get welcomeSafeTitle => 'You’re always in control.';
+
+  @override
+  String welcomePage(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get permissionNotNow => 'Not now';
+
+  @override
+  String get permissionPrivacy => 'Your privacy stays yours';
+
+  @override
+  String get permissionLocal => 'Your photos stay on your device';
+
+  @override
+  String get permissionNecessary => 'Only the access we need';
+
+  @override
+  String get homeGreeting => 'Hello';
+
+  @override
+  String get homeArchiveTitle => 'Your photo archive';
+
+  @override
+  String get homeArchiveBody =>
+      'Choose the photos you want to review. Your photos stay on this device.';
+
+  @override
+  String get homeQuickSelection => 'Quick selection';
+
+  @override
+  String get homeAlbums => 'Albums';
+
+  @override
+  String get homeRecentActivity => 'Recent session';
+
+  @override
+  String get homeAccessiblePhotos => 'Accessible photos';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterSelectionIntro => 'Where would you like to start reviewing?';
+
+  @override
+  String get filterChooseAlbum => 'Choose an album';
+
+  @override
+  String photoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+      zero: 'No photos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get swipePhotoDetailsLabel => 'Photo details';
+
+  @override
+  String get reviewPhotoDetails => 'View photo';
+
+  @override
+  String get reviewCandidateHelp =>
+      'Check your photos. Remove any you want to keep.';
+
+  @override
+  String get resultTotal => 'Photos in session';
+
+  @override
+  String get resultInspected => 'Reviewed';
+
+  @override
+  String get resultKept => 'Kept';
+
+  @override
+  String get resultCandidates => 'Review candidates';
+
+  @override
+  String get resultUnreviewed => 'Not reviewed';
+
+  @override
+  String get resultVerifiedTrash => 'Verified moved to trash';
+
+  @override
+  String get resultCancelled => 'Cancelled';
+
+  @override
+  String get resultFailed => 'Failed';
+
+  @override
+  String get resultUnknown => 'Unverified';
+
+  @override
+  String get resultNotRequested => 'Not requested';
+
+  @override
+  String get resultPotentialSize => 'Known potential size';
+
+  @override
+  String get resultCancelledTitle => 'Operation cancelled';
+
+  @override
+  String get historyIntro =>
+      'Your sessions and verified outcomes on this device.';
+
+  @override
+  String historyReviewed(int count) {
+    return '$count photos reviewed';
+  }
+
+  @override
+  String get settingsPreferences => 'Preferences';
+
+  @override
+  String get settingsManage => 'Manage';
+
+  @override
+  String get settingsInformation => 'Information';
+
+  @override
+  String get settingsAppData => 'App data';
+
+  @override
+  String get settingsPrivacyTitle => 'Privacy';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsLicenses => 'Open source licenses';
+
+  @override
+  String get settingsAboutBody =>
+      'Gallery Cleaner helps you review photos on your device. Swiping only records a choice. Moving photos to system trash requires explicit confirmation.';
+
+  @override
+  String get commonClose => 'Close';
 }

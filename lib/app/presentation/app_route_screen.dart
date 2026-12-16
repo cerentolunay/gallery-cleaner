@@ -9,10 +9,8 @@ import '../../features/cleaning/presentation/result_screen.dart';
 import '../../features/cleaning/presentation/history_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/cleaning/application/swipe_controller.dart';
-import '../../features/cleaning/presentation/widgets/trash_recovery_panel.dart';
 import '../../features/home/application/home_overview.dart';
 import '../../features/home/presentation/home_screen.dart';
-import '../../features/gallery/domain/permission_state.dart';
 import '../../features/gallery/presentation/filter_screen.dart';
 import '../../features/gallery/gallery_permission_providers.dart';
 import '../../l10n/gallery_localizations.dart';
@@ -21,6 +19,9 @@ import '../navigation/app_routes.dart';
 import '../navigation/launch_controller.dart';
 import '../navigation/navigation_actions.dart';
 import '../theme.dart';
+import '../../shared/widgets/gallery_brand.dart';
+import 'onboarding_screen.dart';
+import 'permission_screen.dart';
 
 enum AppScreen {
   launch,
@@ -40,9 +41,15 @@ enum AppScreen {
 /// Navigation surface. Feature screens load persisted product state through
 /// their controllers; startup/permission views never fabricate session data.
 class AppRouteScreen extends ConsumerStatefulWidget {
-  const AppRouteScreen({required this.screen, this.session, super.key});
+  const AppRouteScreen({
+    required this.screen,
+    this.session,
+    this.filterInitialTab = PhotoSelectionTab.all,
+    super.key,
+  });
   final AppScreen screen;
   final CleaningSession? session;
+  final PhotoSelectionTab filterInitialTab;
   @override
   ConsumerState<AppRouteScreen> createState() => _AppRouteScreenState();
 }
@@ -76,11 +83,17 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
     context.go(sessionDestination(session));
   }
 
-  Future<void> _openFilter() async {
+  Future<void> _openFilter([
+    PhotoSelectionTab tab = PhotoSelectionTab.all,
+  ]) async {
     if (_openingFilter || _resuming) return;
     setState(() => _openingFilter = true);
     try {
-      await context.push(AppRoutes.filter);
+      await context.push(
+        tab == PhotoSelectionTab.all
+            ? AppRoutes.filter
+            : '${AppRoutes.filter}?tab=${tab.name}',
+      );
     } finally {
       if (mounted) setState(() => _openingFilter = false);
     }
@@ -129,9 +142,6 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final reviewBusy =
-        widget.screen == AppScreen.review &&
-        ref.watch(swipeControllerProvider).busy;
     if (widget.screen == AppScreen.session) {
       return SwipeScreen(
         sessionId: widget.session!.id,
@@ -155,7 +165,7 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
         child: ResultScreen(
           sessionId: widget.session!.id,
           onHome: () => context.go(AppRoutes.home),
-          onHistory: () => context.push(AppRoutes.history),
+          onHistory: () => context.go(AppRoutes.history),
         ),
       );
     }
@@ -169,7 +179,7 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
       return SettingsScreen(
         onBack: _back,
         onPermission: () => context.push('${AppRoutes.permission}?manage=1'),
-        onHistory: () => context.push(AppRoutes.history),
+        onHistory: () => context.go(AppRoutes.history),
       );
     }
     if (widget.screen == AppScreen.review) {
@@ -199,9 +209,12 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
     }
     if (widget.screen == AppScreen.home) {
       return HomeScreen(
+        hasBottomNavigation: true,
+        onAlbums: () => _openFilter(PhotoSelectionTab.album),
+        onDate: () => _openFilter(PhotoSelectionTab.date),
         onStart: _openFilter,
-        onHistory: () => context.push(AppRoutes.history),
-        onSettings: () => context.push(AppRoutes.settings),
+        onHistory: () => context.go(AppRoutes.history),
+        onSettings: () => context.go(AppRoutes.settings),
         onPermission: () => context.push('${AppRoutes.permission}?manage=1'),
         onResume: _resume,
         onReadOnly: (id) => context.go(AppRoutes.result(id)),
@@ -211,6 +224,7 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
     }
     if (widget.screen == AppScreen.filter) {
       return FilterScreen(
+        initialTab: widget.filterInitialTab,
         onBack: _back,
         onSessionStarted: (session) {
           if (mounted &&
@@ -221,211 +235,62 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
       );
     }
     final l10n = GalleryLocalizations.of(context);
-    final access = ref.watch(galleryPermissionProvider);
     final launch = ref.watch(launchControllerProvider);
-    final problem = ref.watch(navigationActionsProvider);
-    final screen = widget.screen;
-    final title = switch (screen) {
-      AppScreen.welcome => l10n.welcomeTitle,
-      AppScreen.permission => l10n.permissionTitle,
-      AppScreen.home => l10n.homeTitle,
-      AppScreen.filter => l10n.filterTitle,
-      AppScreen.session => l10n.sessionTitle,
-      AppScreen.review => l10n.reviewTitle,
-      AppScreen.result => l10n.resultTitle,
-      AppScreen.history => l10n.historyTitle,
-      AppScreen.settings => l10n.settingsTitle,
-      AppScreen.notFound => l10n.routeNotFoundTitle,
-      AppScreen.sessionUnavailable => l10n.sessionUnavailableTitle,
-      AppScreen.launch => l10n.appTitle,
-    };
-    Widget action(
-      String label,
-      VoidCallback? callback, {
-      bool busy = false,
-      bool secondary = false,
-    }) => Padding(
-      padding: EdgeInsets.only(top: GalleryLayout.gap),
-      child: GalleryAction(
-        label: label,
-        onPressed: reviewBusy ? null : callback,
-        busy: busy,
-        kind: secondary
-            ? GalleryActionKind.secondary
-            : GalleryActionKind.primary,
-      ),
-    );
-    Widget notice(
-      String text, {
-      GalleryNoticeKind kind = GalleryNoticeKind.info,
-    }) => Padding(
-      padding: EdgeInsets.only(top: GalleryLayout.gap),
-      child: GalleryNotice(message: text, kind: kind),
-    );
-    final protected = [
-      AppScreen.home,
-      AppScreen.filter,
-      AppScreen.session,
-      AppScreen.review,
-    ].contains(screen);
-    final children = <Widget>[];
-    if (protected && !access.canRead) {
-      children.add(Text(l10n.permissionChecking));
-    } else {
-      switch (screen) {
-        case AppScreen.launch:
-          if (launch.hasError) {
-            children.addAll([
-              notice(l10n.startupError, kind: GalleryNoticeKind.error),
-              action(
-                l10n.commonRetry,
-                ref.read(launchControllerProvider.notifier).retry,
-              ),
-            ]);
-          } else {
-            children.addAll([
-              GalleryLoadingIndicator(label: l10n.startupLoading),
-              Text(l10n.startupLoading),
-            ]);
-          }
-        case AppScreen.welcome:
-          children.addAll([
-            Text(l10n.welcomeBody),
-            Text(l10n.welcomeControls),
-            Text(l10n.candidateHelp),
-            Text(l10n.welcomePrivacy),
-            notice(l10n.trashPolicy),
-            Padding(
-              padding: EdgeInsets.only(top: GalleryLayout.controlGap),
-              child: Text(
-                l10n.trashRetention,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+    if (widget.screen == AppScreen.launch) {
+      if (!launch.hasError) return const GallerySplashView();
+      return Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(GalleryLayout.inset),
+            child: GalleryStateView(
+              title: l10n.startupError,
+              icon: Icons.error_outline,
+              actionLabel: l10n.commonRetry,
+              onAction: ref.read(launchControllerProvider.notifier).retry,
             ),
-            action(
-              l10n.commonContinue,
-              launch.isLoading
-                  ? null
-                  : ref.read(launchControllerProvider.notifier).completeWelcome,
-            ),
-          ]);
-        case AppScreen.permission:
-          final controller = ref.read(galleryPermissionProvider.notifier);
-          final text = access.access?.supported == false
-              ? l10n.permissionUnsupported
-              : switch (access.permission) {
-                  PermissionState.authorized => l10n.permissionFull,
-                  PermissionState.limited => l10n.permissionLimited,
-                  PermissionState.denied => l10n.permissionDenied,
-                  PermissionState.restricted => l10n.permissionRestricted,
-                  PermissionState.loading => l10n.permissionChecking,
-                  PermissionState.unknown => l10n.permissionBody,
-                };
-          children.addAll([
-            const TrashRecoveryPanel(),
-            Text(text),
-            if (access.permission == PermissionState.loading)
-              Padding(
-                padding: EdgeInsets.all(GalleryLayout.inset),
-                child: GalleryLoadingIndicator(label: l10n.permissionChecking),
-              ),
-            if (access.problem != null)
-              notice(l10n.permissionActionError, kind: GalleryNoticeKind.error),
-            if (!access.canRead)
-              action(
-                l10n.permissionAction,
-                access.canRequest ? controller.requestPermission : null,
-                busy: access.actionInFlight,
-              ),
-            if (access.canManageSelectedPhotos)
-              action(
-                l10n.permissionSelection,
-                controller.manageSelectedPhotos,
-                secondary: true,
-              ),
-            if (access.canOpenSettings)
-              action(
-                l10n.permissionSettings,
-                controller.openSettings,
-                secondary: true,
-              ),
-            action(
-              l10n.permissionRefresh,
-              access.canRefresh ? controller.refresh : null,
-              secondary: true,
-            ),
-            if (access.canRead)
-              action(l10n.commonContinue, () => context.go(AppRoutes.home)),
-          ]);
-        case AppScreen.home ||
-            AppScreen.filter ||
-            AppScreen.session ||
-            AppScreen.review ||
-            AppScreen.result ||
-            AppScreen.history ||
-            AppScreen.settings:
-          break;
-        case AppScreen.notFound:
-          children.addAll([
-            Text(l10n.routeNotFoundBody),
-            action(l10n.goHome, () => context.go(AppRoutes.home)),
-          ]);
-        case AppScreen.sessionUnavailable:
-          children.addAll([
-            Text(l10n.sessionUnavailableBody),
-            action(l10n.goHome, () => context.go(AppRoutes.home)),
-          ]);
-      }
-      if (problem != null) {
-        children.add(
-          notice(
-            problem == NavigationProblem.pauseFailed
-                ? l10n.navigationPauseFailed
-                : l10n.navigationResumeFailed,
-            kind: GalleryNoticeKind.error,
           ),
-        );
-      }
+        ),
+      );
     }
-    final canBack =
-        ![
-          AppScreen.launch,
-          AppScreen.welcome,
-          AppScreen.home,
-        ].contains(screen) &&
-        (screen != AppScreen.permission || context.canPop());
-    final scaffold = Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: canBack
-            ? IconButton(
-                tooltip: l10n.commonBack,
-                onPressed: reviewBusy ? null : _back,
-                icon: const Icon(Icons.arrow_back),
-              )
-            : null,
-        title: Text(title),
-      ),
+    if (widget.screen == AppScreen.welcome) {
+      return GalleryOnboardingScreen(
+        busy: launch.isLoading,
+        onComplete: launch.isLoading
+            ? null
+            : ref.read(launchControllerProvider.notifier).completeWelcome,
+      );
+    }
+    if (widget.screen == AppScreen.permission) {
+      return GalleryPermissionScreen(
+        onContinue: () => context.go(AppRoutes.home),
+        // Deferring permission opens preferences; protected photo routes still
+        // require access and no platform permission is granted implicitly.
+        onNotNow: () => context.go(AppRoutes.settings),
+        onBack: context.canPop() ? _back : null,
+      );
+    }
+    final missingSession = widget.screen == AppScreen.sessionUnavailable;
+    final title = missingSession
+        ? l10n.sessionUnavailableTitle
+        : l10n.routeNotFoundTitle;
+    return Scaffold(
+      appBar: AppBar(automaticallyImplyLeading: false),
       body: SafeArea(
-        child: ListView(
+        child: SingleChildScrollView(
           padding: EdgeInsets.all(GalleryLayout.inset),
-          children: children,
+          child: GalleryStateView(
+            title: title,
+            icon: missingSession
+                ? Icons.photo_library_outlined
+                : Icons.explore_off_outlined,
+            message: missingSession
+                ? l10n.sessionUnavailableBody
+                : l10n.routeNotFoundBody,
+            actionLabel: l10n.goHome,
+            onAction: () => context.go(AppRoutes.home),
+          ),
         ),
       ),
     );
-    if ([
-      AppScreen.session,
-      AppScreen.review,
-      AppScreen.result,
-    ].contains(screen)) {
-      return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _back();
-        },
-        child: scaffold,
-      );
-    }
-    return scaffold;
   }
 }

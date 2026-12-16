@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'shared/widgets/gallery_diagnostic_app.dart';
+
 import 'features/cleaning/application/android_trash_bridge_probe.dart';
 import 'features/cleaning/data/android_trash_fixture_port.dart';
 import 'features/gallery/data/android_gallery_permission_gateway.dart';
 import 'platform/trash_channel.dart';
 
-void main() => runApp(const MaterialApp(home: _ProbeScreen()));
+void main() => runApp(const GalleryDiagnosticApp(home: _ProbeScreen()));
 
 class _ProbeScreen extends StatefulWidget {
   const _ProbeScreen();

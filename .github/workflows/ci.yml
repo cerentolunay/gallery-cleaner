@@ -26,8 +26,12 @@ defaults:
 
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    # Golden baselines are generated with the pinned SDK on Windows.
+    runs-on: windows-2025
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,37 +39,65 @@ jobs:
           persist-credentials: false
       - name: Install pinned official Flutter SDK
         run: |
-          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/gallery-cleaner-flutter"
-          test "$(git -C "$RUNNER_TEMP/gallery-cleaner-flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
-          printf '%s\n' "$RUNNER_TEMP/gallery-cleaner-flutter/bin" >> "$GITHUB_PATH"
+          $flutterSdkPath = Join-Path $env:RUNNER_TEMP 'gallery-cleaner-flutter'
+          git clone --depth 1 --branch $env:FLUTTER_VERSION https://github.com/flutter/flutter.git $flutterSdkPath
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $actualFlutterRevision = git -C $flutterSdkPath rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($actualFlutterRevision -ne $env:FLUTTER_REVISION) { throw 'Unexpected Flutter revision' }
+          Join-Path $flutterSdkPath 'bin' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Verify SDK versions
         run: |
           flutter config --no-analytics
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dart --disable-analytics
-          flutter --version --machine > "$RUNNER_TEMP/flutter-version.json"
-          python3 -c 'import json,os; v=json.load(open(os.environ["RUNNER_TEMP"]+"/flutter-version.json")); assert v["frameworkVersion"]==os.environ["FLUTTER_VERSION"]; assert v["frameworkRevision"]==os.environ["FLUTTER_REVISION"]; assert v["dartSdkVersion"].startswith("3.12.0"); print("Flutter/Dart version checks passed")'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $flutterVersionOutput = flutter --version --machine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $flutterVersion = ($flutterVersionOutput -join "`n") | ConvertFrom-Json
+          if ($flutterVersion.frameworkVersion -ne $env:FLUTTER_VERSION) { throw 'Unexpected Flutter version' }
+          if ($flutterVersion.frameworkRevision -ne $env:FLUTTER_REVISION) { throw 'Unexpected Flutter revision' }
+          if (-not $flutterVersion.dartSdkVersion.StartsWith('3.12.0')) { throw 'Unexpected Dart version' }
+          Write-Output 'Flutter/Dart version checks passed'
       - name: Resolve locked dependencies
-        run: flutter pub get --enforce-lockfile
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Generate Drift and localization sources
         run: |
           dart run build_runner build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter gen-l10n
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Check generated sources and lockfile
         run: |
           git diff --exit-code -- lib test integration_test test_driver pubspec.lock
-          test -z "$(git ls-files --others --exclude-standard -- lib test integration_test test_driver)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $generatedFiles = @(git ls-files --others --exclude-standard -- lib test integration_test test_driver)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($generatedFiles.Count -ne 0) { throw 'Untracked generated sources found' }
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver
+        run: |
+          dart format --output=none --set-exit-if-changed lib test integration_test test_driver
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Analyze
-        run: flutter analyze
+        run: |
+          flutter analyze
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Host tests and coverage
-        run: flutter test --coverage
+        run: |
+          flutter test --coverage
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Check generated design tokens
-        run: dart run tools/generate_design_tokens.dart --check
+        run: |
+          dart run tools/generate_design_tokens.dart --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: ENG-27 privacy policy regression tests
         run: |
-          python3 -B -m unittest tools.test_audit_android_privacy -v
-          python3 -B tools/audit_android_privacy.py --manifest android/app/src/main/AndroidManifest.xml --backup-rules android/app/src/main/res/xml/backup_rules.xml --data-rules android/app/src/main/res/xml/data_extraction_rules.xml --variant release
+          python -B -m unittest tools.test_audit_android_privacy -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B tools/audit_android_privacy.py --manifest android/app/src/main/AndroidManifest.xml --backup-rules android/app/src/main/res/xml/backup_rules.xml --data-rules android/app/src/main/res/xml/data_extraction_rules.xml --variant release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain synthetic-test coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -1,82 +1,76 @@
-# UX-02 · Navigasyon ve kullanıcı akışları
+# Gallery Cleaner · Kullanıcı akışları
 
-[UX-02 #39](https://github.com/cerentolunay/gallery-cleaner/issues/39) · Taslak · [Spesifikasyon](UI_UX_DESIGN_SPEC.md) · [Wireframe export](wireframes/index.html)
+15 Aralık 2026 · Swiss Modern × Everyday Blue · [Navigasyon](NAVIGATION.md) · [Ekranlar](screens.md)
 
 ## Ekran ve yol envanteri
 
-| ID | Taslak yol veya sunum | Giriş | Çıkış ve geri davranışı |
-|---|---|---|---|
-| ONB | /welcome · sayfa | İlk açılış | Devam → PER. Geri → platform çıkış davranışı |
-| PER | /permission · sayfa | İlk kullanım, Ayarlar veya izin kaybı | Tam ya da kısıtlı erişimde HOM. Reddedildiyse açıklama ve ayarlar. Geri → önceki güvenli ekran veya çıkış |
-| HOM | /home · kök sayfa | İzin kontrolü ve normal açılış | Yeni → FIL. Devam → yeniden izin/öğe kontrolü, ardından kayıtlı SWP veya REV. Geçmiş veya ayarlar ayrı yollar |
-| FIL | /filter · sayfa | HOM → yeni oturum | Uygula → erişilebilir sonuç varsa SWP. Boş sonuçta filtreyi değiştir. Geri → HOM |
-| SWP | /session/:id · sayfa | Geçerli filtre veya devam | İncele → REV. Android geri, iOS geri hareketi ve üst geri düğmesi kararı kaydedilmiş oturumu duraklatıp HOM’a döndürür |
-| REV | /session/:id/review · sayfa | SWP → incele veya kayıtlı review’a devam | Aday çıkar veya tümünü iptal et. Geri → SWP. Bir aday varsa açık onaya geç |
-| REV-CONFIRM | REV üzerinde uygulama modali | Uygun, yeniden doğrulanmış adaylar | Vazgeç veya geri → REV. Açık onay → OS-AUTH. Modal dışına dokunma onay vermez |
-| OS-AUTH | Sistem tarafından sunulan katman | Açık uygulama onayı sonrası | Sistem iptali → RES-CANCELLED. Tamamlanma → RES-BUSY veya doğrulanmış sonuç. Kontroller işletim sistemine aittir |
-| RES | /session/:id/result · sayfa | Sistem dönüşü veya bekleyen işlem kaydı | Bitti → HOM. Geçmiş → HIS. İşlem sürerken ikinci istek kapalı. Bilinmeyen sonuçta yalnız durumu kontrol et veya çık |
-| HIS | /history · sayfa | HOM veya RES | Sonuç özeti → RES salt okunur. Geri → geldiği ekran |
-| SET | /settings · sayfa | HOM | Dil, görünüm, erişim ve favori koruması bilgisi. Sistem ayarlarından dönüşte izin yenilenir. Geri → HOM |
-
-İlk açılış ONB ile başlar. Sonraki açılışlar önce erişimi kontrol eder. Geçerli erişim varsa HOM ve varsa devam kartı görünür. Çözülmemiş işlem varsa HOM’dan yalnız doğrulama durumuna gidilir. Oturum verisi korunur ve inceleme/aday eylemleri izin geri geldiğinde yeniden değerlendirilir. Native işlem üzerindeki geri hareketini sistem yönetir.
+Güncel 12 görünüm ve GoRouter yolları [NAVIGATION.md](NAVIGATION.md#route-envanteri) içinde tek yerde tutulur. Home/Geçmiş/Ayarlar ekran durumunu korur. Giriş, filtre, swipe, review ve sonuç sekme kabuğunun dışındadır.
 
 ```mermaid
 flowchart TD
-  Start([Açılış]) --> First{İlk kullanım?}
-  First -->|Evet| ONB[ONB]
-  ONB --> PER[PER]
-  First -->|Hayır| Gate{Erişim geçerli mi?}
-  Gate -->|Hayır| PER
-  Gate -->|Tam veya kısıtlı| HOM[HOM]
-  PER -->|Tam veya kısıtlı| HOM
-  PER -->|Reddedilmiş veya restricted| Access[İzin açıklaması ve sistem ayarları]
-  HOM -->|Yeni| FIL[FIL]
-  HOM -->|Devam| Resume{İzin ve öğeleri doğrula}
-  Resume -->|Geçerli| SWP[SWP]
-  Resume -->|Kayıtlı inceleme| REV[REV]
-  Resume -->|İzin kayıp| PER
-  FIL -->|Sonuç var| SWP
-  HOM --> HIS[HIS]
-  HOM --> SET[SET]
+  Start([Açılış]) --> Load[Başlangıç kayıtlarını oku]
+  Load --> Pending{Çözülmemiş işlem?}
+  Pending -->|Evet| RES[Salt okunur sonuç / recovery]
+  Pending -->|Hayır| First{Onboarding tamam mı?}
+  First -->|Hayır| ONB[Üç sayfa veya Atla]
+  ONB --> Gate{Erişim geçerli mi?}
+  First -->|Evet| Gate
+  Gate -->|Hayır| PER[İzin açıklaması]
+  PER -->|Kullanıcı ister| OSREAD[Sistem fotoğraf erişimi]
+  OSREAD --> Gate
+  PER -->|Şimdi değil| SET[Ayarlar sekmesi]
+  Gate -->|Tam veya limited| HOM[Ana Sayfa sekmesi]
+  HOM <--> HIS[Geçmiş sekmesi]
+  HOM <--> SET
+  HIS --> RES
+  SET -->|Erişimi yönet| PER
+  HOM -->|Yeni / Albümler / Tarih| FIL[Fotoğraf seçimi]
+  FIL -->|Geçerli kapsam| SWP[Swipe kararları]
+  HOM -->|Kayıtlı oturuma devam| Validate{Erişim / kayıt / öğe kontrolü}
+  Validate -->|Aktif / duraklatılmış| SWP
+  Validate -->|İnceleme| REV[Aday inceleme]
+  Validate -->|İşlem / recovery| RES
   SWP -->|İncele| REV
-  SWP -->|Duraklat| HOM
+  SWP -->|Kapat / geri| HOM
   REV -->|Geri| SWP
-  REV -->|Uygun aday| Confirm[REV-CONFIRM]
+  REV -->|Cursor kalmadıysa geri| HOM
+  REV -->|İşlem / recovery| RES
+  REV -->|Uygun aday| Confirm[Ayrı uygulama onayı]
   Confirm -->|Vazgeç| REV
-  Confirm -->|Açık onay| OS[OS-AUTH]
-  OS --> RES[RES]
-  HOM -->|Bekleyen işlem| RES
-  RES -->|Bitti| HOM
+  Confirm -->|Açık onay ve ürün kapısı| OSTRASH[Sistem yetkilendirmesi]
+  OSTRASH --> RES
+  RES --> HOM
 ```
 
 ## Karar ve sistem işlemi
 
-| Senaryo | Adımlar ve alternatif |
+| Senaryo | Uygulanan akış ve sınır |
 |---|---|
-| İlk kullanım ve sınırlı izin | ONB → PER. Nedeni açıkla ve kullanıcı eylemiyle sistem iznini aç. Limited erişimde yalnız seçili medya listelenir. Erişim genişletme desteği yoksa sistem ayarlarına yönlendir. Reddedilmiş erişimde otomatik tekrar istek gönderme. Restricted durumda yeniden istemek yerine kullanılabilir yolu açıkla. |
-| Normal temizleme | HOM → FIL → SWP. Stabil sırada sayfala. Sağ/Tut veya sol/Aday tek karar kaydeder. Görsel yükleme hatasında yeniden önizle veya atla. Kaldırılmış öğeyi adaylardan ayır. Çevrim dışı iCloud öğesini erişilemez olarak açıkla. |
-| Undo ve oturumu sürdürme | SWP’de son geçerli kararı geri al. Oturum duraklatıldığında cursor ve kararlar kaydedilir. HOM’daki Devam, erişimi ve sıradaki öğeyi doğrular. Kayıt hatasında son başarılı durum korunur ve kaydedilmemiş eylem başarılı gösterilmez. |
-| Favori / bilinmeyen favori | Favori varsayılan korunur. Taslak öneri olarak favori durumu bilinmeyen öğede Aday pasif ve neden görünür. Nihai istek öncesi nitelikler tekrar doğrulanır ve uygun olmayan öğe istekten çıkarılır. |
-| Review ve açık onay | REV’de aday adedini göster, tek öğeyi çıkar veya aday listesini iptal et. Sıfır adayla onay kapalı. REVIEW ve REV-CONFIRM aşamalarında sistem çağrısı yok. Açık uygulama onayı sonrasında yalnız bir OS-AUTH isteği. |
-| Sistem iptali ve sonuç | Sistem iptalini başarıdan ayır. Başarılı, iptal, hata ve UNKNOWN sayıları ayrı. Birden çok sonuç varsa partial özeti göster. Doğrulanmış sonuç sayısı ile varsa potansiyel alan tahmini ayrı. Doğrulanamayan öğe silindi olarak gösterilmez. |
-| Recovery | Kayıtlı işlem durumunu açılışta yükle. Yalnız durumun yeniden sorgulanması kullanılabilir. UNKNOWN durumunda sistem işlemi otomatik veya recovery üzerinden tekrar gönderilmez. Kalıcı silmeye geçilmez. |
-
-Android ve iOS aynı aday/inceleme/onay sözleşmesini paylaşır. OS-AUTH taslakta yalnız harici sistem adımıdır. Android sınırlı erişim ve iOS seçili fotoğraflar işletim sistemi yeteneklerine göre yönetilir. iOS/iCloud ve Android cihaz doğrulamaları kendi ENG kayıtlarında izlenir. [Teknik tasarım](../TECHNICAL_DESIGN.md)
+| İlk kullanım | Açılış kayıt/mevcut erişimi kontrol eder. Üç sayfa, Atla/Başlayalım; sistem izni kendiliğinden açılmaz. |
+| Denied / restricted | PER'de uygun istek/ayarlar/yenile. Şimdi değil Ayarlar'a gider; korunan route izin kapısını geçmez. |
+| Limited / seçim değişimi | Yalnız seçili medya; destekleniyorsa yönet. Dönüşte revizyon değişir, eski görsel/geç sonuç kabul edilmez. |
+| Filtre | Tümü/Albüm/Tarih → uygula → sayfalı önizleme. Albüm+tarih birleşebilir; Tümü temizler. Boş albüm seçimi tüm galeri değildir. |
+| Karar | Sağa/Sakla veya sola/Aday aynı engine/application yoludur: tek yerel kayıt, sıfır native taşıma. Decode/uygunluk korunur. |
+| Undo | Son uygun karar geri gelir; kayıt/geçişte ikinci eylem yok. Hatalı kayıt başarı gibi ilerlemez. |
+| Duraklat / devam | Kapat/geri cursor ve kararları saklar. Home'dan erişim/durum tekrar doğrulanır; yeni session yaratılmaz. |
+| Review | Tek adayı çıkar veya tümünü ayrı onayla iptal. Ayrıntı salt okunur. Uygun aday yoksa işlem kapalı. |
+| Çift onay | Ayrı uygulama dialogu, sonra açık onay ve mevcut ürün/platform kapılarıyla tek native istek. Geri/vazgeç istek değildir. |
+| Sonuç | Başarı/iptal/hata/kısmi/UNKNOWN ayrıdır. Boyut potansiyeldir; boş alan garantisi yoktur. Result salt okunurdur. |
+| Recovery | Açılışta öncelikli; yalnız önceki durum sorgulanır. UNKNOWN retry/kalıcı silme yolu açmaz. |
+| Geçmiş / ayarlar | Metadata listesi ve kilitli temizleme fotoğraf silmez. Tercih kaydı doğrulanmadan başarı sayılmaz. |
 
 ## Gereksinim izlenebilirliği
 
-| ID | Screen ID ve akış | Kritik durum | Doğrulama planı |
-|---|---|---|---|
-| FR-01 | ONB → PER → HOM | Limited, denied, restricted, revoked | İzin matrisi ve geri dönüş senaryosu |
-| FR-02 | FIL → SWP | Boş filtre, geç yükleme, eksik thumbnail | Desteklenen filtre kombinasyonları ve tekrar etmeyen sayfalar |
-| FR-03 | SWP | Sağ/sol, eşdeğer buton | Tek karar ve 0 native istek |
-| FR-04 | SWP → Undo | Son karar yok veya sistem işlemi başlamış | Tek kararın geri alınabildiğini doğrula |
-| FR-05 | REV | Aday yok ve aday çıkarma | Aday listesi ve sayı birlikte güncellenir |
-| FR-06 | REV-CONFIRM → OS-AUTH → RES | İptal, hata, partial, UNKNOWN | Açık çift onay ve sonuç matrisi |
-| FR-07 | HOM → SWP / REV / RES | Yarım oturum, izin iptali, DB hatası | Kesinti, kayıttan dönme, güvenli recovery |
-| FR-08 | SWP → REV | Favori ve bilinmeyen favori | Korunan öğe isteğe girmiyor |
-| FR-09 | RES → HIS | Bilinmeyen durum ve alan tahmini | Sayıların ve belirsizlik metninin tutarlılığı |
-| FR-10 | Tüm ekranlar | TR/EN, büyük yazı, renk dışı eylem | Yerleşim incelemesi, VoiceOver/TalkBack ve alternatif butonlar |
-| NFR-01 | ONB ve tüm veri akışı | Çevrim dışı, erişilemeyen fotoğraf | Fotoğraf yükleme yok ve hassas log denetimi |
-| NFR-02 | FIL ve SWP | Büyük albüm, hızlı gezinme | Sayfalama, sınırlı önbellek ve 60 FPS hedefi cihazda ölçülür |
-| NFR-03 | Tüm ana akışlar ve dağıtım | Beta derlemesi ve platform kabulü | Cihaz, signing ve mağaza politikası kontrolü ilgili yayın görevinde |
+| Gereksinim | Görünüm / kontrol | Kanıt türü |
+|---|---|---|
+| İzin / kapsam | ONB/PER, route gate, scope revision | Permission/router/application regresyonu; platform kabulü ayrı |
+| Filtre / paging | FIL, gerçek metadata, lazy önizleme | Filtre/read-scope/paging testleri, album golden |
+| Swipe / Undo | SWP, ortak gesture/button yolu | Eligibility/decode/animation lock/Undo regresyonları |
+| Aday | REV, çıkarma/iptal/zoom | Review/recovery-scope testleri, golden |
+| Güvenli işlem | Uygulama → OS → RES | Confirmation/native safe-trash testleri; golden native kanıt değildir |
+| Devam / recovery | HOM → SWP/REV/RES | Admission/persistence/UNKNOWN testleri |
+| Gerçek sonuç | RES/HIS | Kalıcı count/status/byte; sahte yüzde yok |
+| Tema / dil / yerleşim | Bütün görünümler | Tema/l10n/dar-büyük-yazı/golden; screen-reader cihaz kabulü ayrı |
+| Çevrimdışı / gizlilik | Yerel varlıklar ve portlar | Asset kaydı, hassas log/native gizlilik kontrolleri |
+
+Gerçek komutlar [test-evidence.md](../test-evidence.md); farklar ve NOT RUN/BLOCKED [raporda](UI_REDESIGN_REPORT.md). Eski tarayıcı prototip kontrolü yeni Flutter veya cihaz testi sayılmaz.

@@ -11,6 +11,8 @@ import 'package:gallery_cleaner/features/cleaning/application/recent_session.dar
 import 'package:gallery_cleaner/features/cleaning/domain/cleaning_session.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/session_repository.dart';
 import 'package:gallery_cleaner/features/gallery/domain/gallery_filter.dart';
+import 'package:gallery_cleaner/features/gallery/application/gallery_albums_provider.dart';
+import 'package:gallery_cleaner/features/gallery/domain/gallery_repository.dart';
 import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
 import 'package:gallery_cleaner/features/home/application/home_overview.dart';
@@ -52,6 +54,9 @@ class HomeHarness {
   int history = 0;
   int settings = 0;
   int access = 0;
+  int albumStarts = 0;
+  int dateStarts = 0;
+  List<GalleryAlbum> albums = const [];
   final resumed = <String>[];
   final viewed = <String>[];
 
@@ -63,6 +68,7 @@ class HomeHarness {
     bool dark = false,
     bool busy = false,
     bool settle = true,
+    bool hasBottomNavigation = false,
   }) async {
     container = ProviderContainer(
       overrides: [
@@ -72,6 +78,7 @@ class HomeHarness {
           reads++;
           return lookup(id);
         }),
+        galleryAlbumsProvider.overrideWith((ref) async => albums),
       ],
     );
     addTearDown(container.dispose);
@@ -100,6 +107,9 @@ class HomeHarness {
             onResume: resumed.add,
             onReadOnly: viewed.add,
             busy: busy,
+            onAlbums: () => albumStarts++,
+            onDate: () => dateStarts++,
+            hasBottomNavigation: hasBottomNavigation,
           ),
         ),
       ),
@@ -119,6 +129,50 @@ void main() {
   late HomeHarness h;
   setUp(() => h = HomeHarness());
 
+  testWidgets('archive uses the real aggregate count and supported shortcuts', (
+    tester,
+  ) async {
+    h.albums = const [
+      GalleryAlbum(
+        id: 'all-fixtures',
+        name: 'All',
+        assetCount: 12,
+        isAll: true,
+      ),
+      GalleryAlbum(
+        id: 'overlapping-fixtures',
+        name: 'Fixture album',
+        assetCount: 9,
+      ),
+    ];
+    await h.open(tester, hasBottomNavigation: true);
+    expect(find.text('12 photos'), findsOneWidget);
+    expect(find.text('21 photos'), findsNothing);
+    expect(find.text('Accessible photos'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-menu')), findsNothing);
+    await tester.ensureVisible(find.text('Albums'));
+    await tester.tap(find.text('Albums'));
+    await tester.ensureVisible(find.text('Date'));
+    await tester.tap(find.text('Date'));
+    expect([h.albumStarts, h.dateStarts], [1, 1]);
+    h.permissions.access = accessFor(PermissionState.denied);
+    await h.container.read(galleryPermissionProvider.notifier).refresh();
+    await tester.pumpAndSettle();
+    expect(find.text('12 photos'), findsNothing);
+    expect(find.text('Albums'), findsNothing);
+  });
+
+  testWidgets('album counts are not summed when an aggregate is unavailable', (
+    tester,
+  ) async {
+    h.albums = const [
+      GalleryAlbum(id: 'fixtures', name: 'Fixture album', assetCount: 9),
+    ];
+    await h.open(tester);
+    expect(find.text('9 photos'), findsNothing);
+    expect(find.text('Accessible photos'), findsNothing);
+  });
+
   testWidgets(
     'new home does not open session storage or invent gallery counts',
     (tester) async {
@@ -128,10 +182,10 @@ void main() {
       expect(find.text('Continue session'), findsNothing);
       expect(find.textContaining('photos in this session'), findsNothing);
       expect(
-        find.widgetWithText(FilledButton, 'Review photos'),
+        find.widgetWithText(FilledButton, 'Start cleaning'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Review photos'));
+      await tester.tap(find.text('Start cleaning'));
       expect(find.text('History'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('home-menu')));
       await tester.pumpAndSettle();
@@ -161,7 +215,7 @@ void main() {
         find.widgetWithText(FilledButton, 'Continue session'),
         findsOneWidget,
       );
-      expect(find.text('Review photos'), findsNothing);
+      expect(find.text('Start cleaning'), findsNothing);
       await tester.tap(find.text('Continue session'));
       expect(h.resumed, ['fixture-session']);
     },
@@ -191,7 +245,7 @@ void main() {
         find.widgetWithText(FilledButton, 'Continue session'),
         findsOneWidget,
       );
-      expect(find.text('Review photos'), findsNothing);
+      expect(find.text('Start cleaning'), findsNothing);
       expect(find.widgetWithText(TextButton, 'New session'), findsOneWidget);
       await tester.tap(find.text('New session'));
       await tester.pumpAndSettle();
@@ -216,7 +270,7 @@ void main() {
       expect(h.viewed, ['fixture-session']);
       expect(h.resumed, isEmpty);
       final start = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Review photos'),
+        find.widgetWithText(FilledButton, 'Start cleaning'),
       );
       expect(
         start.onPressed == null,
@@ -259,7 +313,7 @@ void main() {
     expect(
       tester
           .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Review photos'),
+            find.widgetWithText(FilledButton, 'Start cleaning'),
           )
           .onPressed,
       isNull,
@@ -308,7 +362,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Continue session'), findsNothing);
-    await tester.tap(find.text('Review photos'));
+    await tester.tap(find.text('Start cleaning'));
     expect(h.starts, 1);
   });
 
@@ -357,12 +411,12 @@ void main() {
       pending.complete(Success(position('fixture-session')));
       await tester.pumpAndSettle();
       expect(find.text('Paused session'), findsNothing);
-      expect(find.text('Review photos'), findsNothing);
+      expect(find.text('Start cleaning'), findsNothing);
       expect(
         find.textContaining('Photo access is unavailable.'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Photo access'));
+      await tester.tap(find.text('Access to your photos'));
       expect(h.access, 1);
       expect(h.permissions.requestCalls, 0);
     },
@@ -398,7 +452,7 @@ void main() {
     expect(
       tester
           .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Review photos'),
+            find.widgetWithText(FilledButton, 'Start cleaning'),
           )
           .onPressed,
       isNull,
@@ -411,7 +465,7 @@ void main() {
 
   testWidgets('busy card disables repeat activation and start', (tester) async {
     await h.open(tester, id: 'fixture-session', busy: true);
-    expect(find.text('Review photos'), findsNothing);
+    expect(find.text('Start cleaning'), findsNothing);
     expect(
       tester
           .widget<FilledButton>(

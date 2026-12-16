@@ -10,6 +10,7 @@ import 'package:gallery_cleaner/features/cleaning/application/recent_session.dar
 import 'package:gallery_cleaner/features/cleaning/application/session_preparation.dart';
 import 'package:gallery_cleaner/features/cleaning/session_providers.dart';
 import 'package:gallery_cleaner/features/gallery/domain/gallery_filter.dart';
+import 'package:gallery_cleaner/features/gallery/application/gallery_albums_provider.dart';
 import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_repository_providers.dart';
@@ -46,6 +47,8 @@ void main() {
             NativeDatabase.memory,
           ),
           galleryRepositoryProvider.overrideWithValue(gallery),
+          // This snapshot fixture intentionally forbids album enumeration.
+          galleryAlbumsProvider.overrideWith((ref) async => const []),
           galleryPermissionGatewayProvider.overrideWithValue(permission),
           initialAppLocationProvider.overrideWithValue('/home'),
         ],

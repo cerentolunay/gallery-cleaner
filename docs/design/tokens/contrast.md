@@ -54,3 +54,33 @@ sonra Android önizlemesi için hazırlanan 0.3 paletinde aynı çiftler yeniden
 | `focus / background` | 6,14:1 | 10,38:1 |
 | `outline / surface` | 4,28:1 | 6,17:1 |
 | `outline / background` | 4,15:1 | 6,73:1 |
+
+## 1.0 · Swiss Modern × Everyday Blue · 15 Aralık 2026
+
+Güncel token JSON yeniden hesaplandı. İlk 12 satır metin için 4,5:1,
+odak ve outline satırları kontrol sınırı için 3:1 eşiğini kullanır.
+`border` dekoratif ayırıcıdır; tek başına etkileşim sınırı değildir.
+
+| Rol / zemin | Açık | Koyu |
+|---|---:|---:|
+| `onSurface / background` | 13.43:1 | 15.68:1 |
+| `onSurface / surface` | 14.27:1 | 13.46:1 |
+| `onSurface / surfaceAlt` | 12.12:1 | 11.41:1 |
+| `muted / surface` | 5.42:1 | 7.38:1 |
+| `muted / surfaceAlt` | 4.60:1 | 6.26:1 |
+| `onPrimary / primary` | 6.05:1 | 7.94:1 |
+| `onPrimary / primaryPressed` | 8.72:1 | 10.44:1 |
+| `onKeep / keep` | 6.35:1 | 6.05:1 |
+| `onCandidate / candidate` | 5.67:1 | 5.11:1 |
+| `onError / error` | 5.67:1 | 5.11:1 |
+| `onWarning / warning` | 6.28:1 | 7.87:1 |
+| `onDisabled / disabled` | 4.60:1 | 6.26:1 |
+| `focus / surface` | 8.72:1 | 8.96:1 |
+| `focus / background` | 8.21:1 | 10.44:1 |
+| `outline / surface` | 3.38:1 | 3.88:1 |
+| `outline / background` | 3.19:1 | 4.52:1 |
+
+32/32 karşılaştırma PASS. Ölçüm token düzeyindedir; ekran okuyucu kabulü değildir.
+Swipe metadata ve düğmeler opak `photoBackdrop` panelindedir; fotoğrafın
+kendi kontrastına güvenilmez. Dekoratif splash fotoğrafı üstündeki marka
+opak arka plan bölgesine alınmıştır. Gerçek fotoğraf içeriği değiştirilmez.

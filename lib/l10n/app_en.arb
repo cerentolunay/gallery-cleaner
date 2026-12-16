@@ -24,7 +24,7 @@
   "settingsLanguage": "App language",
   "settingsTheme": "Appearance",
   "swpAction1": "Keep",
-  "swpAction2": "Mark for trash review",
+  "swpAction2": "Add candidate",
   "swpAction3": "Undo",
   "swipeGestureHelp": "Swipe left to mark for trash. Swipe right to keep.",
   "candidateHelp": "The photo stays in your library until you review and confirm moving it to trash.",
@@ -35,9 +35,9 @@
   "galleryLoading": "Loading photos",
   "galleryEmpty": "No photos to review",
   "galleryError": "Photos could not be loaded. Try again.",
-  "permissionTitle": "Photo access",
+  "permissionTitle": "Access to your photos",
   "permissionBody": "Allow access to choose an album and review photos. Your photos stay on your device.",
-  "permissionAction": "Request photo access",
+  "permissionAction": "Allow access",
   "permissionLimited": "Only the photos you selected are available.",
   "permissionDenied": "Photo access is off. You can grant access when you are ready.",
   "permissionSettings": "Open app settings",
@@ -84,14 +84,14 @@
       }
     }
   },
-  "welcomeTitle": "Review your photos",
+  "welcomeTitle": "Organize your photos. Make room for more.",
   "welcomeBody": "Your photos stay on your device. Review candidates before the system asks for confirmation.",
-  "homeTitle": "Gallery cleanup",
-  "homeStart": "Review photos",
+  "homeTitle": "Home",
+  "homeStart": "Start cleaning",
   "homeNewSession": "New session",
   "homeHistory": "History",
   "homeSettings": "Settings",
-  "filterTitle": "Photos to review",
+  "filterTitle": "Photo selection",
   "sessionTitle": "Review photo",
   "reviewTitle": "Review candidates",
   "resultTitle": "Session result",
@@ -184,7 +184,7 @@
       }
     }
   },
-  "homeIntro": "A little space, a clearer gallery.",
+  "homeIntro": "Your photo archive, ready.",
   "homeReady": "Choose an album or date range to start reviewing your photos.",
   "homeLoading": "Loading your session…",
   "homeLoadError": "The saved session could not be loaded. Try again.",
@@ -427,5 +427,77 @@
   "reviewError": "Candidates could not be updated. You can retry.",
   "reviewBlocked": "This session has an operation record. Candidates cannot be changed and no new operation can start.",
   "reviewPreviewError": "Preview unavailable.",
-  "reviewFinish": "Prepare selection"
+  "reviewFinish": "Prepare selection",
+  "brandTagline": "More space.\nMore memories.",
+  "welcomeSkip": "Skip",
+  "welcomeStart": "Let’s get started",
+  "welcomeOrganize": "Find the photos you no longer need, at your own pace.",
+  "welcomeSwipeTitle": "One swipe. Your choice.",
+  "welcomeSafeTitle": "You’re always in control.",
+  "welcomePage": "{current} of {total}",
+  "permissionNotNow": "Not now",
+  "permissionPrivacy": "Your privacy stays yours",
+  "permissionLocal": "Your photos stay on your device",
+  "permissionNecessary": "Only the access we need",
+  "homeGreeting": "Hello",
+  "homeArchiveTitle": "Your photo archive",
+  "homeArchiveBody": "Choose the photos you want to review. Your photos stay on this device.",
+  "homeQuickSelection": "Quick selection",
+  "homeAlbums": "Albums",
+  "homeRecentActivity": "Recent session",
+  "homeAccessiblePhotos": "Accessible photos",
+  "filterAll": "All",
+  "filterSelectionIntro": "Where would you like to start reviewing?",
+  "filterChooseAlbum": "Choose an album",
+  "photoCount": "{count, plural, =0{No photos} =1{1 photo} other{{count} photos}}",
+  "swipePhotoDetailsLabel": "Photo details",
+  "reviewPhotoDetails": "View photo",
+  "reviewCandidateHelp": "Check your photos. Remove any you want to keep.",
+  "resultTotal": "Photos in session",
+  "resultInspected": "Reviewed",
+  "resultKept": "Kept",
+  "resultCandidates": "Review candidates",
+  "resultUnreviewed": "Not reviewed",
+  "resultVerifiedTrash": "Verified moved to trash",
+  "resultCancelled": "Cancelled",
+  "resultFailed": "Failed",
+  "resultUnknown": "Unverified",
+  "resultNotRequested": "Not requested",
+  "resultPotentialSize": "Known potential size",
+  "resultCancelledTitle": "Operation cancelled",
+  "historyIntro": "Your sessions and verified outcomes on this device.",
+  "historyReviewed": "{count} photos reviewed",
+  "settingsPreferences": "Preferences",
+  "settingsManage": "Manage",
+  "settingsInformation": "Information",
+  "settingsAppData": "App data",
+  "settingsPrivacyTitle": "Privacy",
+  "settingsAbout": "About",
+  "settingsLicenses": "Open source licenses",
+  "settingsAboutBody": "Gallery Cleaner helps you review photos on your device. Swiping only records a choice. Moving photos to system trash requires explicit confirmation.",
+  "commonClose": "Close",
+  "@photoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@historyReviewed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@welcomePage": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -127,6 +127,8 @@ void main() {
           return galleryChannel.codec.encodeSuccessEnvelope(null);
         case 'getPermissionState':
           return galleryChannel.codec.encodeSuccessEnvelope(3); // Authorized.
+        case 'systemVersion':
+          return galleryChannel.codec.encodeSuccessEnvelope('36');
         case 'getAssetPathList':
           return _nativeFailureEnvelope();
         default:
@@ -143,7 +145,12 @@ void main() {
       expect(result, isA<Failed<List<GalleryAlbum>>>());
       expect((result as Failed).failure, Failure.galleryUnavailable);
     });
-    expect(methods, ['log', 'getPermissionState', 'getAssetPathList']);
+    expect(methods, [
+      'log',
+      'getPermissionState',
+      'systemVersion',
+      'getAssetPathList',
+    ]);
   });
 
   for (final method in ['requestTrash', 'reconcile']) {

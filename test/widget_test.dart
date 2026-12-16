@@ -12,7 +12,10 @@ void main() {
     final h = NavigationHarness();
     h.launch.snapshot = const LaunchSnapshot(welcomeCompleted: false);
     await h.open(tester);
-    expect(find.text('Review your photos'), findsOneWidget);
+    expect(
+      find.text('Organize your photos. Make room for more.'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Sample photos:'), findsNothing);
     expect(h.permissions.requestCalls, 0);
   });
@@ -22,7 +25,7 @@ void main() {
   ) async {
     final h = NavigationHarness();
     await h.open(tester);
-    expect(find.text('Gallery cleanup'), findsOneWidget);
+    expect(find.text('Your photo archive, ready.'), findsOneWidget);
     expect(h.permissions.checkCalls, greaterThan(0));
   });
 
@@ -30,7 +33,7 @@ void main() {
     final h = NavigationHarness();
     h.permissions.access = accessFor(PermissionState.denied);
     await h.open(tester);
-    expect(find.text('Photo access'), findsOneWidget);
+    expect(find.text('Access to your photos'), findsOneWidget);
     expect(h.permissions.requestCalls, 0);
   });
 }

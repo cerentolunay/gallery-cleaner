@@ -8,10 +8,21 @@ import 'media_ref.dart';
 import 'permission_state.dart';
 
 final class GalleryAlbum {
-  const GalleryAlbum({required this.id, required this.name});
+  const GalleryAlbum({
+    required this.id,
+    required this.name,
+    this.assetCount,
+    this.isAll = false,
+  });
 
   final String id;
   final String name;
+
+  /// Native image count for this permission scope; null means unavailable.
+  final int? assetCount;
+
+  /// Native aggregate collection. Album counts must never be summed as a total.
+  final bool isAll;
 }
 
 abstract interface class GalleryRepository {

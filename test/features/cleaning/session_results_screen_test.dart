@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gallery_cleaner/app/theme.dart';
@@ -9,6 +10,7 @@ import 'package:gallery_cleaner/features/cleaning/domain/cleaning_session.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/session_results_repository.dart';
 import 'package:gallery_cleaner/features/cleaning/presentation/history_screen.dart';
 import 'package:gallery_cleaner/features/cleaning/presentation/result_screen.dart';
+import 'package:gallery_cleaner/features/cleaning/presentation/widgets/session_history_tile.dart';
 import 'package:gallery_cleaner/features/cleaning/session_results_providers.dart';
 import 'package:gallery_cleaner/features/cleaning/trash_gateway_provider.dart';
 import 'package:gallery_cleaner/features/cleaning/trash_recovery_providers.dart';
@@ -17,21 +19,47 @@ import 'package:gallery_cleaner/features/gallery/gallery_repository_providers.da
 import 'package:gallery_cleaner/l10n/gallery_localizations.dart';
 
 void main() {
+  setUpAll(() async {
+    final loader = FontLoader('Inter')
+      ..addFont(rootBundle.load('assets/fonts/Inter-Regular.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/Inter-SemiBold.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/Inter-Bold.ttf'));
+    await loader.load();
+    await (FontLoader(
+      'MaterialIcons',
+    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+  });
+
   testWidgets(
     'result shows final decisions, separate outcomes and potential metadata bytes',
     (tester) async {
       final h = ResultsHarness();
       await h.open(tester);
+      final semantics = tester.ensureSemantics();
       expect(
-        find.text(h.l10n.resultDecisionCounts(10, 8, 2, 6, 2)),
+        find.bySemanticsLabel(h.l10n.resultDecisionCounts(10, 8, 2, 6, 2)),
         findsOneWidget,
       );
-      expect(find.text(h.l10n.trashCounts(2, 1, 1, 1, 1)), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(h.l10n.trashCounts(2, 1, 1, 1, 1)),
+        findsOneWidget,
+      );
+      for (final label in [
+        h.l10n.resultInspected,
+        h.l10n.resultKept,
+        h.l10n.resultVerifiedTrash,
+        h.l10n.resultCancelled,
+        h.l10n.resultFailed,
+        h.l10n.resultUnknown,
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
       expect(find.text(h.l10n.resultPotentialBytes(1234, 1)), findsOneWidget);
       expect(find.text(h.l10n.resultPotentialHelp), findsOneWidget);
       expect(find.text('fixture-private-session'), findsNothing);
       expect(find.byType(Image), findsNothing);
       expect(h.repository.clearCalls, 0);
+      semantics.dispose();
     },
   );
 
@@ -47,6 +75,113 @@ void main() {
     expect(h.repository.detailCalls, 2);
     expect(find.text(h.l10n.resultLoadError), findsNothing);
   });
+
+  testWidgets(
+    'result status follows verified, partial, cancelled and unknown evidence',
+    (tester) async {
+      for (final scenario in [
+        (
+          result: resultFixture(
+            status: CleaningSessionStatus.completed,
+            success: 6,
+            cancelled: 0,
+            failed: 0,
+            unknown: 0,
+            notRequested: 0,
+          ),
+          icon: Icons.check_rounded,
+          label: 'completed',
+        ),
+        (
+          result: resultFixture(unknown: 0),
+          icon: Icons.remove_circle_outline_rounded,
+          label: 'partial',
+        ),
+        (
+          result: resultFixture(
+            success: 0,
+            cancelled: 2,
+            failed: 0,
+            unknown: 0,
+          ),
+          icon: Icons.close_rounded,
+          label: 'cancelled',
+        ),
+        (
+          result: resultFixture(status: CleaningSessionStatus.completed),
+          icon: Icons.help_outline_rounded,
+          label: 'unknown',
+        ),
+      ]) {
+        final h = ResultsHarness();
+        h.repository.items
+          ..clear()
+          ..add(scenario.result);
+        await h.open(tester);
+        final label = switch (scenario.label) {
+          'completed' => h.l10n.resultCompleted,
+          'partial' => h.l10n.resultPartial,
+          'cancelled' => h.l10n.resultCancelledTitle,
+          _ => h.l10n.resultRecoveryRequired,
+        };
+        expect(find.text(label), findsOneWidget);
+        expect(find.byIcon(scenario.icon), findsOneWidget);
+        if (scenario.label == 'unknown') {
+          expect(find.byIcon(Icons.check_rounded), findsNothing);
+        }
+        expect(find.textContaining('fixture-private'), findsNothing);
+      }
+    },
+  );
+
+  testWidgets(
+    'unrecognized journal overrides completed status and keeps the uncertainty explanation',
+    (tester) async {
+      final h = ResultsHarness();
+      h.repository.items
+        ..clear()
+        ..add(
+          resultFixture(
+            status: CleaningSessionStatus.completed,
+            unknown: 0,
+            journalUnrecognized: true,
+          ),
+        );
+      await h.open(tester);
+      expect(find.text(h.l10n.resultRecoveryRequired), findsOneWidget);
+      expect(find.text(h.l10n.resultJournalUnrecognized), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'history preserves chronological rows and retries only local reads on error',
+    (tester) async {
+      final h = ResultsHarness();
+      h.repository.items.add(
+        resultFixture(
+          id: 'fixture-older',
+          updatedAt: DateTime.utc(2026, 12, 9),
+        ),
+      );
+      h.repository.failHistory = true;
+      await h.open(tester, history: true);
+      expect(find.text(h.l10n.resultLoadError), findsOneWidget);
+      h.repository.failHistory = false;
+      await h.tap(tester, h.l10n.commonRetry);
+      expect(find.byType(SessionHistoryTile), findsNWidgets(2));
+      expect(find.byType(Card), findsNothing);
+      final dates = [DateTime.utc(2026, 12, 10), DateTime.utc(2026, 12, 9)]
+          .map((date) => find.text(h.l10n.historySessionDate(date.toLocal())))
+          .toList();
+      expect(
+        tester.getTopLeft(dates.first).dy,
+        lessThan(tester.getTopLeft(dates.last).dy),
+      );
+      expect(h.repository.clearCalls, 0);
+      expect(h.repository.detailCalls, 0);
+    },
+  );
 
   testWidgets('empty history is explicit and cannot be cleared', (
     tester,
@@ -161,7 +296,9 @@ void main() {
       await h.open(tester, history: true);
       await h.tap(tester, h.l10n.historyMore);
       expect(h.repository.after.last, cursor);
-      expect(find.byType(SessionResultSummary), findsOneWidget);
+      expect(find.byType(SessionHistoryTile), findsOneWidget);
+      expect(find.byType(SessionResultSummary), findsNothing);
+      expect(find.byType(Card), findsNothing);
       await h.tap(tester, h.l10n.reviewPrevious);
       expect(h.repository.after.last, isNull);
     },
@@ -190,28 +327,99 @@ void main() {
       },
     );
   }
+
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('$mode result matches the reviewed design', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final h = ResultsHarness();
+      h.repository.items
+        ..clear()
+        ..add(
+          resultFixture(
+            status: CleaningSessionStatus.completed,
+            total: 8,
+            unreviewed: 0,
+            success: 6,
+            cancelled: 0,
+            failed: 0,
+            unknown: 0,
+            notRequested: 0,
+          ),
+        );
+      await h.open(tester, mode: mode);
+      await expectLater(
+        find.byType(ResultScreen),
+        matchesGoldenFile('goldens/result_${mode.name}.png'),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('populated chronological history matches the reviewed design', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final h = ResultsHarness();
+    h.repository.items.add(
+      resultFixture(
+        id: 'fixture-older',
+        status: CleaningSessionStatus.completed,
+        updatedAt: DateTime.utc(2026, 12, 9),
+        total: 8,
+        unreviewed: 0,
+        success: 6,
+        cancelled: 0,
+        failed: 0,
+        unknown: 0,
+        notRequested: 0,
+      ),
+    );
+    await h.open(tester, history: true);
+    await expectLater(
+      find.byType(HistoryScreen),
+      matchesGoldenFile('goldens/history_light.png'),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
 
-SessionResult resultFixture({String id = 'fixture-private-session'}) =>
-    SessionResult(
-      sessionId: id,
-      status: CleaningSessionStatus.partial,
-      createdAt: DateTime.utc(2026, 12, 9),
-      updatedAt: DateTime.utc(2026, 12, 10),
-      total: 10,
-      kept: 2,
-      candidates: 6,
-      unreviewed: 2,
-      success: 2,
-      cancelled: 1,
-      failed: 1,
-      unknown: 1,
-      notRequested: 1,
-      knownBytes: 1234,
-      unknownSizes: 1,
-      hasOperations: true,
-      journalUnrecognized: false,
-    );
+SessionResult resultFixture({
+  String id = 'fixture-private-session',
+  CleaningSessionStatus status = CleaningSessionStatus.partial,
+  DateTime? updatedAt,
+  int success = 2,
+  int cancelled = 1,
+  int failed = 1,
+  int unknown = 1,
+  int notRequested = 1,
+  int total = 10,
+  int unreviewed = 2,
+  bool journalUnrecognized = false,
+}) => SessionResult(
+  sessionId: id,
+  status: status,
+  createdAt: DateTime.utc(2026, 12, 9),
+  updatedAt: updatedAt ?? DateTime.utc(2026, 12, 10),
+  total: total,
+  kept: 2,
+  candidates: 6,
+  unreviewed: unreviewed,
+  success: success,
+  cancelled: cancelled,
+  failed: failed,
+  unknown: unknown,
+  notRequested: notRequested,
+  knownBytes: 1234,
+  unknownSizes: 1,
+  hasOperations: true,
+  journalUnrecognized: journalUnrecognized,
+);
 
 class ResultsHarness {
   ResultsHarness({this.blocked = false});
@@ -225,6 +433,7 @@ class ResultsHarness {
     bool history = false,
     String language = 'en',
     double scale = 1,
+    ThemeMode mode = ThemeMode.light,
   }) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
@@ -251,6 +460,8 @@ class ResultsHarness {
         container: container,
         child: MaterialApp(
           theme: GalleryTheme.light,
+          darkTheme: GalleryTheme.dark,
+          themeMode: mode,
           locale: Locale(language),
           localizationsDelegates: GalleryLocalizations.localizationsDelegates,
           supportedLocales: GalleryLocalizations.supportedLocales,
@@ -304,6 +515,7 @@ class ControlledResultsRepository implements SessionResultsRepository {
   final items = <SessionResult>[resultFixture()];
   int detailCalls = 0, clearCalls = 0;
   bool failDetail = false;
+  bool failHistory = false;
   final after = <SessionHistoryCursor?>[];
   Map<SessionHistoryCursor?, SessionHistoryPage>? pages;
   Future<Result<int>> Function()? onClear;
@@ -323,6 +535,7 @@ class ControlledResultsRepository implements SessionResultsRepository {
     int limit = 20,
   }) async {
     this.after.add(after);
+    if (failHistory) return const Failed(Failure.storageUnavailable);
     return Success(pages?[after] ?? SessionHistoryPage(items: items));
   }
 

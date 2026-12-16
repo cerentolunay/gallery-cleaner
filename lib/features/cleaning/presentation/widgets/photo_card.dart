@@ -8,6 +8,7 @@ import '../../../../l10n/gallery_localizations.dart';
 import '../../../../shared/widgets/gallery_components.dart';
 import '../../domain/swipe_decision.dart';
 import 'swipe_motion.dart';
+import 'swipe_action_button.dart';
 
 typedef PhotoDecision = Future<bool> Function(SwipeDecision decision);
 
@@ -23,12 +24,18 @@ class PhotoCard extends StatefulWidget {
     this.enabled = true,
     this.loading = false,
     this.aspectRatio = 1,
+    this.height,
+    this.centerAction,
+    this.onActivityChanged,
     super.key,
   });
   final Object identity;
   final Uint8List? bytes;
   final bool candidateAllowed, enabled, loading;
   final double aspectRatio;
+  final double? height;
+  final Widget? centerAction;
+  final ValueChanged<bool>? onActivityChanged;
   final PhotoDecision? onDecision;
   final VoidCallback onRetry;
   @override
@@ -127,10 +134,14 @@ class _PhotoCardState extends State<PhotoCard>
   Future<void> _return() async {
     if (_pending) return;
     setState(() => _pending = true);
+    widget.onActivityChanged?.call(true);
     try {
       await _animate(Offset.zero, 'snapBackMs');
     } finally {
-      if (mounted) setState(() => _pending = false);
+      if (mounted) {
+        setState(() => _pending = false);
+        widget.onActivityChanged?.call(false);
+      }
     }
   }
 
@@ -143,6 +154,7 @@ class _PhotoCardState extends State<PhotoCard>
       _pending = true;
       _failed = false;
     });
+    widget.onActivityChanged?.call(true);
     try {
       final exitX = (decision == SwipeDecision.keep ? 1 : -1) * _width * 1.2;
       final animated = await _animate(
@@ -173,7 +185,10 @@ class _PhotoCardState extends State<PhotoCard>
         await _animate(Offset.zero, 'snapBackMs');
       }
     } finally {
-      if (mounted) setState(() => _pending = false);
+      if (mounted) {
+        setState(() => _pending = false);
+        widget.onActivityChanged?.call(false);
+      }
     }
   }
 
@@ -260,7 +275,8 @@ class _PhotoCardState extends State<PhotoCard>
             final ratio = widget.aspectRatio.isFinite && widget.aspectRatio > 0
                 ? widget.aspectRatio
                 : 1;
-            final height = (_width / ratio).clamp(180.0, 440.0);
+            final height =
+                widget.height ?? (_width / ratio).clamp(180.0, 440.0);
             final surface = Semantics(
               customSemanticsActions: actions,
               child: GestureDetector(
@@ -318,7 +334,7 @@ class _PhotoCardState extends State<PhotoCard>
                     children: [
                       DecoratedBox(
                         decoration: BoxDecoration(
-                          color: GalleryPalette.of(context)['surfaceAlt'],
+                          color: GalleryPalette.of(context)['photoBackdrop'],
                           borderRadius: BorderRadius.circular(
                             GalleryLayout.cardRadius,
                           ),
@@ -381,6 +397,40 @@ class _PhotoCardState extends State<PhotoCard>
               ),
             );
           },
+        ),
+        const SizedBox(height: 20),
+        Row(
+          key: const ValueKey('swipe-actions'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: SwipeActionButton(
+                key: const ValueKey('swipe-candidate-action'),
+                label: l10n.swpAction2,
+                icon: Icons.delete_outline,
+                backgroundRole: 'error',
+                foregroundRole: 'onError',
+                onPressed: candidate
+                    ? () => _decide(SwipeDecision.candidate)
+                    : null,
+              ),
+            ),
+            if (widget.centerAction != null) ...[
+              const SizedBox(width: 8),
+              Expanded(child: widget.centerAction!),
+            ],
+            const SizedBox(width: 8),
+            Expanded(
+              child: SwipeActionButton(
+                key: const ValueKey('swipe-keep-action'),
+                label: l10n.swpAction1,
+                icon: Icons.check,
+                backgroundRole: 'keep',
+                foregroundRole: 'onKeep',
+                onPressed: keep ? () => _decide(SwipeDecision.keep) : null,
+              ),
+            ),
+          ],
         ),
         if (!widget.loading && (widget.bytes == null || _decodeFailed)) ...[
           SizedBox(height: GalleryLayout.controlGap),

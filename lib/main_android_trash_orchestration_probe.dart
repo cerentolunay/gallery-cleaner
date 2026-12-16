@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import 'shared/widgets/gallery_diagnostic_app.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart' as pm;
@@ -38,7 +40,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!kDebugMode || !Platform.isAndroid) {
     runApp(
-      const MaterialApp(
+      const GalleryDiagnosticApp(
         home: Scaffold(body: Center(child: Text('Android debug test hedefi.'))),
       ),
     );
@@ -89,7 +91,7 @@ Future<void> main() async {
         workLock: lock,
       ),
     );
-    final screen = MaterialApp(
+    final screen = GalleryDiagnosticApp(
       home: Eng21ProbeScreen(probe: probe, close: db.close),
     );
     runApp(
@@ -107,7 +109,7 @@ Future<void> main() async {
     );
   } catch (_) {
     runApp(
-      const MaterialApp(
+      const GalleryDiagnosticApp(
         home: Scaffold(
           body: Center(
             child: Text(

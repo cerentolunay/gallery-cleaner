@@ -186,16 +186,73 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      expect(find.widgetWithText(FilledButton, 'Keep'), findsNothing);
-      expect(
-        find.widgetWithText(FilledButton, 'Mark for trash review'),
-        findsNothing,
-      );
+      expect(find.text('Keep'), findsOneWidget);
+      expect(find.text('Add candidate'), findsOneWidget);
+      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
       await sendPhotoDecisionKey(tester, right: right);
       await tester.pumpAndSettle();
       expect(decisions, [right ? SwipeDecision.keep : SwipeDecision.candidate]);
     });
   }
+  for (final decision in SwipeDecision.values) {
+    testWidgets(
+      'labeled $decision action shares gesture and keyboard single flight',
+      (tester) async {
+        final pending = Completer<bool>();
+        callback = (value) {
+          decisions.add(value);
+          return pending.future;
+        };
+        await open(tester);
+        final action = find.byKey(
+          ValueKey(
+            decision == SwipeDecision.keep
+                ? 'swipe-keep-action'
+                : 'swipe-candidate-action',
+          ),
+        );
+        final button = find.descendant(
+          of: action,
+          matching: find.byType(IconButton),
+        );
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pump();
+        expect(
+          decisions,
+          isEmpty,
+          reason: 'Buttons use the same exit animation.',
+        );
+        await sendPhotoDecisionKey(tester);
+        await tester.pumpAndSettle();
+        expect(decisions, [decision]);
+        expect(tester.widget<IconButton>(button).onPressed, isNull);
+        await tester.drag(gesture, const Offset(-180, 0));
+        await tester.pump();
+        expect(decisions, [decision]);
+        pending.complete(true);
+        await tester.pumpAndSettle();
+        expect(tester.widget<IconButton>(button).onPressed, isNull);
+      },
+    );
+  }
+  testWidgets(
+    'favorite protection disables candidate button while keep remains available',
+    (tester) async {
+      candidate = false;
+      await open(tester);
+      IconButton button(String key) => tester.widget<IconButton>(
+        find.descendant(
+          of: find.byKey(ValueKey(key)),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(button('swipe-candidate-action').onPressed, isNull);
+      expect(button('swipe-keep-action').onPressed, isNotNull);
+      expect(decisions, isEmpty);
+    },
+  );
   testWidgets('short slow drag returns without recording a decision', (
     tester,
   ) async {

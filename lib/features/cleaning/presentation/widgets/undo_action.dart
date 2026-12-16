@@ -6,6 +6,7 @@ import '../../../../shared/widgets/gallery_components.dart';
 import '../../../gallery/gallery_permission_providers.dart';
 import '../../application/swipe_controller.dart';
 import '../../trash_recovery_providers.dart';
+import 'swipe_action_button.dart';
 
 /// Supplies the photo toolbar action and inline feedback for the same undo.
 class UndoAction extends ConsumerStatefulWidget {
@@ -14,12 +15,14 @@ class UndoAction extends ConsumerStatefulWidget {
     required this.builder,
     this.disabled = false,
     this.onUndone,
+    this.labeled = false,
     super.key,
   });
   final String sessionId;
   final Widget Function(Widget action, List<Widget> feedback) builder;
   final bool disabled;
   final VoidCallback? onUndone;
+  final bool labeled;
   @override
   ConsumerState<UndoAction> createState() => _UndoActionState();
 }
@@ -52,21 +55,29 @@ class _UndoActionState extends ConsumerState<UndoAction> {
         recovery.busy ||
         recovery.blocked;
     final ownUndo = state.undoSessionId == widget.sessionId;
+    final VoidCallback? onPressed =
+        widget.disabled ||
+            !access.canRead ||
+            state.busy ||
+            unresolved ||
+            target == null
+        ? null
+        : () => _run(
+            () => ref.read(swipeControllerProvider.notifier).undo(target),
+          );
     return widget.builder(
-      IconButton(
-        icon: const Icon(Icons.undo),
-        tooltip: l10n.swpAction3,
-        onPressed:
-            widget.disabled ||
-                !access.canRead ||
-                state.busy ||
-                unresolved ||
-                target == null
-            ? null
-            : () => _run(
-                () => ref.read(swipeControllerProvider.notifier).undo(target),
-              ),
-      ),
+      widget.labeled
+          ? SwipeActionButton(
+              label: l10n.swpAction3,
+              icon: Icons.undo,
+              compact: true,
+              onPressed: onPressed,
+            )
+          : IconButton(
+              icon: const Icon(Icons.undo),
+              tooltip: l10n.swpAction3,
+              onPressed: onPressed,
+            ),
       [
         if (latest.hasError && access.canRead) ...[
           GalleryNotice(

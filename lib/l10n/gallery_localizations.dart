@@ -248,7 +248,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @swpAction2.
   ///
   /// In en, this message translates to:
-  /// **'Mark for trash review'**
+  /// **'Add candidate'**
   String get swpAction2;
 
   /// No description provided for @swpAction3.
@@ -314,7 +314,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @permissionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Photo access'**
+  /// **'Access to your photos'**
   String get permissionTitle;
 
   /// No description provided for @permissionBody.
@@ -326,7 +326,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @permissionAction.
   ///
   /// In en, this message translates to:
-  /// **'Request photo access'**
+  /// **'Allow access'**
   String get permissionAction;
 
   /// No description provided for @permissionLimited.
@@ -416,7 +416,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Review your photos'**
+  /// **'Organize your photos. Make room for more.'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeBody.
@@ -428,13 +428,13 @@ abstract class GalleryLocalizations {
   /// No description provided for @homeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Gallery cleanup'**
+  /// **'Home'**
   String get homeTitle;
 
   /// No description provided for @homeStart.
   ///
   /// In en, this message translates to:
-  /// **'Review photos'**
+  /// **'Start cleaning'**
   String get homeStart;
 
   /// No description provided for @homeNewSession.
@@ -458,7 +458,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @filterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Photos to review'**
+  /// **'Photo selection'**
   String get filterTitle;
 
   /// No description provided for @sessionTitle.
@@ -812,7 +812,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @homeIntro.
   ///
   /// In en, this message translates to:
-  /// **'A little space, a clearer gallery.'**
+  /// **'Your photo archive, ready.'**
   String get homeIntro;
 
   /// No description provided for @homeReady.
@@ -1444,6 +1444,294 @@ abstract class GalleryLocalizations {
   /// In en, this message translates to:
   /// **'Prepare selection'**
   String get reviewFinish;
+
+  /// No description provided for @brandTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'More space.\nMore memories.'**
+  String get brandTagline;
+
+  /// No description provided for @welcomeSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get welcomeSkip;
+
+  /// No description provided for @welcomeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s get started'**
+  String get welcomeStart;
+
+  /// No description provided for @welcomeOrganize.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the photos you no longer need, at your own pace.'**
+  String get welcomeOrganize;
+
+  /// No description provided for @welcomeSwipeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One swipe. Your choice.'**
+  String get welcomeSwipeTitle;
+
+  /// No description provided for @welcomeSafeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re always in control.'**
+  String get welcomeSafeTitle;
+
+  /// No description provided for @welcomePage.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String welcomePage(int current, int total);
+
+  /// No description provided for @permissionNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get permissionNotNow;
+
+  /// No description provided for @permissionPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy stays yours'**
+  String get permissionPrivacy;
+
+  /// No description provided for @permissionLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos stay on your device'**
+  String get permissionLocal;
+
+  /// No description provided for @permissionNecessary.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the access we need'**
+  String get permissionNecessary;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get homeGreeting;
+
+  /// No description provided for @homeArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo archive'**
+  String get homeArchiveTitle;
+
+  /// No description provided for @homeArchiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the photos you want to review. Your photos stay on this device.'**
+  String get homeArchiveBody;
+
+  /// No description provided for @homeQuickSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick selection'**
+  String get homeQuickSelection;
+
+  /// No description provided for @homeAlbums.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get homeAlbums;
+
+  /// No description provided for @homeRecentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent session'**
+  String get homeRecentActivity;
+
+  /// No description provided for @homeAccessiblePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessible photos'**
+  String get homeAccessiblePhotos;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterSelectionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Where would you like to start reviewing?'**
+  String get filterSelectionIntro;
+
+  /// No description provided for @filterChooseAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an album'**
+  String get filterChooseAlbum;
+
+  /// No description provided for @photoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No photos} =1{1 photo} other{{count} photos}}'**
+  String photoCount(int count);
+
+  /// No description provided for @swipePhotoDetailsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo details'**
+  String get swipePhotoDetailsLabel;
+
+  /// No description provided for @reviewPhotoDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View photo'**
+  String get reviewPhotoDetails;
+
+  /// No description provided for @reviewCandidateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your photos. Remove any you want to keep.'**
+  String get reviewCandidateHelp;
+
+  /// No description provided for @resultTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos in session'**
+  String get resultTotal;
+
+  /// No description provided for @resultInspected.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get resultInspected;
+
+  /// No description provided for @resultKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get resultKept;
+
+  /// No description provided for @resultCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'Review candidates'**
+  String get resultCandidates;
+
+  /// No description provided for @resultUnreviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reviewed'**
+  String get resultUnreviewed;
+
+  /// No description provided for @resultVerifiedTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified moved to trash'**
+  String get resultVerifiedTrash;
+
+  /// No description provided for @resultCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get resultCancelled;
+
+  /// No description provided for @resultFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get resultFailed;
+
+  /// No description provided for @resultUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified'**
+  String get resultUnknown;
+
+  /// No description provided for @resultNotRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not requested'**
+  String get resultNotRequested;
+
+  /// No description provided for @resultPotentialSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Known potential size'**
+  String get resultPotentialSize;
+
+  /// No description provided for @resultCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation cancelled'**
+  String get resultCancelledTitle;
+
+  /// No description provided for @historyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sessions and verified outcomes on this device.'**
+  String get historyIntro;
+
+  /// No description provided for @historyReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos reviewed'**
+  String historyReviewed(int count);
+
+  /// No description provided for @settingsPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get settingsPreferences;
+
+  /// No description provided for @settingsManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get settingsManage;
+
+  /// No description provided for @settingsInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Information'**
+  String get settingsInformation;
+
+  /// No description provided for @settingsAppData.
+  ///
+  /// In en, this message translates to:
+  /// **'App data'**
+  String get settingsAppData;
+
+  /// No description provided for @settingsPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get settingsPrivacyTitle;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get settingsLicenses;
+
+  /// No description provided for @settingsAboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery Cleaner helps you review photos on your device. Swiping only records a choice. Moving photos to system trash requires explicit confirmation.'**
+  String get settingsAboutBody;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
 }
 
 class _GalleryLocalizationsDelegate

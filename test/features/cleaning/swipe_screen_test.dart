@@ -96,6 +96,7 @@ class Harness {
     double scale = 1,
     bool dark = false,
     bool trashInDoubt = false,
+    bool reduced = true,
   }) async {
     container = ProviderContainer(
       overrides: [
@@ -128,7 +129,7 @@ class Harness {
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
               textScaler: TextScaler.linear(scale),
-              disableAnimations: true,
+              disableAnimations: reduced,
             ),
             child: child!,
           ),
@@ -195,6 +196,65 @@ void main() {
       await swipePhoto(tester);
       await tester.pumpAndSettle();
       expect(h.decisions, [SwipeDecision.keep]);
+    },
+  );
+  testWidgets(
+    'actual capture date and known byte size are shown without invented metadata',
+    (tester) async {
+      final captured = DateTime.utc(2026, 12, 10, 8, 30);
+      h.gallery.resolved = Success(
+        MediaRef(
+          id: photoId,
+          width: 16,
+          height: 24,
+          capturedAt: captured,
+          bytes: 1500,
+          isFavorite: false,
+        ),
+      );
+      await h.open(tester);
+      final l = GalleryLocalizations.of(
+        tester.element(find.byType(SwipeScreen)),
+      );
+      expect(find.text(l.photoCaptureDate(captured.toLocal())), findsOneWidget);
+      expect(find.text(l.photoSizeEstimate('1.5 kB')), findsOneWidget);
+      expect(find.textContaining('private-fixture-album'), findsNothing);
+      expect(h.decisions, isEmpty);
+    },
+  );
+  testWidgets(
+    'button exit animation locks close, undo and review before persistence starts',
+    (tester) async {
+      await h.open(tester, reduced: false, settle: false);
+      for (
+        var frame = 0;
+        frame < 20 && find.byType(PhotoCard).evaluate().isEmpty;
+        frame++
+      ) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await h.decode(tester);
+      await tester.ensureVisible(find.byTooltip('Keep'));
+      await tester.tap(find.byTooltip('Keep'));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(h.decisions, isEmpty);
+      expect(
+        tester
+            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.close))
+            .onPressed,
+        isNull,
+      );
+      expect(
+        tester
+            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
+            .onPressed,
+        isNull,
+      );
+      await tester.binding.handlePopRoute();
+      expect(h.backs, 0);
+      await tester.pumpAndSettle();
+      expect(h.decisions, [SwipeDecision.keep]);
+      expect(tester.takeException(), isNull);
     },
   );
   for (final favorite in [true, null]) {
@@ -401,13 +461,18 @@ void main() {
             dark: dark,
             production: true,
           );
-          final back = find.byIcon(Icons.home_outlined);
+          final back = find.byIcon(Icons.close);
           final bar = find.byType(AppBar);
           expect(find.descendant(of: bar, matching: back), findsOneWidget);
           expect(
             find.descendant(of: bar, matching: find.byIcon(Icons.undo)),
-            findsOneWidget,
+            findsNothing,
+            reason: 'Undo is the center labeled control below the photo.',
           );
+          expect(find.byKey(const ValueKey('swipe-actions')), findsOneWidget);
+          expect(find.byIcon(Icons.undo), findsOneWidget);
+          expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+          expect(find.byIcon(Icons.check), findsOneWidget);
           await tester.drag(
             find.byType(Scrollable).first,
             const Offset(0, -300),

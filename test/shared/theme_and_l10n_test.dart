@@ -25,13 +25,17 @@ void main() {
       final pairs = [
         ('onSurface', 'surface'),
         ('onSurface', 'background'),
+        ('onSurface', 'surfaceAlt'),
         ('muted', 'background'),
+        ('muted', 'surface'),
+        ('muted', 'surfaceAlt'),
         ('onPrimary', 'primary'),
         ('onPrimary', 'primaryPressed'),
         ('onKeep', 'keep'),
         ('onCandidate', 'candidate'),
         ('onError', 'error'),
         ('onWarning', 'warning'),
+        ('onDisabled', 'disabled'),
       ];
       for (final (foreground, background) in pairs) {
         final a = palette[foreground].computeLuminance();
@@ -42,6 +46,14 @@ void main() {
           greaterThanOrEqualTo(4.5),
           reason: '$brightness $foreground/$background',
         );
+      }
+      for (final role in ['focus', 'outline']) {
+        for (final surface in ['surface', 'background']) {
+          final a = palette[role].computeLuminance();
+          final b = palette[surface].computeLuminance();
+          final ratio = ((a > b ? a : b) + 0.05) / ((a > b ? b : a) + 0.05);
+          expect(ratio, greaterThanOrEqualTo(3), reason: '$role/$surface');
+        }
       }
       expect(theme.scaffoldBackgroundColor, palette['background']);
       expect(theme.colorScheme.primary, palette['primary']);

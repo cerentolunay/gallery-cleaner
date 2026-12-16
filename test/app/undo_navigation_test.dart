@@ -37,9 +37,7 @@ void main() {
     expect(undo.commands.length, 1);
     expect(
       tester
-          .widget<IconButton>(
-            find.widgetWithIcon(IconButton, Icons.home_outlined),
-          )
+          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.close))
           .onPressed,
       isNull,
     );

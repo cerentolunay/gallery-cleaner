@@ -8,7 +8,7 @@ import '../../../shared/widgets/gallery_components.dart';
 import '../domain/session_results_repository.dart';
 import '../session_results_providers.dart';
 import '../trash_recovery_providers.dart';
-import 'result_screen.dart';
+import 'widgets/session_history_tile.dart';
 import 'widgets/trash_recovery_panel.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
@@ -40,6 +40,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        actionsOverflowButtonSpacing: GalleryLayout.controlGap,
         scrollable: true,
         title: Text(l10n.historyClearTitle),
         content: Text(l10n.historyClearBody),
@@ -90,11 +91,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final recovery = ref.watch(trashRecoveryControllerProvider);
     final disabled = _clearing || recovery.busy || recovery.blocked;
     return PopScope(
-      canPop: !_clearing,
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_clearing) widget.onBack();
+      },
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.historyTitle),
-          leading: BackButton(onPressed: _clearing ? null : widget.onBack),
+          automaticallyImplyLeading: false,
         ),
         body: SafeArea(
           child: Center(
@@ -104,49 +108,47 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 padding: EdgeInsets.all(GalleryLayout.inset),
                 children: [
                   const TrashRecoveryPanel(),
+                  Text(
+                    l10n.historyIntro,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: GalleryPalette.of(context)['muted'],
+                    ),
+                  ),
+                  SizedBox(height: GalleryLayout.gap),
                   if (history.isLoading)
                     Center(
                       child: GalleryLoadingIndicator(label: l10n.commonLoading),
                     )
-                  else if (history.hasError || page == null) ...[
-                    GalleryNotice(
-                      message: l10n.resultLoadError,
-                      kind: GalleryNoticeKind.error,
-                    ),
-                    GalleryAction(
-                      label: l10n.commonRetry,
-                      onPressed: _clearing
+                  else if (history.hasError || page == null)
+                    GalleryStateView(
+                      title: l10n.resultLoadError,
+                      icon: Icons.error_outline_rounded,
+                      compact: true,
+                      actionLabel: l10n.commonRetry,
+                      onAction: _clearing
                           ? null
                           : () => ref.invalidate(
                               sessionHistoryPageProvider(_after),
                             ),
-                    ),
-                  ] else ...[
-                    if (page.items.isEmpty) Text(l10n.historyEmpty),
-                    for (final item in page.items)
-                      Padding(
-                        padding: EdgeInsets.only(top: GalleryLayout.gap),
-                        child: Card(
-                          child: Padding(
-                            padding: EdgeInsets.all(GalleryLayout.inset),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                SessionResultSummary(result: item),
-                                SizedBox(height: GalleryLayout.controlGap),
-                                GalleryAction(
-                                  label: l10n.homeViewSession,
-                                  kind: GalleryActionKind.secondary,
-                                  onPressed: _clearing
-                                      ? null
-                                      : () =>
-                                            widget.onOpenResult(item.sessionId),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                    )
+                  else ...[
+                    if (page.items.isEmpty)
+                      GalleryStateView(
+                        title: l10n.historyEmpty,
+                        icon: Icons.history_rounded,
+                        compact: true,
                       ),
+                    for (var index = 0; index < page.items.length; index++) ...[
+                      if (index > 0) const Divider(height: 1),
+                      SessionHistoryTile(
+                        result: page.items[index],
+                        onOpen: _clearing
+                            ? null
+                            : () => widget.onOpenResult(
+                                page.items[index].sessionId,
+                              ),
+                      ),
+                    ],
                     if (_previous.isNotEmpty) ...[
                       SizedBox(height: GalleryLayout.gap),
                       GalleryAction(
@@ -196,11 +198,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     onPressed: disabled || page == null || page.items.isEmpty
                         ? null
                         : _clear,
-                  ),
-                  SizedBox(height: GalleryLayout.gap),
-                  GalleryAction(
-                    label: l10n.commonBack,
-                    onPressed: _clearing ? null : widget.onBack,
                   ),
                 ],
               ),
