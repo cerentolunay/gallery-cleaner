@@ -139,6 +139,7 @@ test/features/gallery/filter_screen_test.dart
 test/features/gallery/gallery_album_cover_provider_test.dart
 test/features/gallery/goldens/filter-album-dark.png
 test/features/gallery/goldens/filter-album-light.png
+test/features/gallery/paged_filter_test.dart
 test/features/home/goldens/home-dark.png
 test/features/home/goldens/home-light.png
 test/features/home/home_redesign_golden_test.dart
@@ -148,6 +149,7 @@ test/features/settings/goldens/settings_dark.png
 test/features/settings/goldens/settings_light.png
 test/features/settings/settings_screen_test.dart
 test/security/privacy_boundary_test.dart
+test/shared/gallery_components_test.dart
 test/shared/theme_and_l10n_test.dart
 test/widget_test.dart
 tools/generate_brand_assets.dart

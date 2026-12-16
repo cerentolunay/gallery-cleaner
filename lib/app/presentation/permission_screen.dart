@@ -165,13 +165,18 @@ class GalleryPermissionScreen extends ConsumerWidget {
                         kind: GalleryActionKind.secondary,
                       ),
                     ],
-                    if (!access.canRead)
+                    if (!access.canRead) ...[
+                      SizedBox(height: GalleryLayout.controlGap),
                       TextButton(
                         onPressed: access.actionInFlight ? null : onNotNow,
                         child: Text(l10n.permissionNotNow),
                       ),
+                    ],
+                    SizedBox(height: GalleryLayout.controlGap),
                     Wrap(
                       alignment: WrapAlignment.center,
+                      spacing: GalleryLayout.controlGap,
+                      runSpacing: GalleryLayout.controlGap,
                       children: [
                         if (access.canOpenSettings)
                           TextButton(

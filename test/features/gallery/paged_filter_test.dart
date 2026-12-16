@@ -215,6 +215,13 @@ void main() {
     await bottom(tester);
     expect(find.bySemanticsLabel('Photo 200'), findsOneWidget);
     await reachAction(tester, 'Reload from the beginning');
+    final loadMore = tester.getRect(
+      find.widgetWithText(FilledButton, 'Load more photos'),
+    );
+    final reload = tester.getRect(
+      find.widgetWithText(OutlinedButton, 'Reload from the beginning'),
+    );
+    expect(reload.top - loadMore.bottom, greaterThanOrEqualTo(8));
     await tester.tap(find.text('Reload from the beginning'));
     await tester.pumpAndSettle();
     await reach(tester, find.bySemanticsLabel('Photo 1'), step: 100);

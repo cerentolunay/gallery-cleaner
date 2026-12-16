@@ -8,12 +8,14 @@ import 'package:gallery_cleaner/features/cleaning/application/swipe_controller.d
 import 'package:gallery_cleaner/features/cleaning/domain/cleaning_session.dart';
 import 'package:gallery_cleaner/features/cleaning/domain/review_repository.dart';
 import 'package:gallery_cleaner/features/cleaning/presentation/review_screen.dart';
+import 'package:gallery_cleaner/features/cleaning/presentation/widgets/review_photo_tile.dart';
 import 'package:gallery_cleaner/features/cleaning/session_providers.dart';
 import 'package:gallery_cleaner/features/gallery/application/gallery_read_scope.dart';
 import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_repository_providers.dart';
 import 'package:gallery_cleaner/l10n/gallery_localizations.dart';
+import 'package:gallery_cleaner/shared/widgets/gallery_components.dart';
 import '../gallery/support/fake_gallery_permission_gateway.dart';
 import 'review_repository_test.dart'
     show seedReview, firstReview, reviewFixtureId;
@@ -181,6 +183,51 @@ void main() {
         expect(find.byType(Image), findsNothing);
         expect(h.snapshots, isEmpty);
         expect(h.permissions.requestCalls, 0);
+        expect(tester.takeException(), isNull);
+      } finally {
+        await h.close(tester);
+      }
+    },
+  );
+
+  testWidgets(
+    'compact missing-photo retry and remove targets remain separated',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final h = ReviewHarness();
+      try {
+        await h.open(tester, image, textScale: 1.4);
+        h.f.gallery.missing = true;
+        h.container.invalidate(galleryReadScopeProvider);
+        await h.idle(tester);
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('review-preview-0')),
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
+        final tile = find.byType(ReviewPhotoTile).first;
+        await tester.ensureVisible(tile);
+        await tester.pumpAndSettle();
+        final retry = find.descendant(
+          of: tile,
+          matching: find.widgetWithText(TextButton, h.l.commonRetry),
+        );
+        final remove = find.descendant(
+          of: tile,
+          matching: find.widgetWithText(TextButton, h.l.reviewRemove),
+        );
+        expect(
+          tester.getRect(remove).top - tester.getRect(retry).bottom,
+          greaterThanOrEqualTo(GalleryLayout.controlGap),
+        );
+        h.f.gallery.missing = false;
+        await tester.tap(retry);
+        await h.idle(tester);
+        expect(retry, findsNothing);
+        expect((await tester.runAsync(() => firstReview(h.f)))!.count, 3);
+        expect(await tester.runAsync(() => h.f.count('decision_event')), 3);
+        expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
         expect(tester.takeException(), isNull);
       } finally {
         await h.close(tester);
@@ -387,38 +434,88 @@ void main() {
     );
   }
 
-  testWidgets(
-    'real multi-page review advances and returns without showing previous page candidates',
-    (tester) async {
-      final h = ReviewHarness();
-      try {
-        await h.open(tester, image, count: 51);
-        final next = find.text(h.l.reviewNext);
-        await tester.scrollUntilVisible(
-          next,
-          2000,
-          maxScrolls: 40,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(next);
-        await h.idle(tester);
-        expect(find.text(h.l.reviewPhoto(51)), findsOneWidget);
-        expect(find.text(h.l.reviewPhoto(1)), findsNothing);
-        final previous = find.text(h.l.reviewPrevious);
-        await tester.scrollUntilVisible(
-          previous,
-          400,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(previous);
-        await h.idle(tester);
-        expect(find.text(h.l.reviewPhoto(1)), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      } finally {
-        await h.close(tester);
-      }
-    },
-  );
+  for (final language in ['tr', 'en']) {
+    testWidgets(
+      '$language compact multi-page review separates footer and confirmation actions',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final h = ReviewHarness();
+        try {
+          await h.open(
+            tester,
+            image,
+            language: language,
+            count: 101,
+            textScale: 1.4,
+          );
+          final prepare = tester.getRect(
+            find.widgetWithText(FilledButton, h.l.reviewPrepare),
+          );
+          final edit = tester.getRect(
+            find.widgetWithText(TextButton, h.l.reviewClear),
+          );
+          expect(
+            edit.top - prepare.bottom,
+            greaterThanOrEqualTo(GalleryLayout.controlGap),
+          );
+
+          final next = find.text(h.l.reviewNext);
+          await tester.scrollUntilVisible(
+            next,
+            2000,
+            maxScrolls: 40,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.tap(next);
+          await h.idle(tester);
+          await tester.scrollUntilVisible(
+            find.text(h.l.reviewPhoto(51)),
+            180,
+            scrollable: find.byType(Scrollable).first,
+          );
+          expect(find.text(h.l.reviewPhoto(51)), findsOneWidget);
+          expect(find.text(h.l.reviewPhoto(1)), findsNothing);
+          final previous = find.text(h.l.reviewPrevious);
+          await tester.scrollUntilVisible(
+            previous,
+            2000,
+            maxScrolls: 40,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.ensureVisible(
+            find.widgetWithText(GalleryAction, h.l.commonBack),
+          );
+          await tester.pumpAndSettle();
+          final footer = [
+            for (final label in [
+              h.l.reviewPrevious,
+              h.l.reviewNext,
+              h.l.commonBack,
+            ])
+              tester.getRect(find.widgetWithText(GalleryAction, label)),
+          ];
+          for (var i = 1; i < footer.length; i++) {
+            expect(
+              footer[i].top - footer[i - 1].bottom,
+              greaterThanOrEqualTo(GalleryLayout.controlGap),
+            );
+          }
+          await tester.tap(previous);
+          await h.idle(tester);
+          await tester.scrollUntilVisible(
+            find.text(h.l.reviewPhoto(1)),
+            180,
+            scrollable: find.byType(Scrollable).first,
+          );
+          expect(find.text(h.l.reviewPhoto(1)), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        } finally {
+          await h.close(tester);
+        }
+      },
+    );
+  }
 
   testWidgets(
     'finished review keeps review status and has no fabricated active cursor',

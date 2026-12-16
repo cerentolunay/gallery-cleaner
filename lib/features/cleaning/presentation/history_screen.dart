@@ -40,6 +40,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        actionsOverflowButtonSpacing: GalleryLayout.controlGap,
         scrollable: true,
         title: Text(l10n.historyClearTitle),
         content: Text(l10n.historyClearBody),

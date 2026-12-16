@@ -145,12 +145,14 @@ class ReviewPhotoTile extends ConsumerWidget {
               context,
             ).textTheme.bodySmall?.copyWith(color: colors['onWarning']),
           ),
-        if (missing || unavailable)
+        if (missing || unavailable) ...[
           TextButton(
             style: actionStyle,
             onPressed: enabled ? retry : null,
             child: Text(l.commonRetry),
           ),
+          SizedBox(height: GalleryLayout.controlGap),
+        ],
         TextButton(
           style: actionStyle,
           onPressed: enabled ? onRemove : null,

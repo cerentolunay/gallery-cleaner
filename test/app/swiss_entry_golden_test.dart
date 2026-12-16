@@ -147,6 +147,48 @@ void main() {
     expect(h.gateway.settingsCalls, 0);
   });
 
+  for (final (locale, width, scale) in [
+    ('tr', 390.0, 1.0),
+    ('en', 320.0, 2.0),
+  ]) {
+    testWidgets('$locale permission buttons keep separate touch areas', (
+      tester,
+    ) async {
+      final h = await _permission(
+        tester,
+        PermissionState.denied,
+        locale: locale,
+        size: Size(width, 844),
+        textScale: scale,
+      );
+      final l10n = GalleryLocalizations.of(
+        tester.element(find.byType(GalleryPermissionScreen)),
+      );
+      await tester.ensureVisible(find.text(l10n.permissionRefresh));
+      await tester.pumpAndSettle();
+      final request = tester.getRect(
+        find.widgetWithText(FilledButton, l10n.permissionAction),
+      );
+      Rect secondary(String label) =>
+          tester.getRect(find.widgetWithText(TextButton, label));
+      final notNow = secondary(l10n.permissionNotNow);
+      final settings = secondary(l10n.permissionSettings);
+      final refresh = secondary(l10n.permissionRefresh);
+      expect(notNow.top - request.bottom, greaterThanOrEqualTo(8));
+      expect(settings.top - notNow.bottom, greaterThanOrEqualTo(8));
+      final auxiliaryGap = (settings.top - refresh.top).abs() < .5
+          ? refresh.left - settings.right
+          : refresh.top - settings.bottom;
+      expect(auxiliaryGap, greaterThanOrEqualTo(8));
+      for (final rect in [request, notNow, settings, refresh]) {
+        expect(rect.height, greaterThanOrEqualTo(48));
+      }
+      expect(h.gateway.requestCalls, 0);
+      expect(h.gateway.settingsCalls, 0);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('only the access button requests permission', (tester) async {
     final h = await _permission(tester, PermissionState.denied);
     final l10n = GalleryLocalizations.of(

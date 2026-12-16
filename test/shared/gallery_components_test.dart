@@ -292,6 +292,8 @@ void main() {
   testWidgets('confirmation can cancel and confirm without native operations', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     var confirms = 0;
     var cancels = 0;
     await show(
@@ -306,6 +308,12 @@ void main() {
       locale: 'tr',
       scale: 2,
     );
+    final cancel = tester.getRect(find.byType(OutlinedButton));
+    final confirm = tester.getRect(find.byType(FilledButton));
+    final verticalGap = cancel.top > confirm.top
+        ? cancel.top - confirm.bottom
+        : confirm.top - cancel.bottom;
+    expect(verticalGap, greaterThanOrEqualTo(8));
     await tester.tap(find.text('Vazgeç'));
     expect(cancels, 1);
     expect(confirms, 0);

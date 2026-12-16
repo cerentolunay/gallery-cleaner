@@ -1629,3 +1629,48 @@ ve native açılış görünümü **BLOCKED** (Mac/Xcode yok). Android launcher/
 splash görselinin cihaz ekranında manuel incelenmesi **NOT RUN**; kaynak/golden
 ve paket kontrolü bu manuel kontrol diye raporlanmaz. Yeni Kotlin/native iş
 mantığı olmadığı için önceki 40 Kotlin ve 8 gizlilik testi tekrar çalıştırılmadı.
+
+## UI buton aralıkları ve main teslimi — 16 Aralık 2026
+
+PM, aynı `feature/ui-swiss-everyday-blue` dalında buton aralıklarının
+düzeltilmesini, PR açılmasını ve kontrollerden sonra main'e merge edilmesini
+açıkça istedi. Başlangıç `4b19007`; main tabanı `e516017`.
+
+Eksik boşluklar izin ekranındaki yardımcı eylemler, aday incelemesinin
+önceki/sonraki/geri ve hazırlama/düzenleme grupları, erişilemeyen adayın
+tekrar dene/çıkar çifti ve fotoğraf listesinin devam/yenileme grubunda giderildi.
+Onay, geçmiş temizleme ve ayar pencerelerinin alt alta geçen eylemleri de
+`GalleryLayout.controlGap` (8 dp) kullanır. Callback, enablement, izin,
+native onay ve UNKNOWN kilitleri değişmedi.
+
+| Kontrol / gerçek komut | Sonuç | Yerel kanıt (`build/redesign/`) |
+|---|---|---|
+| Düzeltme öncesi `flutter test --no-pub test/app/swiss_entry_golden_test.dart --plain-name 'buttons keep separate touch areas' --reporter expanded` | **0 PASS / 2 FAIL**, yetersiz boşluk yeniden üretildi | `button-spacing-before.log` |
+| Giriş + cleaning golden dosyalarında `flutter test --no-pub ... --update-goldens --reporter expanded` | **22/22 PASS**, beş ilgili PNG yenilendi; izin/Review görünümü incelendi | `button-spacing-goldens.log` |
+| İlk `flutter test --no-pub --reporter expanded` | **906 PASS / 3 FAIL**, yeni dar ekran fixture'ları lazy satır oluşturulmadan arandı | `button-spacing-full-tests.log` |
+| `flutter test --no-pub test/features/cleaning/review_screen_test.dart test/features/gallery/paged_filter_test.dart test/shared/gallery_components_test.dart --reporter expanded` | **39/39 PASS**, scroll adımları düzeltildi; boşluk/güvenlik beklentileri korundu | `button-spacing-focused-final.log` |
+| Son `flutter test --no-pub --reporter expanded` | **909/909 PASS**, 25 golden karşılaştırması dahil, 1 dk 32 sn | `button-spacing-full-final.log` |
+| `flutter analyze` | **PASS**, no issues, 17,1 sn | `button-spacing-analyze.log` |
+| `flutter build apk --debug --no-pub --target lib/main.dart` | **FAIL (ortam)**, Google Maven metadata bağlantısında PKIX/SSL sertifika zinciri hatası; sertifika denetimi kapatılmadı | `button-spacing-build.log` |
+| `gradlew.bat :app:assembleDebug --offline -Ptarget=lib/main.dart -Ptarget-platform=android-arm,android-arm64,android-x64 --no-daemon` | **PASS**, mevcut bağımlılık önbelleğiyle 57 sn; normal evrensel debug APK | `button-spacing-build-offline.log` |
+| `dart format --output=none --set-exit-if-changed lib test integration_test test_driver tools/generate_brand_assets.dart` | **PASS**, 282 dosya / 0 değişiklik | Terminal |
+| `dart tools/generate_design_tokens.dart --check` | **PASS** | Terminal |
+| `python -B -m unittest tools.test_audit_android_privacy -v` | **8/8 PASS** | Terminal |
+| Release manifest/backup/data-rules audit | **PASS**, Internet/forbidden permission 0 | `tools/audit_android_privacy.py` |
+
+Regresyonlar TR/EN, 320 px ve büyük yazı, aynı anda üç sayfalama düğmesi,
+minimum 48 dp izin hedefleri, eksik fotoğraf retry ve 200% dialog taşmasını
+gerçek widget dikdörtgenleriyle denetler. Testler yalnız sentetik fixture ve
+bellek SQLite kullanır. İlk hatalı koşular gizlenmedi; günlükler korunur.
+
+PowerShell'de Gradle `-P` argümanları bütünüyle tırnaklandı. Başarılı APK
+`build/redesign/gallery-cleaner-swiss-blue-debug.apk` ve standart
+`build/app/outputs/flutter-apk/app-debug.apk` konumlarına kaydedildi (176.195.064 byte).
+Paket kimliği `aapt` ile normal ürün olarak doğrulandı; preview/sandbox
+paketine dönüştürülmedi. Ağ sorunu için sertifika/truststore veya repo
+bağımlılık sürümü değiştirilmedi. Mevcut KGP/Gradle gelecek sürüm uyarıları sürer.
+
+Fiziksel Android'de bu ek aralık düzeltmesi **NOT RUN**; telefon APK'sı bu
+adımda değiştirilmedi. iOS/Mac/Xcode **BLOCKED**. Önceki cihaz kabul kayıtları
+bu yeni görsel değişikliğin cihaz testi olarak sunulmaz. GitHub CI/PR ve merge
+durumu ilgili PR kaydından doğrulanır; zorunlu başarısız kontrol atlanmaz.

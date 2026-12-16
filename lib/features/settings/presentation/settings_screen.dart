@@ -158,6 +158,7 @@ class SettingsScreen extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        actionsOverflowButtonSpacing: GalleryLayout.controlGap,
         scrollable: true,
         title: Text(title),
         content: Column(

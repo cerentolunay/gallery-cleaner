@@ -628,6 +628,7 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
         return padded(
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: GalleryLayout.controlGap,
             children: [
               if (page!.failure != null) ...[
                 GalleryNotice(
@@ -635,7 +636,6 @@ class _FilterBodyState extends ConsumerState<_FilterBody> {
                   kind: GalleryNoticeKind.error,
                   announce: true,
                 ),
-                gap,
               ],
               if (page.nextCursor != null)
                 GalleryAction(

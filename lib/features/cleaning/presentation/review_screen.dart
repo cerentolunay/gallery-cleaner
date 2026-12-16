@@ -410,6 +410,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: GalleryLayout.controlGap,
                     children: [
                       GalleryAction(
                         label: l.reviewPrepare,
@@ -520,6 +521,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                         sliver: SliverToBoxAdapter(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: GalleryLayout.controlGap,
                             children: [
                               if (_previous.isNotEmpty)
                                 GalleryAction(

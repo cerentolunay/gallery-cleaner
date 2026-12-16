@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- UI aralıkları: izin, aday inceleme/sayfalama, fotoğraf listesi ve erişilemeyen adayın tekrar deneme butonları ayrıldı. Dar ekranda alt alta geçen onay/ayar/geçmiş dialog butonlarına 8 dp boşluk eklendi; TR/EN büyük yazı regresyonları ve ilgili golden'lar güncellendi.
 - Marka: uygulama içi logo, Android adaptive/monochrome launcher ve açık/koyu native açılış işareti ortak dört fotoğraf yaprağı çizimine taşındı. iOS simge kataloğu ve native açılış görselleri yenilendi; Xcode doğrulaması BLOCKED. [Varlıklar ve üretim](docs/design/assets.md#logo-ve-native-simge-üretimi).
 - UI redesign: Swiss Modern × Everyday Blue, offline Inter, üç sayfalı tanıtım, durumunu koruyan Ana Sayfa/Geçmiş/Ayarlar sekmeleri ve bütün ürün ekranları yenilendi. Gerçek albüm adetleri, sınırlı kapak önizlemeleri ve erişilebilir swipe/aday kontrolleri eklendi; mevcut oturum/izin/recovery ve ürün taşıma kapısı korundu. [Tasarım ve doğrulama raporu](docs/design/UI_REDESIGN_REPORT.md).
 - ENG-19: Activity yenilemesini eşleşen native launch/pause sonrasına bağlayan tek kullanımlık debug hook; görünmeyen medya için salt okunur fixture kurtarma, yeni istekte tekrar içerik doğrulaması ve ayrı debug sandbox. UNKNOWN politikası/ürün kapısı korunur. [Kanıt](docs/eng19-lifecycle-recovery.md).

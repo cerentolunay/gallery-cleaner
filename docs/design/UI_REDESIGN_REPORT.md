@@ -160,3 +160,22 @@ Validate deterministic exports, 18 entry/export checks, analysis and both
 Android debug variants. Update the separate phone preview while preserving
 the original app and its pending records. iOS build remains blocked by Xcode.
 ```
+
+## Ek teslim: buton aralıkları — 16 Aralık 2026
+
+Aynı feature dalında izin yardımcı eylemleri, aday inceleme/sayfalama,
+erişilemeyen aday ve fotoğraf listesi eylemleri arasındaki eksik boşluklar
+tamamlandı. Onay/geçmiş/ayar pencerelerinde alt alta taşan butonlar da ortak
+8 dp aralığı kullanır. Beş ilgili golden yenilendi; TR/EN dar ekran ve büyük
+yazı regresyonları gerçek düğme konumlarını denetler.
+
+Son tam koşu **909/909 PASS**, odaklı regresyon grubu **39/39 PASS** ve
+gizlilik **8/8 PASS**. Analiz temiz; Android debug APK mevcut Gradle önbelleğiyle
+çevrimdışı derlendi (online deneme Google Maven SSL hatası aldı).
+İlk yeni testlerdeki üç lazy scroll varsayımı düzeltilip
+tam koşu tekrarlandı. [Komutlar, loglar ve platform sınırları](../test-evidence.md#ui-buton-aralıkları-ve-main-teslimi--16-aralık-2026).
+
+Bu ek istek UI/marka dalının tamamı için PR ve main merge yetkisini içerir;
+yayın, signing veya mağaza yüklemesi içermez. GitHub'ın gerçek PR/CI/merge
+kaydı teslim sonucunun kaynağıdır. iOS doğrulaması BLOCKED; bu ek değişiklikte
+fiziksel telefon görsel testi NOT RUN.

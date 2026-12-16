@@ -386,6 +386,7 @@ class GalleryConfirmation extends StatelessWidget {
   final VoidCallback onCancel;
   @override
   Widget build(BuildContext context) => AlertDialog(
+    actionsOverflowButtonSpacing: GalleryLayout.controlGap,
     scrollable: true,
     title: Text(title),
     content: Text(message),
