@@ -210,7 +210,7 @@ class _AppRouteScreenState extends ConsumerState<AppRouteScreen> {
     }
     if (widget.screen == AppScreen.home) {
       return HomeScreen(
-        hasBottomNavigation: true,
+        hasShellNavigation: true,
         onAlbums: () => _openFilter(PhotoSelectionTab.album),
         onDate: () => _openFilter(PhotoSelectionTab.date),
         onStart: _openFilter,

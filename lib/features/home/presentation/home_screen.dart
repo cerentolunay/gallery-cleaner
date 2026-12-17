@@ -30,7 +30,7 @@ class HomeScreen extends ConsumerWidget {
     this.onResumeSaved,
     this.onAlbums,
     this.onDate,
-    this.hasBottomNavigation = false,
+    this.hasShellNavigation = false,
     this.busy = false,
     super.key,
   });
@@ -43,7 +43,7 @@ class HomeScreen extends ConsumerWidget {
   final ValueChanged<String>? onResumeSaved;
   final VoidCallback? onAlbums;
   final VoidCallback? onDate;
-  final bool hasBottomNavigation;
+  final bool hasShellNavigation;
   final bool busy;
 
   @override
@@ -90,8 +90,87 @@ class HomeScreen extends ConsumerWidget {
       onPressed: callback,
       kind: secondary ? GalleryActionKind.secondary : GalleryActionKind.primary,
     );
+    final showMenu =
+        !hasShellNavigation ||
+        access.permission == PermissionState.limited ||
+        (access.canRead && onResumeSaved != null);
+    final menu = PopupMenuButton<_HomeItem>(
+      key: const ValueKey('home-menu'),
+      onSelected: (item) {
+        switch (item) {
+          case _HomeItem.history:
+            onHistory();
+          case _HomeItem.settings:
+            onSettings();
+          case _HomeItem.selection:
+            onPermission();
+          case _HomeItem.saved:
+            final resume = onResumeSaved;
+            if (resume == null) return;
+            showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              builder: (sheetContext) => FractionallySizedBox(
+                heightFactor: .85,
+                child: ListView(
+                  padding: EdgeInsets.all(GalleryLayout.inset),
+                  children: [
+                    SavedSessionsSection(
+                      onResume: (id) {
+                        Navigator.of(sheetContext).pop();
+                        resume(id);
+                      },
+                      excludeId: hint.id,
+                      disabled: busy || loading || hint.failed || blocked,
+                    ),
+                  ],
+                ),
+              ),
+            );
+        }
+      },
+      itemBuilder: (_) => [
+        if (!hasShellNavigation) ...[
+          PopupMenuItem(
+            value: _HomeItem.history,
+            child: Text(l10n.homeHistory),
+          ),
+          PopupMenuItem(
+            value: _HomeItem.settings,
+            child: Text(l10n.homeSettings),
+          ),
+        ],
+        if (access.permission == PermissionState.limited)
+          PopupMenuItem(
+            value: _HomeItem.selection,
+            child: Text(l10n.permissionSelection),
+          ),
+        if (access.canRead && onResumeSaved != null)
+          PopupMenuItem(
+            value: _HomeItem.saved,
+            child: Text(l10n.savedSessionsTitle),
+          ),
+      ],
+    );
+    final introduction = Semantics(
+      header: true,
+      child: Text(
+        l10n.homeIntro,
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+    );
     final children = <Widget>[
-      Text(l10n.homeIntro, style: Theme.of(context).textTheme.headlineSmall),
+      if (hasShellNavigation && showMenu)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: introduction),
+            menu,
+          ],
+        )
+      else
+        introduction,
       if (recovery.busy || (recovery.checked && recovery.blocked))
         const TrashRecoveryPanel(),
       if (!access.canRead) ...[
@@ -206,75 +285,13 @@ class HomeScreen extends ConsumerWidget {
       ],
     ];
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Text(l10n.homeTitle),
-        actions: [
-          if (!hasBottomNavigation ||
-              access.permission == PermissionState.limited ||
-              (access.canRead && onResumeSaved != null))
-            PopupMenuButton<_HomeItem>(
-              key: const ValueKey('home-menu'),
-              onSelected: (item) {
-                switch (item) {
-                  case _HomeItem.history:
-                    onHistory();
-                  case _HomeItem.settings:
-                    onSettings();
-                  case _HomeItem.selection:
-                    onPermission();
-                  case _HomeItem.saved:
-                    final resume = onResumeSaved;
-                    if (resume == null) return;
-                    showModalBottomSheet<void>(
-                      context: context,
-                      isScrollControlled: true,
-                      useSafeArea: true,
-                      builder: (sheetContext) => FractionallySizedBox(
-                        heightFactor: .85,
-                        child: ListView(
-                          padding: EdgeInsets.all(GalleryLayout.inset),
-                          children: [
-                            SavedSessionsSection(
-                              onResume: (id) {
-                                Navigator.of(sheetContext).pop();
-                                resume(id);
-                              },
-                              excludeId: hint.id,
-                              disabled:
-                                  busy || loading || hint.failed || blocked,
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                }
-              },
-              itemBuilder: (_) => [
-                if (!hasBottomNavigation) ...[
-                  PopupMenuItem(
-                    value: _HomeItem.history,
-                    child: Text(l10n.homeHistory),
-                  ),
-                  PopupMenuItem(
-                    value: _HomeItem.settings,
-                    child: Text(l10n.homeSettings),
-                  ),
-                ],
-                if (access.permission == PermissionState.limited)
-                  PopupMenuItem(
-                    value: _HomeItem.selection,
-                    child: Text(l10n.permissionSelection),
-                  ),
-                if (access.canRead && onResumeSaved != null)
-                  PopupMenuItem(
-                    value: _HomeItem.saved,
-                    child: Text(l10n.savedSessionsTitle),
-                  ),
-              ],
+      appBar: hasShellNavigation
+          ? null
+          : AppBar(
+              automaticallyImplyLeading: false,
+              title: Text(l10n.appTitle),
+              actions: [if (showMenu) menu],
             ),
-        ],
-      ),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,

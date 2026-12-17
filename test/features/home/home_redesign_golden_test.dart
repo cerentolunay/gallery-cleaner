@@ -39,7 +39,7 @@ void main() {
         tester,
         locale: 'tr',
         dark: dark,
-        hasBottomNavigation: true,
+        hasShellNavigation: true,
       );
       await expectLater(
         find.byType(HomeScreen),

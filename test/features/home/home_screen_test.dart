@@ -68,7 +68,7 @@ class HomeHarness {
     bool dark = false,
     bool busy = false,
     bool settle = true,
-    bool hasBottomNavigation = false,
+    bool hasShellNavigation = false,
   }) async {
     container = ProviderContainer(
       overrides: [
@@ -109,7 +109,7 @@ class HomeHarness {
             busy: busy,
             onAlbums: () => albumStarts++,
             onDate: () => dateStarts++,
-            hasBottomNavigation: hasBottomNavigation,
+            hasShellNavigation: hasShellNavigation,
           ),
         ),
       ),
@@ -129,6 +129,28 @@ void main() {
   late HomeHarness h;
   setUp(() => h = HomeHarness());
 
+  testWidgets('shell Home uses its intro without a duplicate page header', (
+    tester,
+  ) async {
+    await h.open(tester, hasShellNavigation: true);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text('Home'), findsNothing);
+  });
+
+  testWidgets('shell Home retains limited-photo controls beside its intro', (
+    tester,
+  ) async {
+    h.permissions.access = accessFor(PermissionState.limited);
+    await h.open(tester, hasShellNavigation: true);
+    await tester.tap(find.byKey(const ValueKey('home-menu')));
+    await tester.pumpAndSettle();
+    expect(find.text('History'), findsNothing);
+    expect(find.text('Settings'), findsNothing);
+    await tester.tap(find.text('Manage selected photos'));
+    await tester.pumpAndSettle();
+    expect(h.access, 1);
+  });
+
   testWidgets('archive uses the real aggregate count and supported shortcuts', (
     tester,
   ) async {
@@ -145,7 +167,7 @@ void main() {
         assetCount: 9,
       ),
     ];
-    await h.open(tester, hasBottomNavigation: true);
+    await h.open(tester, hasShellNavigation: true);
     expect(find.text('12 photos'), findsOneWidget);
     expect(find.text('21 photos'), findsNothing);
     expect(find.text('Accessible photos'), findsOneWidget);

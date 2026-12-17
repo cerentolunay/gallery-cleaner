@@ -19,37 +19,98 @@ void main() {
   setUp(() => h = NavigationHarness());
 
   testWidgets(
-    'bottom tabs retain Home state and leave task routes unobstructed',
+    'top navigation retains Home state and leaves task routes unobstructed',
     (tester) async {
       await h.open(tester);
       final router = h.router;
       final home = tester.element(find.byType(HomeScreen));
-      expect(find.byType(NavigationDestination), findsNWidgets(3));
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text('Settings'),
-        ),
-      );
+      final navigation = find.byKey(const ValueKey('top-navigation'));
+      expect(navigation, findsOneWidget);
+      expect(tester.getRect(navigation).bottom, lessThanOrEqualTo(64));
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.text('Home'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('navigation-settings')));
       await tester.pumpAndSettle();
       expect(h.path, '/settings');
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text('Home'),
-        ),
-      );
+      await tester.tap(find.byKey(const ValueKey('navigation-home')));
       await tester.pumpAndSettle();
       expect(tester.element(find.byType(HomeScreen)), same(home));
       expect(h.router, same(router));
       await tester.tap(find.text('Start cleaning'));
       await tester.pumpAndSettle();
       expect(h.path, '/filter');
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(navigation, findsNothing);
       expect(h.permissions.requestCalls, 0);
       expect(h.repository.forbiddenCalls, 0);
     },
   );
+
+  testWidgets('top navigation remains reachable at narrow large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await h.open(tester, locale: 'tr');
+    final navigation = find.byKey(const ValueKey('top-navigation'));
+    for (final destination in ['home', 'history', 'settings']) {
+      final button = find.byKey(ValueKey('navigation-$destination'));
+      expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
+      expect(
+        tester.getRect(button).bottom,
+        lessThanOrEqualTo(tester.getRect(navigation).bottom),
+      );
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+    expect(h.path, '/settings');
+    expect(h.permissions.requestCalls, 0);
+    expect(h.repository.forbiddenCalls, 0);
+  });
+
+  testWidgets('top navigation preserves branch scroll and selected state', (
+    tester,
+  ) async {
+    await h.open(tester, initial: '/settings');
+    final settingsScroll = find.descendant(
+      of: find.byType(Scaffold),
+      matching: find.byType(SingleChildScrollView),
+    );
+    await tester.drag(settingsScroll.first, const Offset(0, -180));
+    await tester.pumpAndSettle();
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: settingsScroll.first,
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+    final offset = position.pixels;
+    expect(offset, greaterThan(0));
+    await tester.tap(find.byKey(const ValueKey('navigation-history')));
+    await tester.pumpAndSettle();
+    expect(h.path, '/history');
+    await tester.tap(find.byKey(const ValueKey('navigation-settings')));
+    await tester.pumpAndSettle();
+    expect(position.pixels, offset);
+    final selected = tester.widget<Semantics>(
+      find
+          .ancestor(
+            of: find.byKey(const ValueKey('navigation-settings')),
+            matching: find.byType(Semantics),
+          )
+          .first,
+    );
+    expect(selected.properties.selected, isTrue);
+    await tester.tap(find.byKey(const ValueKey('navigation-settings')));
+    await tester.pumpAndSettle();
+    expect(position.pixels, offset);
+  });
 
   testWidgets(
     'first launch shows welcome; only explicit access action requests permission',
