@@ -26,7 +26,7 @@ class ReviewHarness {
   final permissions = FakeGalleryPermissionGateway()
     ..access = accessFor(PermissionState.authorized);
   late ProviderContainer container;
-  int backs = 0, clears = 0;
+  int backs = 0, clears = 0, exits = 0;
   late GalleryLocalizations l10n;
   Future<void> open(
     WidgetTester tester, {
@@ -34,7 +34,7 @@ class ReviewHarness {
     bool dark = false,
     double scale = 1,
     bool? favorite = false,
-    bool trashEnabled = false,
+    bool trashEnabled = true,
     TrashGateway? trash,
     TrashOperationRepository? operations,
   }) async {
@@ -74,6 +74,7 @@ class ReviewHarness {
             sessionId: 'decision-fixture-session',
             onBack: (_) => backs++,
             onCleared: () => clears++,
+            onExit: () => exits++,
           ),
         ),
       ),
@@ -113,7 +114,13 @@ class ReviewHarness {
     String label, {
     bool last = false,
   }) async {
-    final target = last ? find.text(label).last : find.text(label).first;
+    final matches = find.text(label);
+    for (var i = 0; i < 30 && matches.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -180));
+      await tester.pumpAndSettle();
+    }
+    expect(matches, findsWidgets, reason: 'Requested action must be visible');
+    final target = last ? matches.last : matches.first;
     await tester.ensureVisible(target);
     await tester.pumpAndSettle();
     await tester.tap(target);
@@ -130,7 +137,10 @@ void main() {
         await h.open(tester, language: language);
         final l = h.l10n;
         expect(find.text(l.reviewSummary(3, 300, 1)), findsOneWidget);
-        expect(find.text(l.reviewSizeHelp), findsOneWidget);
+        expect(find.textContaining(l.reviewSizeHelp), findsNothing);
+        await h.tap(tester, l.reviewDetailsTitle);
+        expect(find.textContaining(l.reviewSizeHelp), findsOneWidget);
+        await h.tap(tester, l.reviewDetailsTitle);
         await h.tap(tester, l.reviewRemove);
         expect(find.text(l.reviewSummary(2, 200, 1)), findsOneWidget);
         await h.tap(tester, l.reviewPrepare);
@@ -149,7 +159,7 @@ void main() {
                 find.widgetWithText(FilledButton, l.reviewSystemAction),
               )
               .onPressed,
-          isNull,
+          isNotNull,
         );
         await h.tap(tester, l.commonCancel);
         expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
@@ -204,7 +214,7 @@ void main() {
         expect(
           tester
               .widget<FilledButton>(
-                find.widgetWithText(FilledButton, h.l10n.reviewPrepare),
+                find.widgetWithText(FilledButton, h.l10n.reviewSystemAction),
               )
               .onPressed,
           isNull,
@@ -216,6 +226,56 @@ void main() {
       },
     );
   }
+  testWidgets(
+    'missing fixtures cannot advance from app confirmation to the platform',
+    (tester) async {
+      final h = ReviewHarness();
+      await h.open(tester);
+      h.f.gallery.missing = true;
+      await h.tap(tester, h.l10n.reviewPrepare);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.textContaining(h.l10n.reviewSelection(0, 0, 3)),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, h.l10n.reviewSystemAction),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
+      expect(h.f.gateway.snapshots.single.media, isEmpty);
+    },
+  );
+  testWidgets(
+    'unavailable transfer does not prepare a selection and save exit keeps the persisted review',
+    (tester) async {
+      final h = ReviewHarness();
+      await h.open(tester, trashEnabled: false);
+      final before = (await tester.runAsync(h.f.position))!.session;
+      final resolves = h.f.gallery.resolves;
+      expect(find.text(h.l10n.reviewNativeUnavailable), findsOneWidget);
+      expect(find.text(h.l10n.reviewPrepare), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
+      await h.tap(tester, h.l10n.reviewSaveExit);
+      expect(h.exits, 1);
+      expect(h.backs, 0);
+      expect(h.clears, 0);
+      expect(h.f.gateway.snapshots, isEmpty);
+      expect(h.f.gallery.resolves, resolves);
+      final after = (await tester.runAsync(h.f.position))!.session;
+      expect(after.status, before.status);
+      expect(after.cursor, before.cursor);
+      expect(after.revision, before.revision);
+      expect((await tester.runAsync(h.f.page))!.count, 3);
+      expect(await tester.runAsync(() => h.f.count('decision_event')), 3);
+      expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets(
     'permission loss while preview is pending hides photos and cannot reopen a dialog',
     (tester) async {

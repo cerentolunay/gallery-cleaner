@@ -377,6 +377,8 @@ class GalleryConfirmation extends StatelessWidget {
     required this.confirmLabel,
     required this.onConfirm,
     required this.onCancel,
+    this.detailsLabel,
+    this.details,
     super.key,
   });
   final String title;
@@ -384,12 +386,26 @@ class GalleryConfirmation extends StatelessWidget {
   final String confirmLabel;
   final VoidCallback? onConfirm;
   final VoidCallback onCancel;
+  final String? detailsLabel;
+  final String? details;
   @override
   Widget build(BuildContext context) => AlertDialog(
     actionsOverflowButtonSpacing: GalleryLayout.controlGap,
     scrollable: true,
     title: Text(title),
-    content: Text(message),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(message),
+        if (detailsLabel != null && details != null)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text(detailsLabel!),
+            children: [Text(details!)],
+          ),
+      ],
+    ),
     actions: [
       OutlinedButton(
         onPressed: onCancel,

@@ -27,6 +27,7 @@
   "swpAction2": "Add candidate",
   "swpAction3": "Undo",
   "swipeGestureHelp": "Swipe left to mark for trash. Swipe right to keep.",
+  "swipeReviewAction": "Finish and review",
   "candidateHelp": "The photo stays in your library until you review and confirm moving it to trash.",
   "favoriteExplanation": "This photo is a favorite. Swipe right to keep it.",
   "photoPreviewUnavailable": "Preview unavailable",
@@ -94,6 +95,11 @@
   "filterTitle": "Photo selection",
   "sessionTitle": "Review photo",
   "reviewTitle": "Review candidates",
+  "reviewConfirmTitle": "Move to trash?",
+  "reviewConfirmCount": "{count, plural, =0{No photos} one{1 photo} other{{count} photos}}",
+  "@reviewConfirmCount": {"placeholders": {"count": {"type": "int"}}},
+  "reviewDetailsTitle": "Good to know",
+  "reviewSaveExit": "Save and exit",
   "resultTitle": "Session result",
   "historyTitle": "History",
   "settingsTitle": "Settings",
@@ -233,7 +239,7 @@
   "reviewRemove": "Remove candidate",
   "reviewClear": "Cancel all candidates",
   "reviewClearTitle": "Remove all candidates?",
-  "reviewClearBody": "All candidates will be marked Keep. Your photos stay in the gallery.",
+  "reviewClearBody": "Your candidate list will be cleared. Your photos stay in the gallery.",
   "reviewClearConfirm": "Keep all candidates",
   "reviewBytesSummary": "Known size (estimated): {bytes} bytes. Unknown sizes: {unknown}.",
   "reviewPhotoLabel": "Photo {number}",
@@ -247,8 +253,8 @@
   "reviewEditError": "The list could not be changed. Refresh and try again.",
   "reviewPreparing": "Checking candidate access and favorite protection.",
   "reviewPrepareError": "Candidates could not be verified. Refresh the list and remove unavailable or protected photos.",
-  "reviewNativeUnavailable": "Moving to trash is not available in this version. Your photos stay in your library.",
-  "reviewSystemAction": "Continue to system confirmation",
+  "reviewNativeUnavailable": "Moving to trash is not available in this version. Your candidates are saved.",
+  "reviewSystemAction": "Confirm",
   "reviewAfterPhotos": "Review opens after all photo decisions in this session are complete.",
   "@reviewBytesSummary": {
     "placeholders": {
@@ -267,7 +273,7 @@
       }
     }
   },
-  "trashConfirmBody": "Each batch opens a separate system confirmation. Cancelling stops the remaining batches. Photos may also be affected on other devices using library sync.",
+  "trashConfirmBody": "Each batch needs system approval. Cancelling stops later batches. Synced devices may also be affected.",
   "trashExecuting": "Waiting for system confirmation and saving the result. Keep the app open.",
   "trashComplete": "All requested photos were verified as moved to system trash.",
   "trashPartial": "The operation stopped before all photos were moved. Cancelled, failed and unrequested photos remain candidates.",
@@ -410,7 +416,7 @@
     }
   },
   "reviewPrepare": "Move to trash",
-  "reviewSelection": "{count} eligible · {protected} protected · {missing} unavailable. System trash is not available yet.",
+  "reviewSelection": "{count} photos · {protected} protected · {missing} unavailable",
   "@reviewSelection": {
     "placeholders": {
       "count": {
@@ -452,7 +458,7 @@
   "photoCount": "{count, plural, =0{No photos} =1{1 photo} other{{count} photos}}",
   "swipePhotoDetailsLabel": "Photo details",
   "reviewPhotoDetails": "View photo",
-  "reviewCandidateHelp": "Check your photos. Remove any you want to keep.",
+  "reviewCandidateHelp": "Remove any you want to keep.",
   "resultTotal": "Photos in session",
   "resultInspected": "Reviewed",
   "resultKept": "Kept",

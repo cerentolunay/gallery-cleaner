@@ -98,6 +98,9 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
       'Swipe left to mark for trash. Swipe right to keep.';
 
   @override
+  String get swipeReviewAction => 'Finish and review';
+
+  @override
   String get candidateHelp =>
       'The photo stays in your library until you review and confirm moving it to trash.';
 
@@ -228,6 +231,27 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String get reviewTitle => 'Review candidates';
+
+  @override
+  String get reviewConfirmTitle => 'Move to trash?';
+
+  @override
+  String reviewConfirmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+      zero: 'No photos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewDetailsTitle => 'Good to know';
+
+  @override
+  String get reviewSaveExit => 'Save and exit';
 
   @override
   String get resultTitle => 'Session result';
@@ -550,7 +574,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String get reviewClearBody =>
-      'All candidates will be marked Keep. Your photos stay in the gallery.';
+      'Your candidate list will be cleared. Your photos stay in the gallery.';
 
   @override
   String get reviewClearConfirm => 'Keep all candidates';
@@ -604,10 +628,10 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String get reviewNativeUnavailable =>
-      'Moving to trash is not available in this version. Your photos stay in your library.';
+      'Moving to trash is not available in this version. Your candidates are saved.';
 
   @override
-  String get reviewSystemAction => 'Continue to system confirmation';
+  String get reviewSystemAction => 'Confirm';
 
   @override
   String get reviewAfterPhotos =>
@@ -615,7 +639,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String get trashConfirmBody =>
-      'Each batch opens a separate system confirmation. Cancelling stops the remaining batches. Photos may also be affected on other devices using library sync.';
+      'Each batch needs system approval. Cancelling stops later batches. Synced devices may also be affected.';
 
   @override
   String get trashExecuting =>
@@ -819,7 +843,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
 
   @override
   String reviewSelection(int count, int protected, int missing) {
-    return '$count eligible · $protected protected · $missing unavailable. System trash is not available yet.';
+    return '$count photos · $protected protected · $missing unavailable';
   }
 
   @override
@@ -921,8 +945,7 @@ class GalleryLocalizationsEn extends GalleryLocalizations {
   String get reviewPhotoDetails => 'View photo';
 
   @override
-  String get reviewCandidateHelp =>
-      'Check your photos. Remove any you want to keep.';
+  String get reviewCandidateHelp => 'Remove any you want to keep.';
 
   @override
   String get resultTotal => 'Photos in session';

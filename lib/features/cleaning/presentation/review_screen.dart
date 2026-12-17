@@ -23,12 +23,16 @@ class ReviewScreen extends ConsumerStatefulWidget {
     required this.sessionId,
     required this.onBack,
     required this.onCleared,
+    required this.onExit,
     this.onSnapshot,
     super.key,
   });
   final String sessionId;
   final void Function(CleaningSession) onBack;
   final VoidCallback onCleared;
+
+  /// Leave the saved review without clearing candidates or resuming the cursor.
+  final VoidCallback onExit;
   // Only isolated tests supply a fake continuation. Production has no gateway.
   final void Function(ReviewSelection)? onSnapshot;
   @override
@@ -141,7 +145,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   }
 
   Future<void> _prepare(ReviewPage page) async {
-    if (_preparing ||
+    if ((widget.onSnapshot == null &&
+            !ref.read(trashExecutionEnabledProvider)) ||
+        _preparing ||
         _previewOpen ||
         _confirming ||
         ref.read(swipeControllerProvider).busy ||
@@ -193,9 +199,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             final enabled = dialogRef.watch(trashExecutionEnabledProvider);
             final recovery = dialogRef.watch(trashRecoveryControllerProvider);
             return GalleryConfirmation(
-              title: l.reviewTitle,
+              title: l.reviewConfirmTitle,
               message:
-                  '${l.reviewSelection(selection.items.length, selection.protectedCount, selection.missingCount)}\n\n${l.trashPolicy}\n\n${enabled ? l.trashConfirmBody : l.reviewNativeUnavailable}',
+                  '${selection.protectedCount == 0 && selection.missingCount == 0 ? l.reviewConfirmCount(selection.items.length) : l.reviewSelection(selection.items.length, selection.protectedCount, selection.missingCount)}\n\n${l.trashConfirmBody}',
+              detailsLabel: l.reviewDetailsTitle,
+              details: '${l.trashPolicy}\n\n${l.trashRetention}',
               confirmLabel: widget.onSnapshot != null
                   ? l.reviewFinish
                   : l.reviewSystemAction,
@@ -262,6 +270,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         ? asyncPage.asData?.value
         : null;
     final write = ref.watch(swipeControllerProvider);
+    final canPrepare =
+        widget.onSnapshot != null || ref.watch(trashExecutionEnabledProvider);
     final busy = _preparing || _previewOpen || _confirming || write.busy;
     final backLocked =
         busy ||
@@ -338,7 +348,22 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           l.reviewSummary(page.count, page.knownBytes, page.unknownSizes),
           style: Theme.of(context).textTheme.bodySmall,
         ),
-        Text(l.reviewSizeHelp, style: Theme.of(context).textTheme.bodySmall),
+        ExpansionTile(
+          key: const ValueKey('review-details'),
+          tilePadding: EdgeInsets.zero,
+          title: Text(l.reviewDetailsTitle),
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                '${l.reviewSizeHelp}\n\n${l.trashPolicy}\n\n${l.trashRetention}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ),
+        if (!canPrepare && page.count > 0)
+          GalleryNotice(message: l.reviewNativeUnavailable),
         if (page.blocked)
           GalleryNotice(
             message: l.reviewBlocked,
@@ -412,12 +437,20 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: GalleryLayout.controlGap,
                     children: [
+                      if (canPrepare)
+                        GalleryAction(
+                          label: l.reviewPrepare,
+                          busy: _preparing,
+                          onPressed: locked || page.count == 0
+                              ? null
+                              : () => _prepare(page),
+                        ),
                       GalleryAction(
-                        label: l.reviewPrepare,
-                        busy: _preparing,
-                        onPressed: locked || page.count == 0
-                            ? null
-                            : () => _prepare(page),
+                        label: l.reviewSaveExit,
+                        kind: canPrepare
+                            ? GalleryActionKind.secondary
+                            : GalleryActionKind.primary,
+                        onPressed: backLocked ? null : widget.onExit,
                       ),
                       TextButton(
                         onPressed: locked || page.count == 0

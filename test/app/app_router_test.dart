@@ -466,25 +466,19 @@ void main() {
   });
 
   testWidgets(
-    'confirmation preview cannot submit an operation and can cancel',
+    'unavailable trash offers a saved exit without a dead-end confirmation',
     (tester) async {
       h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
       await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
-      await tester.tap(find.text('Move to trash'));
+      expect(find.text('Move to trash'), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.textContaining('Your candidates are saved.'), findsOneWidget);
+      await tester.tap(find.text('Save and exit'));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(
-        find.textContaining('System trash is not available yet.'),
-        findsOneWidget,
-      );
-      final button = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Continue to system confirmation'),
-      );
-      expect(button.onPressed, isNull);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(h.path, '/session/a/review');
+      expect(h.path, '/home');
+      expect(h.repository.sessions['a']!.status, CleaningSessionStatus.review);
       expect(h.repository.pauseCalls, 0);
+      expect(h.repository.forbiddenCalls, 0);
     },
   );
 
@@ -619,13 +613,12 @@ void main() {
     expect(h.repository.loadCalls, 0);
   });
 
-  testWidgets('revocation closes a confirmation preview and cannot submit it', (
+  testWidgets('revocation closes review without presenting a trash action', (
     tester,
   ) async {
     h.repository.sessions['a'] = session('a', CleaningSessionStatus.review);
     await h.open(tester, initial: '/session/a/review', reviewCandidate: true);
-    await tester.tap(find.text('Move to trash'));
-    await tester.pumpAndSettle();
+    expect(find.text('Move to trash'), findsNothing);
     h.permissions.access = accessFor(PermissionState.denied);
     await h.container.read(galleryPermissionProvider.notifier).refresh();
     await tester.pumpAndSettle();

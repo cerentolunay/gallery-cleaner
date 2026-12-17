@@ -669,36 +669,35 @@ void main() {
   );
 
   testWidgets(
-    'the real production gate keeps a confirmed fixture selection unavailable',
+    'the closed production gate saves review for later without a dead-end confirmation',
     (tester) async {
       final app = await fixture(tester);
       try {
         await app.open(tester, enableSyntheticTrash: false);
-        await app.reachReview(tester);
+        final id = await app.reachReview(tester);
         expect(app.scope.read(trashExecutionEnabledProvider), isFalse);
-        await app.tap(tester, app.strings(tester).reviewPrepare);
-        await _until(
-          tester,
-          () => find.byType(AlertDialog).evaluate().isNotEmpty,
-          'Production-gated review did not show its app confirmation',
-        );
+        final before = (await tester.runAsync(
+          () => app.database.select(app.database.cleaningSessions).getSingle(),
+        ))!;
+        final candidateIds =
+            (await tester.runAsync(
+                  () => app.database.select(app.database.sessionItems).get(),
+                ))!
+                .where((row) => row.decision == 'candidate')
+                .map((row) => row.mediaId)
+                .toSet();
         expect(
-          find.textContaining(app.strings(tester).reviewNativeUnavailable),
+          find.text(app.strings(tester).reviewNativeUnavailable),
           findsOneWidget,
         );
-        final action = find.widgetWithText(
-          FilledButton,
-          app.strings(tester).reviewSystemAction,
-        );
-        expect(tester.widget<FilledButton>(action).onPressed, isNull);
-        await tester.tap(action, warnIfMissed: false);
-        await tester.pump();
-        expect(find.byType(AlertDialog), findsOneWidget);
-        await app.tap(tester, app.strings(tester).commonCancel);
+        expect(find.text(app.strings(tester).reviewPrepare), findsNothing);
+        expect(find.text(app.strings(tester).reviewSystemAction), findsNothing);
+        expect(find.byType(AlertDialog), findsNothing);
+        await app.tap(tester, app.strings(tester).reviewSaveExit);
         await _until(
           tester,
-          () => find.byType(AlertDialog).evaluate().isEmpty,
-          'Production-gated app confirmation did not close',
+          () => app.path == '/home',
+          'Save and exit did not return to Home',
         );
         expect(app.trash.capabilitiesCalls, 0);
         expect(app.trash.requests, isEmpty);
@@ -718,14 +717,29 @@ void main() {
                 .length,
             5,
           );
+          final after = await app.database
+              .select(app.database.cleaningSessions)
+              .getSingle();
+          expect(after.status, 'review');
+          expect(after.cursor, before.cursor);
+          expect(after.revision, before.revision);
           expect(
-            (await app.database
-                    .select(app.database.cleaningSessions)
-                    .getSingle())
-                .status,
-            'review',
+            (await app.database.select(app.database.sessionItems).get())
+                .where((row) => row.decision == 'candidate')
+                .map((row) => row.mediaId)
+                .toSet(),
+            candidateIds,
           );
         });
+        await app.tap(tester, app.strings(tester).sessionResume);
+        await _until(
+          tester,
+          () => app.path == '/session/$id/review',
+          'Saved review did not resume',
+        );
+        expect(find.byType(ReviewScreen), findsOneWidget);
+        expect(find.text(app.strings(tester).reviewPrepare), findsNothing);
+        expect(app.trash.requests, isEmpty);
         expect(tester.takeException(), isNull);
       } finally {
         await app.close(tester);

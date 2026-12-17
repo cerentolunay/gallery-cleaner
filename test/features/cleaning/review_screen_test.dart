@@ -10,6 +10,7 @@ import 'package:gallery_cleaner/features/cleaning/domain/review_repository.dart'
 import 'package:gallery_cleaner/features/cleaning/presentation/review_screen.dart';
 import 'package:gallery_cleaner/features/cleaning/presentation/widgets/review_photo_tile.dart';
 import 'package:gallery_cleaner/features/cleaning/session_providers.dart';
+import 'package:gallery_cleaner/features/cleaning/trash_execution_providers.dart';
 import 'package:gallery_cleaner/features/gallery/application/gallery_read_scope.dart';
 import 'package:gallery_cleaner/features/gallery/domain/permission_state.dart';
 import 'package:gallery_cleaner/features/gallery/gallery_permission_providers.dart';
@@ -30,12 +31,14 @@ class ReviewHarness {
   final snapshots = <ReviewSelection>[];
   final backs = <CleaningSession>[];
   int clears = 0;
+  int exits = 0;
   late GalleryLocalizations l;
   Future<void> open(
     WidgetTester tester,
     Uint8List image, {
     String language = 'en',
     bool fake = true,
+    bool trashEnabled = false,
     int count = 3,
     bool dark = false,
     bool reduceMotion = true,
@@ -49,6 +52,7 @@ class ReviewHarness {
         sessionRepositoryProvider.overrideWithValue(f.sessions),
         galleryRepositoryProvider.overrideWithValue(f.gallery),
         galleryPermissionGatewayProvider.overrideWithValue(permissions),
+        trashExecutionEnabledProvider.overrideWithValue(trashEnabled),
       ],
     );
     await container.read(galleryPermissionProvider.notifier).refresh();
@@ -56,6 +60,7 @@ class ReviewHarness {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
+          debugShowCheckedModeBanner: false,
           theme: dark ? GalleryTheme.dark : GalleryTheme.light,
           locale: Locale(language),
           localizationsDelegates: GalleryLocalizations.localizationsDelegates,
@@ -71,6 +76,7 @@ class ReviewHarness {
             sessionId: reviewFixtureId,
             onBack: backs.add,
             onCleared: () => clears++,
+            onExit: () => exits++,
             onSnapshot: fake ? snapshots.add : null,
           ),
         ),
@@ -98,7 +104,13 @@ class ReviewHarness {
     String label, {
     bool last = false,
   }) async {
-    final target = last ? find.text(label).last : find.text(label).first;
+    final matches = find.text(label);
+    for (var i = 0; i < 30 && matches.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -180));
+      await tester.pumpAndSettle();
+    }
+    expect(matches, findsWidgets, reason: 'Requested action must be visible');
+    final target = last ? matches.last : matches.first;
     await tester.ensureVisible(target);
     await tester.pumpAndSettle();
     await tester.tap(target);
@@ -124,9 +136,8 @@ void main() {
           await h.open(tester, image, language: language);
           final page = await tester.runAsync(() => firstReview(h.f));
           final removed = page!.items.first.media.id;
-          final remove = find.text(h.l.reviewRemove).first;
           await tester.scrollUntilVisible(
-            remove,
+            find.byKey(const ValueKey('review-preview-0')),
             180,
             scrollable: find.byType(Scrollable).first,
           );
@@ -135,6 +146,17 @@ void main() {
           expect(await tester.runAsync(() => h.f.count('decision_event')), 4);
           await h.tap(tester, h.l.reviewPrepare);
           expect(find.byType(AlertDialog), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.text(h.l.reviewConfirmTitle),
+            ),
+            findsOneWidget,
+          );
+          expect(h.l.reviewConfirmTitle, isNot(h.l.reviewTitle));
+          expect(find.textContaining(h.l.trashPolicy), findsNothing);
+          await h.tap(tester, h.l.reviewDetailsTitle, last: true);
+          expect(find.textContaining(h.l.trashPolicy), findsOneWidget);
           await h.tap(tester, h.l.reviewFinish);
           expect(h.snapshots.single.items.length, 2);
           expect(h.snapshots.single.items.any((e) => e.id == removed), isFalse);
@@ -158,7 +180,11 @@ void main() {
         final first = find.byKey(const ValueKey('review-preview-0'));
         final second = find.byKey(const ValueKey('review-preview-1'));
         final third = find.byKey(const ValueKey('review-preview-2'));
-        await tester.ensureVisible(first);
+        await tester.scrollUntilVisible(
+          first,
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
         expect(tester.getTopLeft(first).dy, tester.getTopLeft(second).dy);
         expect(tester.getTopLeft(second).dy, tester.getTopLeft(third).dy);
@@ -300,22 +326,49 @@ void main() {
   );
 
   testWidgets(
-    'production preview has no enabled trash or fake gateway action',
+    'unavailable trash offers save and exit without preparation or a dead-end dialog',
     (tester) async {
       final h = ReviewHarness();
       try {
         await h.open(tester, image, fake: false);
-        await h.tap(tester, h.l.reviewPrepare);
-        expect(find.byType(AlertDialog), findsOneWidget);
+        final before = (await tester.runAsync(h.f.position))!.session;
+        final candidates = (await tester.runAsync(
+          () => firstReview(h.f),
+        ))!.items.map((item) => item.media.id).toList();
+        final resolves = h.f.gallery.resolves;
+        expect(find.text(h.l.reviewNativeUnavailable), findsOneWidget);
+        expect(find.text(h.l.reviewPrepare), findsNothing);
+        expect(find.text(h.l.reviewSystemAction), findsNothing);
+        expect(find.byType(AlertDialog), findsNothing);
         expect(
           tester
               .widget<FilledButton>(
-                find.widgetWithText(FilledButton, h.l.reviewSystemAction),
+                find.widgetWithText(FilledButton, h.l.reviewSaveExit),
               )
               .onPressed,
-          isNull,
+          isNotNull,
         );
+        await h.tap(tester, h.l.reviewSaveExit);
+        expect(h.exits, 1);
+        expect(h.backs, isEmpty);
+        expect(h.clears, 0);
+        final after = (await tester.runAsync(h.f.position))!.session;
+        expect(after.status, CleaningSessionStatus.review);
+        expect(after.status, before.status);
+        expect(after.cursor, before.cursor);
+        expect(after.revision, before.revision);
+        expect(
+          (await tester.runAsync(
+            () => firstReview(h.f),
+          ))!.items.map((item) => item.media.id),
+          orderedEquals(candidates),
+        );
+        expect(h.f.gallery.resolves, resolves);
+        expect(h.snapshots, isEmpty);
+        expect(await tester.runAsync(() => h.f.count('decision_event')), 3);
         expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(tester.takeException(), isNull);
       } finally {
         await h.close(tester);
       }
@@ -364,7 +417,7 @@ void main() {
     (tester) async {
       final h = ReviewHarness();
       try {
-        await h.open(tester, image, fake: false, reduceMotion: false);
+        await h.open(tester, image, reduceMotion: false);
         await h.tap(tester, h.l.reviewPrepare);
         expect(find.byType(AlertDialog), findsOneWidget);
         expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -379,10 +432,10 @@ void main() {
         expect(
           tester
               .widget<FilledButton>(
-                find.widgetWithText(FilledButton, h.l.reviewSystemAction),
+                find.widgetWithText(FilledButton, h.l.reviewFinish),
               )
               .onPressed,
-          isNull,
+          isNotNull,
         );
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();

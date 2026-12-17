@@ -97,6 +97,9 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String get swipeGestureHelp => 'Sola kaydır, aday yap. Sağa kaydır, tut.';
 
   @override
+  String get swipeReviewAction => 'Bitir ve gözden geçir';
+
+  @override
   String get candidateHelp =>
       'Fotoğraf, adayları inceleyip çöp kutusuna taşımayı onaylayana kadar galerinde kalır.';
 
@@ -227,6 +230,20 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
   @override
   String get reviewTitle => 'Adayları incele';
+
+  @override
+  String get reviewConfirmTitle => 'Çöp kutusuna taşınsın mı?';
+
+  @override
+  String reviewConfirmCount(int count) {
+    return '$count fotoğraf';
+  }
+
+  @override
+  String get reviewDetailsTitle => 'Bilmen gerekenler';
+
+  @override
+  String get reviewSaveExit => 'Kaydet ve çık';
 
   @override
   String get resultTitle => 'Oturum sonucu';
@@ -552,7 +569,7 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
   @override
   String get reviewClearBody =>
-      'Tüm adaylar Tut olarak işaretlenecek. Fotoğrafların galeride kalacak.';
+      'Aday listen boşalacak. Fotoğrafların galeride kalacak.';
 
   @override
   String get reviewClearConfirm => 'Tüm adayları tut';
@@ -606,10 +623,10 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
   @override
   String get reviewNativeUnavailable =>
-      'Bu sürümde çöp kutusuna taşıma henüz kullanılamıyor. Fotoğrafların galeride kalır.';
+      'Bu sürümde taşıma henüz kapalı. Adayların kaydedildi.';
 
   @override
-  String get reviewSystemAction => 'Sistem onayına geç';
+  String get reviewSystemAction => 'Onayla';
 
   @override
   String get reviewAfterPhotos =>
@@ -617,7 +634,7 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
   @override
   String get trashConfirmBody =>
-      'Her parti için ayrı sistem onayı açılır. İptal edersen kalan partiler durur. Kitaplık eşzamanlama kullanan diğer cihazlardaki fotoğraflar da etkilenebilir.';
+      'Her grup için sistem onayı istenir. İptal, kalan grupları durdurur. Eşzamanlanan cihazlar da etkilenebilir.';
 
   @override
   String get trashExecuting =>
@@ -820,7 +837,7 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
 
   @override
   String reviewSelection(int count, int protected, int missing) {
-    return '$count uygun · $protected korunan · $missing erişilemiyor. Sistem çöp kutusuna taşıma henüz kullanılamıyor.';
+    return '$count fotoğraf · $protected korunan · $missing erişilemiyor';
   }
 
   @override
@@ -921,8 +938,7 @@ class GalleryLocalizationsTr extends GalleryLocalizations {
   String get reviewPhotoDetails => 'Fotoğrafı görüntüle';
 
   @override
-  String get reviewCandidateHelp =>
-      'Fotoğrafları kontrol et. Saklamak istediklerini listeden çıkar.';
+  String get reviewCandidateHelp => 'Saklamak istediklerini listeden çıkar.';
 
   @override
   String get resultTotal => 'Oturumdaki fotoğraflar';

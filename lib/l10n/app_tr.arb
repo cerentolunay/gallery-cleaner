@@ -27,6 +27,7 @@
   "swpAction2": "Adaya ekle",
   "swpAction3": "Geri al",
   "swipeGestureHelp": "Sola kaydır, aday yap. Sağa kaydır, tut.",
+  "swipeReviewAction": "Bitir ve gözden geçir",
   "candidateHelp": "Fotoğraf, adayları inceleyip çöp kutusuna taşımayı onaylayana kadar galerinde kalır.",
   "favoriteExplanation": "Bu fotoğraf favorilerinde. Galerinde tutmak için sağa kaydır.",
   "photoPreviewUnavailable": "Önizleme kullanılamıyor",
@@ -62,6 +63,11 @@
   "filterTitle": "Fotoğraf seçimi",
   "sessionTitle": "Fotoğrafı incele",
   "reviewTitle": "Adayları incele",
+  "reviewConfirmTitle": "Çöp kutusuna taşınsın mı?",
+  "reviewConfirmCount": "{count} fotoğraf",
+  "@reviewConfirmCount": {"placeholders": {"count": {"type": "int"}}},
+  "reviewDetailsTitle": "Bilmen gerekenler",
+  "reviewSaveExit": "Kaydet ve çık",
   "resultTitle": "Oturum sonucu",
   "historyTitle": "Geçmiş",
   "settingsTitle": "Ayarlar",
@@ -167,7 +173,7 @@
   "reviewRemove": "Adaydan çıkar",
   "reviewClear": "Tüm adayları iptal et",
   "reviewClearTitle": "Tüm adaylar çıkarılsın mı?",
-  "reviewClearBody": "Tüm adaylar Tut olarak işaretlenecek. Fotoğrafların galeride kalacak.",
+  "reviewClearBody": "Aday listen boşalacak. Fotoğrafların galeride kalacak.",
   "reviewClearConfirm": "Tüm adayları tut",
   "reviewBytesSummary": "Bilinen boyut (tahmini): {bytes} bayt. Boyutu bilinmeyen: {unknown}.",
   "reviewPhotoLabel": "Fotoğraf {number}",
@@ -181,8 +187,8 @@
   "reviewEditError": "Liste değiştirilemedi. Yenileyip tekrar deneyebilirsin.",
   "reviewPreparing": "Adayların erişimi ve favori koruması kontrol ediliyor.",
   "reviewPrepareError": "Adaylar doğrulanamadı. Listeyi yenile; erişilemeyen veya korunan fotoğrafları çıkar.",
-  "reviewNativeUnavailable": "Bu sürümde çöp kutusuna taşıma henüz kullanılamıyor. Fotoğrafların galeride kalır.",
-  "reviewSystemAction": "Sistem onayına geç",
+  "reviewNativeUnavailable": "Bu sürümde taşıma henüz kapalı. Adayların kaydedildi.",
+  "reviewSystemAction": "Onayla",
   "reviewAfterPhotos": "İnceleme, oturumdaki fotoğraf kararları tamamlandığında açılır.",
   "@reviewBytesSummary": {
     "placeholders": {
@@ -201,7 +207,7 @@
       }
     }
   },
-  "trashConfirmBody": "Her parti için ayrı sistem onayı açılır. İptal edersen kalan partiler durur. Kitaplık eşzamanlama kullanan diğer cihazlardaki fotoğraflar da etkilenebilir.",
+  "trashConfirmBody": "Her grup için sistem onayı istenir. İptal, kalan grupları durdurur. Eşzamanlanan cihazlar da etkilenebilir.",
   "trashExecuting": "Sistem onayı bekleniyor ve sonuç kaydediliyor. Uygulamayı açık tut.",
   "trashComplete": "İstenen fotoğrafların tamamının sistem çöp kutusuna taşındığı doğrulandı.",
   "trashPartial": "Tüm fotoğraflar taşınmadan işlem durdu. İptal edilen, başarısız ve istenmemiş fotoğraflar aday olarak kalır.",
@@ -344,7 +350,7 @@
     }
   },
   "reviewPrepare": "Çöp kutusuna taşı",
-  "reviewSelection": "{count} uygun · {protected} korunan · {missing} erişilemiyor. Sistem çöp kutusuna taşıma henüz kullanılamıyor.",
+  "reviewSelection": "{count} fotoğraf · {protected} korunan · {missing} erişilemiyor",
   "@reviewSelection": {
     "placeholders": {
       "count": {
@@ -386,7 +392,7 @@
   "photoCount": "{count, plural, =0{Fotoğraf yok} =1{1 fotoğraf} other{{count} fotoğraf}}",
   "swipePhotoDetailsLabel": "Fotoğraf bilgileri",
   "reviewPhotoDetails": "Fotoğrafı görüntüle",
-  "reviewCandidateHelp": "Fotoğrafları kontrol et. Saklamak istediklerini listeden çıkar.",
+  "reviewCandidateHelp": "Saklamak istediklerini listeden çıkar.",
   "resultTotal": "Oturumdaki fotoğraflar",
   "resultInspected": "İncelenen",
   "resultKept": "Saklanan",

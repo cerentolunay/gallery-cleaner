@@ -263,6 +263,12 @@ abstract class GalleryLocalizations {
   /// **'Swipe left to mark for trash. Swipe right to keep.'**
   String get swipeGestureHelp;
 
+  /// No description provided for @swipeReviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish and review'**
+  String get swipeReviewAction;
+
   /// No description provided for @candidateHelp.
   ///
   /// In en, this message translates to:
@@ -472,6 +478,30 @@ abstract class GalleryLocalizations {
   /// In en, this message translates to:
   /// **'Review candidates'**
   String get reviewTitle;
+
+  /// No description provided for @reviewConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to trash?'**
+  String get reviewConfirmTitle;
+
+  /// No description provided for @reviewConfirmCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No photos} one{1 photo} other{{count} photos}}'**
+  String reviewConfirmCount(int count);
+
+  /// No description provided for @reviewDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get reviewDetailsTitle;
+
+  /// No description provided for @reviewSaveExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and exit'**
+  String get reviewSaveExit;
 
   /// No description provided for @resultTitle.
   ///
@@ -1004,7 +1034,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @reviewClearBody.
   ///
   /// In en, this message translates to:
-  /// **'All candidates will be marked Keep. Your photos stay in the gallery.'**
+  /// **'Your candidate list will be cleared. Your photos stay in the gallery.'**
   String get reviewClearBody;
 
   /// No description provided for @reviewClearConfirm.
@@ -1088,13 +1118,13 @@ abstract class GalleryLocalizations {
   /// No description provided for @reviewNativeUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Moving to trash is not available in this version. Your photos stay in your library.'**
+  /// **'Moving to trash is not available in this version. Your candidates are saved.'**
   String get reviewNativeUnavailable;
 
   /// No description provided for @reviewSystemAction.
   ///
   /// In en, this message translates to:
-  /// **'Continue to system confirmation'**
+  /// **'Confirm'**
   String get reviewSystemAction;
 
   /// No description provided for @reviewAfterPhotos.
@@ -1106,7 +1136,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @trashConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Each batch opens a separate system confirmation. Cancelling stops the remaining batches. Photos may also be affected on other devices using library sync.'**
+  /// **'Each batch needs system approval. Cancelling stops later batches. Synced devices may also be affected.'**
   String get trashConfirmBody;
 
   /// No description provided for @trashExecuting.
@@ -1418,7 +1448,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @reviewSelection.
   ///
   /// In en, this message translates to:
-  /// **'{count} eligible · {protected} protected · {missing} unavailable. System trash is not available yet.'**
+  /// **'{count} photos · {protected} protected · {missing} unavailable'**
   String reviewSelection(int count, int protected, int missing);
 
   /// No description provided for @reviewError.
@@ -1592,7 +1622,7 @@ abstract class GalleryLocalizations {
   /// No description provided for @reviewCandidateHelp.
   ///
   /// In en, this message translates to:
-  /// **'Check your photos. Remove any you want to keep.'**
+  /// **'Remove any you want to keep.'**
   String get reviewCandidateHelp;
 
   /// No description provided for @resultTotal.

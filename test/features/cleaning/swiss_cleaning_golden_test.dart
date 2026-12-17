@@ -101,5 +101,32 @@ void main() {
         }
       },
     );
+
+    testWidgets('$language concise trash confirmation with optional details', (
+      tester,
+    ) async {
+      await phone(tester);
+      final h = review.ReviewHarness();
+      try {
+        await h.open(
+          tester,
+          scenery,
+          language: language,
+          fake: false,
+          trashEnabled: true,
+        );
+        await h.tap(tester, h.l.reviewPrepare);
+        expect(find.text(h.l.reviewConfirmTitle), findsOneWidget);
+        expect(find.textContaining(h.l.trashPolicy), findsNothing);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/swiss_confirmation_$language.png'),
+        );
+        expect(h.snapshots, isEmpty);
+        expect(await tester.runAsync(() => h.f.count('trash_operation')), 0);
+      } finally {
+        await h.close(tester);
+      }
+    });
   }
 }
