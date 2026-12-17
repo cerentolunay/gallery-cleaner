@@ -80,16 +80,26 @@ class DeviceReviewHarness {
       ),
     );
     await ui.settle(tester);
-    await tap(tester, language == 'tr' ? 'Devam' : 'Continue');
+    l = GalleryLocalizations.of(tester.element(find.byType(Scaffold).last));
+    expect(path, '/welcome');
+    for (var page = 1; page <= 3; page++) {
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.label == l.welcomePage(page, 3),
+        ),
+        findsOneWidget,
+      );
+      await tap(tester, page == 3 ? l.welcomeStart : l.commonContinue);
+    }
     expect(path, '/home');
     expect(
       container.read(galleryPermissionProvider).permission,
       PermissionState.limited,
     );
-    await tap(
-      tester,
-      language == 'tr' ? 'Fotoğrafları incele' : 'Review photos',
-    );
+    await tap(tester, l.homeStart);
+    expect(path, '/filter');
     l = GalleryLocalizations.of(tester.element(find.byType(FilterScreen)));
     final albums = await gallery.listAlbums();
     expect(albums, isA<Success>());
@@ -120,7 +130,11 @@ class DeviceReviewHarness {
       5,
       reason: 'Five distinct synthetic previews required',
     );
-    await ui.choose(tester, l.filterAllPhotos, 'GalleryCleaner_ENG05_Fixtures');
+    await tap(tester, l.filterAlbum);
+    final album = find.byKey(ValueKey('album-choice-${fixture.id}'));
+    await ui.reveal(tester, album);
+    await tester.tap(album);
+    await ui.settle(tester);
     await ui.apply(tester, 5);
     await tap(tester, l.commonContinue);
     id = container.read(recentSessionProvider)!.id;
@@ -294,7 +308,7 @@ void main() {
             expect((await h.position()).ordinal, ordinal);
             await h.photoReady(tester);
           }
-          await h.tap(tester, h.l.reviewTitle);
+          await h.tap(tester, h.l.swipeReviewAction);
           expect(find.byTooltip(h.l.swpAction3), findsNothing);
           final before = await h.review();
           expect(before.count, 2);
@@ -312,17 +326,10 @@ void main() {
             ),
             isFalse,
           );
-          await h.tap(tester, h.l.reviewPrepare);
-          expect(find.byType(AlertDialog), findsOneWidget);
-          expect(
-            tester
-                .widget<FilledButton>(
-                  find.widgetWithText(FilledButton, h.l.reviewFinish),
-                )
-                .onPressed,
-            isNull,
-          );
-          await h.tap(tester, h.l.commonCancel);
+          expect(find.text(h.l.reviewNativeUnavailable), findsOneWidget);
+          expect(find.text(h.l.reviewPrepare), findsNothing);
+          expect(find.text(h.l.reviewSystemAction), findsNothing);
+          expect(find.byType(AlertDialog), findsNothing);
           await tester.tap(find.byTooltip(h.l.commonBack));
           await ui.settle(tester);
           await h.tap(tester, h.l.swpAction3);
@@ -338,7 +345,7 @@ void main() {
             reason: 'Undo cannot restore explicitly removed candidate',
           );
           await h.left(tester);
-          await h.tap(tester, h.l.reviewTitle);
+          await h.tap(tester, h.l.swipeReviewAction);
           expect((await h.review()).count, 1);
           await h.tap(tester, h.l.reviewClear);
           await h.tap(tester, h.l.commonCancel);

@@ -43,9 +43,80 @@ class SwipeScreen extends ConsumerStatefulWidget {
 class _SwipeScreenState extends ConsumerState<SwipeScreen> {
   bool _pending = false;
   bool _cardActive = false;
+  bool _openingReview = false;
   bool _reviewFailed = false;
+  (String, int)? _reviewNotifiedFor;
   DecisionKey? _accepted;
   DecisionKey? _failedFor;
+
+  void _notifyReview(CleaningSession session) {
+    final key = (session.id, session.revision);
+    if (!mounted || widget.onReview == null || _reviewNotifiedFor == key) {
+      return;
+    }
+    _reviewNotifiedFor = key;
+    widget.onReview!.call(session);
+  }
+
+  Future<void> _openReview() async {
+    final write = ref.read(swipeControllerProvider);
+    final recovery = ref.read(trashRecoveryControllerProvider);
+    final access = ref.read(galleryPermissionProvider);
+    if (_openingReview ||
+        _pending ||
+        _cardActive ||
+        write.busy ||
+        write.unresolved ||
+        recovery.busy ||
+        recovery.blocked ||
+        !access.canRead ||
+        widget.onReview == null) {
+      return;
+    }
+    final sessionId = widget.sessionId;
+    setState(() {
+      _openingReview = true;
+      _reviewFailed = false;
+    });
+    try {
+      final session = await ref
+          .read(swipeControllerProvider.notifier)
+          .openReview(sessionId);
+      if (!mounted || widget.sessionId != sessionId) return;
+      final permission = ref.read(galleryPermissionProvider);
+      if (session != null &&
+          permission.canRead &&
+          permission.revision == access.revision) {
+        _notifyReview(session);
+      } else {
+        setState(() => _reviewFailed = true);
+      }
+    } finally {
+      if (mounted) setState(() => _openingReview = false);
+    }
+  }
+
+  void _exitPhoto(SwipeSnapshot expected, int permissionRevision) {
+    if (!mounted) return;
+    final access = ref.read(galleryPermissionProvider);
+    final write = ref.read(swipeControllerProvider);
+    final recovery = ref.read(trashRecoveryControllerProvider);
+    final snapshot = ref.read(swipeSnapshotProvider(widget.sessionId));
+    if (_pending ||
+        _openingReview ||
+        write.busy ||
+        write.unresolved ||
+        recovery.busy ||
+        recovery.blocked ||
+        !access.canRead ||
+        access.revision != permissionRevision ||
+        snapshot.isLoading ||
+        snapshot.hasError ||
+        !identical(snapshot.asData?.value, expected)) {
+      return;
+    }
+    widget.onBack();
+  }
 
   Future<bool> _decide(SessionPosition position, SwipeDecision decision) async {
     final key = decisionKey(position);
@@ -94,7 +165,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
             ].contains(value.position.session.status);
         return UndoAction(
           sessionId: widget.sessionId,
-          disabled: _pending || _cardActive,
+          disabled: _pending || _cardActive || _openingReview,
           labeled: hasPhoto,
           builder: (undo, feedback) => Consumer(
             builder: (context, ref, _) =>
@@ -115,7 +186,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
     final sessionId = widget.sessionId;
     final write = ref.watch(swipeControllerProvider);
     final recovery = ref.watch(trashRecoveryControllerProvider);
-    final busy = _pending || _cardActive || write.busy;
+    final busy = _pending || _cardActive || _openingReview || write.busy;
     final onBack = busy ? null : widget.onBack;
     final l10n = GalleryLocalizations.of(context);
     final access = ref.watch(galleryPermissionProvider);
@@ -131,11 +202,12 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
         setState(() => _cardActive = false);
       }
       final session = next.asData?.value?.position.session;
-      if (session?.status == CleaningSessionStatus.review &&
+      if (!_openingReview &&
+          session?.status == CleaningSessionStatus.review &&
           previous?.asData?.value?.position.session.status !=
               CleaningSessionStatus.review &&
           ref.read(galleryPermissionProvider).canRead) {
-        widget.onReview?.call(session!);
+        _notifyReview(session!);
       }
     });
     final snapshot = ref.watch(snapshotSource);
@@ -271,6 +343,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
             },
             enabled:
                 !_pending &&
+                !_openingReview &&
                 !write.busy &&
                 !write.trashInDoubt &&
                 !recovery.busy &&
@@ -300,6 +373,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
               ref.invalidate(sizedGalleryThumbnailProvider(request));
             },
             onDecision: (decision) => _decide(value.position, decision),
+            onExit: () => _exitPhoto(value, access.revision),
           ),
           if (_failedFor == decisionKey(value.position) && write.retry == null)
             GalleryNotice(
@@ -307,21 +381,21 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
               kind: GalleryNoticeKind.error,
               announce: true,
             ),
-          Text(l10n.swipeGestureHelp),
         ]);
       }
     }
     final currentSession = snapshot.asData?.value?.position.session;
     Widget? reviewAction;
-    if (currentSession != null &&
+    if (access.canRead &&
+        currentSession != null &&
         [
           CleaningSessionStatus.active,
           CleaningSessionStatus.paused,
           CleaningSessionStatus.review,
         ].contains(currentSession.status)) {
-      reviewAction = IconButton(
-        tooltip: l10n.reviewTitle,
-        icon: const Icon(Icons.grid_view_outlined),
+      reviewAction = GalleryAction(
+        key: const ValueKey('swipe-review-action'),
+        label: l10n.swipeReviewAction,
         onPressed:
             busy ||
                 write.unresolved ||
@@ -330,21 +404,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
                 !access.canRead ||
                 widget.onReview == null
             ? null
-            : () async {
-                final revision = ref.read(galleryPermissionProvider).revision;
-                final session = await ref
-                    .read(swipeControllerProvider.notifier)
-                    .openReview(sessionId);
-                if (!mounted) return;
-                final permission = ref.read(galleryPermissionProvider);
-                if (session != null &&
-                    permission.canRead &&
-                    permission.revision == revision) {
-                  widget.onReview?.call(session);
-                } else {
-                  setState(() => _reviewFailed = true);
-                }
-              },
+            : _openReview,
       );
     }
     if (_reviewFailed) {
@@ -433,8 +493,32 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
                   ],
                 ),
           centerTitle: true,
-          actions: [?reviewAction, if (!hasPhoto) undo],
+          actions: [if (!hasPhoto) undo],
         ),
+        bottomNavigationBar: reviewAction == null
+            ? null
+            : SafeArea(
+                top: false,
+                child: Center(
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 608),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        GalleryLayout.inset,
+                        8,
+                        GalleryLayout.inset,
+                        12,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [reviewAction],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(

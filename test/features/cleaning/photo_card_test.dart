@@ -16,6 +16,8 @@ void main() {
   setUpAll(() async => image = await swipeFixture(Colors.blue));
   late StateSetter update;
   late PhotoDecision? callback;
+  late VoidCallback? exitCallback;
+  late int exits;
   late Object identity;
   late bool candidate, enabled;
   late List<SwipeDecision> decisions;
@@ -23,12 +25,15 @@ void main() {
     identity = 0;
     candidate = enabled = true;
     decisions = [];
+    exits = 0;
+    exitCallback = null;
     callback = (decision) async {
       decisions.add(decision);
       return true;
     };
   });
   final gesture = find.byKey(const ValueKey('swipe-gesture'));
+  final exitGesture = find.byKey(const ValueKey('photo-exit-gesture'));
   Future<void> open(
     WidgetTester tester, {
     bool reduced = false,
@@ -37,6 +42,7 @@ void main() {
     bool dark = false,
     Uint8List? bytes,
     bool corrupt = false,
+    ScrollController? scrollController,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -56,20 +62,27 @@ void main() {
             child: SizedBox(
               width: 360,
               child: SingleChildScrollView(
-                child: StatefulBuilder(
-                  builder: (context, setState) {
-                    update = setState;
-                    return PhotoCard(
-                      identity: identity,
-                      bytes: corrupt
-                          ? Uint8List.fromList([1, 2, 3])
-                          : bytes ?? image,
-                      candidateAllowed: candidate,
-                      enabled: enabled,
-                      onDecision: callback,
-                      onRetry: () {},
-                    );
-                  },
+                controller: scrollController,
+                child: Column(
+                  children: [
+                    StatefulBuilder(
+                      builder: (context, setState) {
+                        update = setState;
+                        return PhotoCard(
+                          identity: identity,
+                          bytes: corrupt
+                              ? Uint8List.fromList([1, 2, 3])
+                              : bytes ?? image,
+                          candidateAllowed: candidate,
+                          enabled: enabled,
+                          onDecision: callback,
+                          onExit: exitCallback,
+                          onRetry: () {},
+                        );
+                      },
+                    ),
+                    if (scrollController != null) const SizedBox(height: 1200),
+                  ],
                 ),
               ),
             ),
@@ -266,6 +279,109 @@ void main() {
     expect(settled.x, 0);
     expect(settled.y, 0);
   });
+  testWidgets(
+    'downward photo gesture wins over the outer scroll and exits without a decision',
+    (tester) async {
+      exitCallback = () => exits++;
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await open(tester, scrollController: scroll);
+      await drag(tester, 12, dy: 150);
+      expect(exits, 1);
+      expect(scroll.offset, 0);
+      expect(decisions, isEmpty);
+      final motion = tester.widget<Transform>(
+        find.byKey(const ValueKey('swipe-photo-motion')),
+      );
+      expect(motion.transform.getTranslation().x, 0);
+      expect(motion.transform.getTranslation().y, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
+    'upward drag on the photo scrolls a tall large-text screen without exiting or deciding',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      exitCallback = () => exits++;
+      await open(tester, scale: 2, scrollController: scroll);
+      expect(scroll.offset, 0);
+      await drag(tester, 0, dy: -140);
+      expect(scroll.offset, greaterThan(80));
+      expect(exits, 0);
+      expect(decisions, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets('short and upward gestures keep the photo and its decisions', (
+    tester,
+  ) async {
+    exitCallback = () => exits++;
+    await open(tester);
+    await drag(tester, 0, dy: 35);
+    await drag(tester, 0, dy: -160);
+    expect(exits, 0);
+    expect(decisions, isEmpty);
+    await drag(tester, 180);
+    expect(exits, 0);
+    expect(decisions, [SwipeDecision.keep]);
+  });
+  testWidgets('disabled photo has no downward exit recognizer', (tester) async {
+    exitCallback = () => exits++;
+    enabled = false;
+    await open(tester);
+    expect(tester.widget<RawGestureDetector>(exitGesture).gestures, isEmpty);
+    await drag(tester, 0, dy: 160);
+    expect(exits, 0);
+    expect(decisions, isEmpty);
+  });
+  testWidgets('a pending decision blocks downward exit until it settles', (
+    tester,
+  ) async {
+    final pending = Completer<bool>();
+    callback = (decision) {
+      decisions.add(decision);
+      return pending.future;
+    };
+    exitCallback = () => exits++;
+    await open(tester, reduced: true);
+    await sendPhotoDecisionKey(tester);
+    await tester.pumpAndSettle();
+    expect(tester.widget<RawGestureDetector>(exitGesture).gestures, isEmpty);
+    await drag(tester, 0, dy: 160);
+    expect(exits, 0);
+    expect(decisions, [SwipeDecision.keep]);
+    pending.complete(false);
+    await tester.pumpAndSettle();
+    await drag(tester, 0, dy: 160);
+    expect(exits, 1);
+    expect(decisions, [SwipeDecision.keep]);
+  });
+  testWidgets(
+    'downward settling shares the single flight lock and revocation cancels exit',
+    (tester) async {
+      exitCallback = () => exits++;
+      await open(tester);
+      await tester.timedDrag(
+        gesture,
+        const Offset(0, 150),
+        const Duration(milliseconds: 700),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(exits, 0);
+      expect(tester.widget<RawGestureDetector>(exitGesture).gestures, isEmpty);
+      await sendPhotoDecisionKey(tester);
+      update(() => enabled = false);
+      await tester.pumpAndSettle();
+      expect(exits, 0);
+      expect(decisions, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets('protected candidate snaps back but keep remains available', (
     tester,
   ) async {

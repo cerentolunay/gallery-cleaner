@@ -79,6 +79,18 @@ class RecoveryWriteController extends SwipeController {
   SwipeWriteState build() => const SwipeWriteState(trashInDoubt: true);
 }
 
+class PendingReviewController extends SwipeController {
+  final result = Completer<CleaningSession?>();
+  int calls = 0;
+  @override
+  SwipeWriteState build() => const SwipeWriteState();
+  @override
+  Future<CleaningSession?> openReview(String id) {
+    calls++;
+    return result.future;
+  }
+}
+
 class Harness {
   final gallery = Gallery();
   final permissions = FakeGalleryPermissionGateway()
@@ -87,6 +99,8 @@ class Harness {
   SwipePositionLookup lookup = (_) async => Success(position());
   int reads = 0, backs = 0;
   final decisions = <SwipeDecision>[];
+  final reviews = <CleaningSession>[];
+  SessionPhotoDecision? decisionCallback;
   Future<void> open(
     WidgetTester tester, {
     bool production = false,
@@ -97,11 +111,14 @@ class Harness {
     bool dark = false,
     bool trashInDoubt = false,
     bool reduced = true,
+    SwipeController Function()? writeController,
   }) async {
     container = ProviderContainer(
       overrides: [
         if (trashInDoubt)
           swipeControllerProvider.overrideWith(RecoveryWriteController.new),
+        if (writeController != null)
+          swipeControllerProvider.overrideWith(writeController),
         undoTargetProvider.overrideWith((ref, id) async => null),
         if (staleResumeProblem)
           navigationActionsProvider.overrideWith(StaleResumeProblem.new),
@@ -136,12 +153,14 @@ class Harness {
           home: SwipeScreen(
             sessionId: 'fixture-session',
             onBack: () => backs++,
+            onReview: reviews.add,
             onDecision: production
                 ? null
-                : (position, decision) async {
-                    decisions.add(decision);
-                    return true;
-                  },
+                : decisionCallback ??
+                      (position, decision) async {
+                        decisions.add(decision);
+                        return true;
+                      },
           ),
         ),
       ),
@@ -219,6 +238,206 @@ void main() {
       expect(find.text(l.photoCaptureDate(captured.toLocal())), findsOneWidget);
       expect(find.text(l.photoSizeEstimate('1.5 kB')), findsOneWidget);
       expect(find.textContaining('private-fixture-album'), findsNothing);
+      expect(h.decisions, isEmpty);
+    },
+  );
+  testWidgets(
+    'finish and review is visible below photo actions without permanent instructions or a grid icon',
+    (tester) async {
+      await h.open(tester);
+      final l = GalleryLocalizations.of(
+        tester.element(find.byType(SwipeScreen)),
+      );
+      final review = find.byKey(const ValueKey('swipe-review-action'));
+      expect(find.text(l.swipeReviewAction), findsOneWidget);
+      expect(find.text(l.swipeGestureHelp), findsNothing);
+      expect(find.byIcon(Icons.grid_view_outlined), findsNothing);
+      expect(
+        tester.getTopLeft(review).dy,
+        greaterThan(
+          tester.getBottomLeft(find.byKey(const ValueKey('swipe-actions'))).dy,
+        ),
+      );
+      expect(h.decisions, isEmpty);
+    },
+  );
+  for (final language in ['tr', 'en']) {
+    for (final viewport in [
+      (const Size(390, 844), 1.0),
+      (const Size(320, 640), 2.0),
+    ]) {
+      testWidgets(
+        '$language ${viewport.$1} ${viewport.$2}x finish remains reachable with limited access, favorite and metadata',
+        (tester) async {
+          tester.view.physicalSize = viewport.$1;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          h.permissions.access = accessFor(PermissionState.limited);
+          h.gallery.resolved = Success(
+            MediaRef(
+              id: photoId,
+              width: 16,
+              height: 24,
+              capturedAt: DateTime.utc(2026, 12, 10, 8, 30),
+              bytes: 2400000,
+              isFavorite: true,
+            ),
+          );
+          final controller = PendingReviewController();
+          await h.open(
+            tester,
+            locale: language,
+            scale: viewport.$2,
+            writeController: () => controller,
+          );
+          final l = GalleryLocalizations.of(
+            tester.element(find.byType(SwipeScreen)),
+          );
+          expect(find.text(l.permissionLimited), findsOneWidget);
+          expect(find.text(l.favoriteExplanation), findsOneWidget);
+          final action = find.byKey(const ValueKey('swipe-review-action'));
+          expect(action.hitTestable(), findsOneWidget);
+          final before = tester.getRect(action);
+          expect(before.top, greaterThan(0));
+          expect(before.bottom, lessThanOrEqualTo(viewport.$1.height));
+          expect(
+            tester
+                .widget<FilledButton>(
+                  find.descendant(
+                    of: action,
+                    matching: find.byType(FilledButton),
+                  ),
+                )
+                .onPressed,
+            isNotNull,
+          );
+          await tester.drag(
+            find.byType(SingleChildScrollView).first,
+            const Offset(0, -200),
+          );
+          await tester.pumpAndSettle();
+          expect(action.hitTestable(), findsOneWidget);
+          expect(tester.getRect(action), before);
+          await tester.tap(action);
+          await tester.pump();
+          expect(controller.calls, 1);
+          controller.result.complete(
+            position(status: CleaningSessionStatus.review).session,
+          );
+          await tester.pumpAndSettle();
+          expect(h.reviews, hasLength(1));
+          expect(h.decisions, isEmpty);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+  for (final reduced in [true, false]) {
+    testWidgets(
+      'reduced=$reduced downward photo gesture uses close without recording a choice',
+      (tester) async {
+        await h.open(tester, reduced: reduced, settle: false);
+        for (
+          var frame = 0;
+          frame < 20 && find.byType(PhotoCard).evaluate().isEmpty;
+          frame++
+        ) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(find.byType(PhotoCard), findsOneWidget);
+        await h.decode(tester);
+        final beforeReads = h.reads;
+        await tester.ensureVisible(photoGesture);
+        await tester.timedDrag(
+          photoGesture,
+          const Offset(0, 160),
+          const Duration(milliseconds: 700),
+        );
+        await tester.pumpAndSettle();
+        expect(h.backs, 1);
+        expect(h.decisions, isEmpty);
+        expect(h.reviews, isEmpty);
+        expect(h.reads, beforeReads);
+        expect(find.text('2/3'), findsOneWidget);
+      },
+    );
+  }
+  testWidgets('stale photo exit cannot navigate after permission revocation', (
+    tester,
+  ) async {
+    await h.open(tester);
+    final oldExit = tester.widget<PhotoCard>(find.byType(PhotoCard)).onExit!;
+    h.permissions.access = accessFor(PermissionState.denied);
+    await h.container.read(galleryPermissionProvider.notifier).refresh();
+    await tester.pumpAndSettle();
+    oldExit();
+    expect(h.backs, 0);
+    expect(h.decisions, isEmpty);
+    expect(find.byType(PhotoCard), findsNothing);
+  });
+  testWidgets('stale photo exit cannot bypass a pending decision write', (
+    tester,
+  ) async {
+    final pending = Completer<bool>();
+    h.decisionCallback = (_, decision) {
+      h.decisions.add(decision);
+      return pending.future;
+    };
+    await h.open(tester);
+    final oldExit = tester.widget<PhotoCard>(find.byType(PhotoCard)).onExit!;
+    await tester.tap(find.byTooltip('Keep'));
+    await tester.pumpAndSettle();
+    oldExit();
+    expect(h.backs, 0);
+    expect(h.decisions, [SwipeDecision.keep]);
+    pending.complete(false);
+    await tester.pumpAndSettle();
+  });
+  testWidgets(
+    'rapid finish taps open review once and lock close until resolved',
+    (tester) async {
+      final controller = PendingReviewController();
+      await h.open(tester, writeController: () => controller);
+      final action = find.byKey(const ValueKey('swipe-review-action'));
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+      await tester.tap(action);
+      await tester.pump();
+      expect(controller.calls, 1);
+      expect(
+        tester
+            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.close))
+            .onPressed,
+        isNull,
+      );
+      expect(tester.widget<PhotoCard>(find.byType(PhotoCard)).enabled, isFalse);
+      await tester.binding.handlePopRoute();
+      expect(h.backs, 0);
+      controller.result.complete(
+        position(status: CleaningSessionStatus.review).session,
+      );
+      await tester.pumpAndSettle();
+      expect(h.reviews, hasLength(1));
+      expect(h.decisions, isEmpty);
+    },
+  );
+  testWidgets(
+    'permission change during finish rejects the stale review route',
+    (tester) async {
+      final controller = PendingReviewController();
+      await h.open(tester, writeController: () => controller);
+      final action = find.byKey(const ValueKey('swipe-review-action'));
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+      h.permissions.access = accessFor(PermissionState.denied);
+      await h.container.read(galleryPermissionProvider.notifier).refresh();
+      controller.result.complete(
+        position(status: CleaningSessionStatus.review).session,
+      );
+      await tester.pumpAndSettle();
+      expect(controller.calls, 1);
+      expect(h.reviews, isEmpty);
       expect(h.decisions, isEmpty);
     },
   );

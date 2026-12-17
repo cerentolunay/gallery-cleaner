@@ -27,6 +27,7 @@ class PhotoCard extends StatefulWidget {
     this.height,
     this.centerAction,
     this.onActivityChanged,
+    this.onExit,
     super.key,
   });
   final Object identity;
@@ -36,6 +37,10 @@ class PhotoCard extends StatefulWidget {
   final double? height;
   final Widget? centerAction;
   final ValueChanged<bool>? onActivityChanged;
+
+  /// Uses the same safe navigation path as the owning screen's close button.
+  /// A downward drag never records a photo decision.
+  final VoidCallback? onExit;
   final PhotoDecision? onDecision;
   final VoidCallback onRetry;
   @override
@@ -53,6 +58,7 @@ class _PhotoCardState extends State<PhotoCard>
   Offset? _origin;
   int _generation = 0;
   bool _pending = false,
+      _verticalDrag = false,
       _decoded = false,
       _decodeFailed = false,
       _failed = false;
@@ -107,6 +113,68 @@ class _PhotoCardState extends State<PhotoCard>
       widget.onDecision != null &&
       _acceptedFor != widget.identity &&
       (decision == SwipeDecision.keep || widget.candidateAllowed);
+
+  bool get _canExit =>
+      widget.enabled &&
+      widget.onExit != null &&
+      _decoded &&
+      !_decodeFailed &&
+      !widget.loading &&
+      widget.bytes != null &&
+      _acceptedFor != widget.identity;
+
+  void _startExit(DragStartDetails details) {
+    if (_pending || !_canExit) return;
+    _origin = details.globalPosition;
+    _verticalDrag = true;
+    setState(() => _dx = _dy = 0);
+  }
+
+  void _updateExit(DragUpdateDetails details) {
+    if (_pending || _origin == null || !_verticalDrag || !_canExit) return;
+    setState(() {
+      _dx = details.globalPosition.dx - _origin!.dx;
+      _dy = details.globalPosition.dy - _origin!.dy;
+    });
+  }
+
+  void _cancelExit() {
+    if (_origin == null || !_verticalDrag) return;
+    _origin = null;
+    _return();
+  }
+
+  void _endExit(DragEndDetails _) {
+    if (_pending || _origin == null || !_verticalDrag) return;
+    _origin = null;
+    final threshold = (_width * .25).clamp(72.0, 140.0);
+    if (_dy >= threshold && _dy > _dx.abs() && _canExit) {
+      _exit();
+    } else {
+      _return();
+    }
+  }
+
+  Future<void> _exit() async {
+    if (_pending || !_canExit) return;
+    final generation = _generation;
+    setState(() => _pending = true);
+    widget.onActivityChanged?.call(true);
+    try {
+      // Settle the photo before requesting navigation. The router remains the
+      // owner of pausing the session and preserving its already saved choices.
+      final settled = await _animate(Offset.zero, 'snapBackMs');
+      if (!mounted || !settled || generation != _generation || !_canExit) {
+        return;
+      }
+      widget.onExit!.call();
+    } finally {
+      if (mounted) {
+        setState(() => _pending = false);
+        widget.onActivityChanged?.call(false);
+      }
+    }
+  }
 
   Future<bool> _animate(Offset target, String token, {double drop = 0}) async {
     if (!mounted) return false;
@@ -222,6 +290,7 @@ class _PhotoCardState extends State<PhotoCard>
     final l10n = GalleryLocalizations.of(context);
     final keep = !_pending && _eligible(SwipeDecision.keep);
     final candidate = !_pending && _eligible(SwipeDecision.candidate);
+    final canExit = !_pending && _canExit;
     final actions = <CustomSemanticsAction, VoidCallback>{
       if (keep)
         CustomSemanticsAction(label: l10n.swpAction1): () =>
@@ -279,89 +348,121 @@ class _PhotoCardState extends State<PhotoCard>
                 widget.height ?? (_width / ratio).clamp(180.0, 440.0);
             final surface = Semantics(
               customSemanticsActions: actions,
-              child: GestureDetector(
-                key: const ValueKey('swipe-gesture'),
+              child: RawGestureDetector(
+                key: const ValueKey('photo-exit-gesture'),
                 excludeFromSemantics: true,
-                dragStartBehavior: DragStartBehavior.down,
-                onHorizontalDragStart: keep || candidate
-                    ? (details) {
-                        if (_pending) return;
-                        _origin = details.globalPosition;
-                        setState(() {
-                          _dx = _dy = 0;
-                        });
-                      }
-                    : null,
-                onHorizontalDragUpdate: keep || candidate
-                    ? (details) {
-                        if (_pending || _origin == null) return;
-                        setState(() {
-                          _dx = details.globalPosition.dx - _origin!.dx;
-                          _dy = details.globalPosition.dy - _origin!.dy;
-                        });
-                      }
-                    : null,
-                onHorizontalDragCancel: keep || candidate
-                    ? () {
-                        _origin = null;
-                        _return();
-                      }
-                    : null,
-                onHorizontalDragEnd: keep || candidate
-                    ? (details) {
-                        if (_pending || _origin == null) return;
-                        _origin = null;
-                        final decision = _dx > 0
-                            ? SwipeDecision.keep
-                            : SwipeDecision.candidate;
-                        if (SwipeMotion.accepts(
-                              dx: _dx,
-                              dy: _dy,
-                              velocity: details.primaryVelocity ?? 0,
-                              width: _width,
-                            ) &&
-                            _eligible(decision)) {
-                          _decide(decision);
-                        } else {
+                gestures: {
+                  if (canExit)
+                    _DownwardDragGestureRecognizer:
+                        GestureRecognizerFactoryWithHandlers<
+                          _DownwardDragGestureRecognizer
+                        >(
+                          () =>
+                              _DownwardDragGestureRecognizer(debugOwner: this),
+                          (instance) => instance
+                            ..dragStartBehavior = DragStartBehavior.down
+                            ..onlyAcceptDragOnThreshold = true
+                            ..gestureSettings =
+                                MediaQuery.maybeGestureSettingsOf(context)
+                            ..multitouchDragStrategy = ScrollConfiguration.of(
+                              context,
+                            ).getMultitouchDragStrategy(context)
+                            ..onStart = _startExit
+                            ..onUpdate = _updateExit
+                            ..onCancel = _cancelExit
+                            ..onEnd = _endExit,
+                        ),
+                },
+                child: GestureDetector(
+                  key: const ValueKey('swipe-gesture'),
+                  excludeFromSemantics: true,
+                  dragStartBehavior: DragStartBehavior.down,
+                  onHorizontalDragStart: keep || candidate
+                      ? (details) {
+                          if (_pending) return;
+                          _origin = details.globalPosition;
+                          _verticalDrag = false;
+                          setState(() {
+                            _dx = _dy = 0;
+                          });
+                        }
+                      : null,
+                  onHorizontalDragUpdate: keep || candidate
+                      ? (details) {
+                          if (_pending || _origin == null || _verticalDrag) {
+                            return;
+                          }
+                          setState(() {
+                            _dx = details.globalPosition.dx - _origin!.dx;
+                            _dy = details.globalPosition.dy - _origin!.dy;
+                          });
+                        }
+                      : null,
+                  onHorizontalDragCancel: keep || candidate
+                      ? () {
+                          if (_origin == null || _verticalDrag) return;
+                          _origin = null;
                           _return();
                         }
-                      }
-                    : null,
-                child: SizedBox(
-                  height: height,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: GalleryPalette.of(context)['photoBackdrop'],
-                          borderRadius: BorderRadius.circular(
-                            GalleryLayout.cardRadius,
+                      : null,
+                  onHorizontalDragEnd: keep || candidate
+                      ? (details) {
+                          if (_pending || _origin == null || _verticalDrag) {
+                            return;
+                          }
+                          _origin = null;
+                          final decision = _dx > 0
+                              ? SwipeDecision.keep
+                              : SwipeDecision.candidate;
+                          if (SwipeMotion.accepts(
+                                dx: _dx,
+                                dy: _dy,
+                                velocity: details.primaryVelocity ?? 0,
+                                width: _width,
+                              ) &&
+                              _eligible(decision)) {
+                            _decide(decision);
+                          } else {
+                            _return();
+                          }
+                        }
+                      : null,
+                  child: SizedBox(
+                    height: height,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: GalleryPalette.of(context)['photoBackdrop'],
+                            borderRadius: BorderRadius.circular(
+                              GalleryLayout.cardRadius,
+                            ),
                           ),
                         ),
-                      ),
-                      Transform.translate(
-                        key: const ValueKey('swipe-photo-motion'),
-                        offset: Offset(_dx, _dy),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(
-                            GalleryLayout.cardRadius,
-                          ),
-                          child: Center(child: image),
-                        ),
-                      ),
-                      if (_origin != null && _dx != 0)
-                        Align(
-                          alignment: Alignment.topCenter,
-                          child: GalleryNotice(
-                            message: _dx > 0
-                                ? l10n.swpAction1
-                                : widget.candidateAllowed
-                                ? l10n.swpAction2
-                                : l10n.swipeProtected,
+                        Transform.translate(
+                          key: const ValueKey('swipe-photo-motion'),
+                          offset: Offset(_dx, _dy),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(
+                              GalleryLayout.cardRadius,
+                            ),
+                            child: Center(child: image),
                           ),
                         ),
-                    ],
+                        if (_origin != null && !_verticalDrag && _dx != 0)
+                          Align(
+                            alignment: Alignment.topCenter,
+                            child: GalleryNotice(
+                              message: _dx > 0
+                                  ? l10n.swpAction1
+                                  : widget.candidateAllowed
+                                  ? l10n.swpAction2
+                                  : l10n.swipeProtected,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -451,4 +552,21 @@ class _PhotoCardState extends State<PhotoCard>
       ],
     );
   }
+}
+
+/// Competes with the surrounding scroll view only for downward movement.
+/// Upward movement lets that view win the same pointer sequence normally.
+class _DownwardDragGestureRecognizer extends VerticalDragGestureRecognizer {
+  _DownwardDragGestureRecognizer({super.debugOwner});
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) =>
+      globalDistanceMoved > 0 &&
+      super.hasSufficientGlobalDistanceToAccept(
+        pointerDeviceKind,
+        deviceTouchSlop,
+      );
 }
