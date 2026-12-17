@@ -1695,3 +1695,72 @@ job yapısı, 10 PowerShell adımında AST parse ve `git diff --check` denetlend
 Android job bloğu önceki commit ile byte bazında aynı kaldı. Dosya envanteri
 main tabanına göre **157 yol** ile eşleşir. Bu statik kontrol uzak CI PASS
 olarak sunulmaz; yeni Windows runner'ın gerçek sonucu beklenir.
+
+## Oturum / aday inceleme / üst gezinme UX düzenlemesi — 17 Aralık 2026
+
+PM'nin sekiz talebi `feature/ux-flow-simplification` yerel dalında uygulanır.
+Başlangıç `5ea77d1`; `origin/main`/PR #81 merge'i `878bf6e` ile kaynak ağaçları
+aynıdır. Değişiklikler [kapsam ve PR taslağında](design/UX_FLOW_SIMPLIFICATION.md)
+listelenir. GitHub push, workflow/CI/CD, PR ve merge başlatılmadı.
+
+Windows, Flutter 3.44.0 / Dart 3.12.0 kullanıldı. Aşağıdaki `flutter` komutları
+`C:\src\flutter-eng05\bin\cache\dart-sdk\bin\dart.exe` üzerinden aynı SDK'nın
+`flutter_tools.snapshot` dosyasına verildi; PATH'teki farklı SDK kullanılmadı.
+Günlükler aktif worktree'nin `build/ux-*.log` dosyalarındadır.
+
+| Gerçek kontrol | Sonuç | Kanıt |
+|---|---|---|
+| İlk `flutter analyze --no-pub` | **3 INFO**, PhotoCard'da üç if bloğu lint'i; süslü parantezlerle düzeltildi | İlk terminal çıktısı, 78,7 sn |
+| İlk seçili 10 dosya: `flutter test --no-pub --reporter expanded ...` | **198 PASS / 1 FAIL**; TR testinde lazy aday satırı oluşmadan `.first` aranıyordu. Sabit tile anahtarına kaydırılarak düzeltildi | `ux-targeted-tests.log` |
+| `flutter test --no-pub --update-goldens --reporter expanded` (Home, cleaning, üst menü golden'ları) | **9/9 PASS**; beş değişen ve dört yeni referans görseli | `ux-golden-update.log` |
+| Yeni gesture/footer ile seçili altı dosya, `flutter test --no-pub --update-goldens --reporter expanded ...` | **84 PASS / 1 FAIL**; normal animasyonlu test başlangıç yüklemesinde sınırsız `pumpAndSettle` bekliyordu. Sınırlı frame bekleme ve gerçek fixture decode ile düzeltildi; animasyonlu gesture beklentisi korunur | `ux-focused-final.log` |
+| `flutter pub get --offline` | **PASS**, bağımlılık ve lockfile farkı yok | `ux-pub-get.log` |
+| `dart run build_runner build` | **PASS**, 22 sn; DB/generated kaynaklarında takip edilen fark yok | `ux-build-runner.log` |
+| `flutter gen-l10n` | **PASS**, TR/EN anahtarları ve generated dosyalar güncel | Terminal |
+| Son `flutter test --no-pub --reporter expanded` | **936/936 PASS**, güncel golden karşılaştırmaları dahil, 3 dk 3 sn | `ux-full-tests.log` |
+| Son `flutter analyze --no-pub` | **PASS**, no issues, 17,4 sn | `ux-analyze-final.log` |
+| `gradlew.bat :app:assembleDebug --offline '-Ptarget=lib/main.dart' '-Ptarget-platform=android-arm64' --init-script .../ui_preview.init.gradle --no-daemon` | **PASS**, 1 dk 14 sn, 132 görev; yerel UI Preview debug APK | `ux-apk-build.log` |
+| `dart format --output=none --set-exit-if-changed lib test integration_test test_driver` | **PASS**, 282 dosya / 0 değişiklik | Terminal |
+| `dart tools/generate_design_tokens.dart --check` | **PASS** | Terminal |
+| `python -B -m unittest tools.test_audit_android_privacy -v` | **8/8 PASS** | Terminal |
+| `git diff --check` | **PASS**; Windows satır sonu bilgilendirmeleri hata değildir | Terminal |
+
+Yalnız sentetik görseller, fake gateway ve bellek/geçici SQLite fixture'ları
+kullanıldı. Yeni testler dikey/yatay hareket ayrımı, kısa/yukarı hareketin
+karar oluşturmaması, normal/azaltılmış animasyon, üst menüde state/scroll
+korunması, 320 px / %200 yazı ve TR/EN sabit bitirme düğmesinin gerçekten
+tıklanabilir kalmasını kapsar. “Kaydet ve çık” REVIEW/cursor/adayları değiştirmez;
+kapalı ürün kapısı prepare/native istek/journal oluşturmaz. Mevcut stale izin,
+favori/kayıp görsel, çift onay ve UNKNOWN yeniden gönderim regresyonları sürer.
+
+Manuel görsel incelemede üst menülü Home, koyu swipe, kapalı ürün Review ve
+kısa açık-kapı fixture onayı PNG'leri kontrol edildi. Bunlar fiziksel cihaz
+kabulü değildir. Bu düzenleme için gerçek Android cihaz testi **NOT RUN**;
+telefon verileri veya APK'sı değiştirilmedi. iOS/Mac/Xcode **BLOCKED**.
+Üretim `trashExecutionEnabledProvider` değeri **false** kalır.
+
+APK paket kimliği `aapt dump badging` ile
+`test.gallerycleaner.gallery_cleaner.uipreview` olarak doğrulandı. Takip edilen
+Android application ID/signing yapılandırması değişmedi; yalnız mevcut yerel
+init script ile ayrı debug önizlemesi derlendi. Mevcut Gradle/Kotlin gelecek
+sürüm uyarıları sürer. `build/redesign/gallery-cleaner-swiss-blue-preview.apk`
+güncellendi; paylaşılacak kopya ana çalışma klasöründeki
+`build/phone-download/GalleryCleaner-Latest.apk` (131.919.687 byte).
+Yanındaki `latest-apk.json`, dalı, commitlenmemiş UX kaynaklarını, boyutu ve
+dosya hash'ini kaydeder; GitHub'a yüklenmez. Bu APK telefona kurulmadı.
+
+### Ayrı commit'lerle gönderim talebi
+
+PM, yerel teslimden sonra değişikliklerin repoya ayrı ayrı gönderilmesini
+istedi. Üç kod commit'i oluşturuldu: `d384ecd` (inceleme/onay), `3057933`
+(kaydırma/çıkış), `de657a0` (üst gezinme). Belgeler dördüncü commit'tir.
+Test/golden'lar ilgili kod commit'ine alındı; iki ortak route/test dosyası
+hunk bazında ayrıldı. Gönderim hazırlığında bütün kod ve PNG'lerin normalize
+edilmiş içerik hash'leri önceki testli çalışma ağacıyla karşılaştırılır.
+Bu, testleri her ara commit'te yeniden çalıştırıldığı iddiası değildir;
+936/936 sonucu yukarıdaki birleşik son kaynak ağacına aittir.
+
+Uzak `.github/workflows/ci.yml` tekrar okundu: `pull_request`, yalnız `main`
+dalında `push` ve `workflow_dispatch` olayları vardır. Gönderim yalnız yeni
+`feature/ux-flow-simplification` dalına yapılır; PR/merge/manual workflow
+başlatılmaz. Önceki CI kullanmama talebi korunur.

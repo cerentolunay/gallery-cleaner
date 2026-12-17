@@ -1,6 +1,6 @@
 # Gallery Cleaner · Navigasyon sözleşmesi
 
-15 Aralık 2026 · [Router](../../lib/app/router.dart) · [Route sabitleri](../../lib/app/navigation/app_routes.dart) · [Akışlar](flows.md)
+17 Aralık 2026 · [Router](../../lib/app/router.dart) · [Route sabitleri](../../lib/app/navigation/app_routes.dart) · [Akışlar](flows.md)
 
 ## Route envanteri
 
@@ -28,7 +28,9 @@ Query varyantları yeni sayfa değildir; toplam 12 ürün görünümü vardır. 
 
 `StatefulShellRoute.indexedStack`, Ana Sayfa/Geçmiş/Ayarlar için ayrı branch navigator tutar. `GalleryTabShell`, `goBranch(index)` ile geçer; seçili sekmeye yeniden basmak branch'i sıfırlamaz. Sekme değişimi mevcut ekran state'ini gereksiz yok etmez.
 
-Filter/swipe/review/sonuç kök navigator üzerindedir; bottom navigation bu akışlarda görünmez. Filter Home'dan `push` ile açılır. Home/Geçmiş/Ayarlar çıkışları `go` ile ilgili branch'i seçer.
+Gezinme ekranın üstündedir: ana ekran için ev simgesi, Geçmiş ve Ayarlar. Dar ekran veya büyük yazıda üç hedef de erişilebilir açıklaması olan simgelere dönüşür. Ana ekranda ayrıca “Ana Sayfa” başlığı tekrarlanmaz. Alt sekme çubuğu yoktur.
+
+Filter/swipe/review/sonuç kök navigator üzerindedir; üst gezinme bu akışlarda görünmez. Filter Home'dan `push` ile açılır. Home/Geçmiş/Ayarlar çıkışları `go` ile ilgili branch'i seçer.
 
 ## Başlangıç ve izin
 
@@ -47,9 +49,10 @@ Admission yalnız session metadata yükler. Geçersiz ID güvenli unavailable g�
 | Çıkış | Davranış |
 |---|---|
 | Filter geri | Home; yeni session/native işlem yok |
-| Swipe kapat / Android geri | Aktif/duraklatılmış session güvenle pause; kayıt başarısızsa sessiz çıkış yok |
-| Swipe → review | Mevcut application geçişi; native taşıma yok |
+| Swipe kapat / fotoğrafı aşağı kaydır / Android geri | Aktif/duraklatılmış session güvenle pause; kayıt başarısızsa sessiz çıkış yok. Aşağı kaydırma yeni karar yazmaz; yatay kaydırma kararları korunur |
+| Swipe → “Bitir ve gözden geçir” | Mevcut application geçişi; native taşıma yok. Aday incelemesine kalan fotoğraflar bitmeden girilebilir |
 | Review geri | Controller sonucu ve cursor'a göre güvenli swipe/Home; işlem/recovery durumunda Result. Route değişimi adayları silmez |
+| Review “Kaydet ve çık” | Home; REVIEW durumu, cursor ve adaylar korunur. Bu eylem toplu iptal değildir |
 | Review toplu iptal | Ayrı onay sonrası yerel aday güncellemesi; native işlem yok |
 | Uygulama dialogu geri/vazgeç | Review; sıfır native istek |
 | Result geri / Ana Sayfa | Home; sonuç salt okunur |
@@ -59,3 +62,9 @@ Admission yalnız session metadata yükler. Geçersiz ID güvenli unavailable g�
 İzin revizyonu değişmişse veya unresolved işlem editing'i kilitliyorsa çıkış eski erişimle yeni işlem başlatmaz. Session-to-session geçişte önceki admission pause tamamlanana kadar korunur.
 
 Widget back kontrolü iOS edge-back cihaz kabulü değildir. Xcode/cihaz yokken iOS gesture PASS sayılmaz. [Test kaydı](../test-evidence.md)
+
+## İnceleme ve onay
+
+Ürünün taşıma kapısı kapalıyken aday ekranı kısa bir kullanılabilirlik açıklaması ve “Kaydet ve çık” gösterir. Çalışmayan taşıma düğmesi veya aynı başlıkla tekrar açılan çıkmaz bir onay penceresi gösterilmez. Kapı açılmaz; adayları düzenleme ve sonradan devam etme korunur.
+
+Taşıma açık olan doğrulama ortamında akış: aday ızgarası → “Çöp kutusuna taşınsın mı?” uygulama onayı → sistem onayı. Grup iptali ve eşzamanlanan cihaz etkisi onayda görünür; kalıcı silmeme, boyut ve saklama ayrıntıları “Bilmen gerekenler” altında açılır. İzin, favori koruması, erişilemeyen görsel ve UNKNOWN kilitleri sürer. [Bu düzenlemenin kapsamı](UX_FLOW_SIMPLIFICATION.md)

@@ -12,9 +12,9 @@ Uygulama kullanıcı fotoğraflarını kalıcı olarak silmez. Galeriden erişim
 
 ## Mevcut kodun durumu
 
-Android ENG-06 prototipi yalnız üretilmiş fixture için `MediaStore.createTrashRequest(resolver, ..., true)` kullanır ve sonrasında IS_TRASHED kontrol eder. Doğrudan silme alternatifi yoktur. Bu prototip, kullanıcının tüm galerisi için üretim toplu taşıma akışının tamamlandığı anlamına gelmez. Gerçek toplu işlem ilgili ENG-19/21 görevlerinde bağlanacaktır.
+Android ENG-06 prototipi yalnız üretilmiş fixture için `MediaStore.createTrashRequest(resolver, ..., true)` kullanır ve sonrasında IS_TRASHED kontrol eder. Doğrudan silme alternatifi yoktur. ENG-19/21 toplu işlem ve recovery orkestrasyonu mevcut kodda bağlıdır; bu, ürün güvenlik kapısının veya tüm platform kabulünün tamamlandığı anlamına gelmez.
 
-iOS çöp kutusu eşdeğeri/Recently Deleted davranışı gerçek platformda doğrulanmadan özellik açılmaz. Platform kabulü hâlâ ayrıdır. UI-02 router'ı hiçbir taşıma veya silme isteği başlatmaz; review dialog'unda gerçek işlem katmanı henüz bağlı olmadığı için onay kapalıdır.
+iOS çöp kutusu eşdeğeri/Recently Deleted davranışı gerçek platformda doğrulanmadan özellik açılmaz. Platform kabulü hâlâ ayrıdır. Router hiçbir taşıma veya silme isteği başlatmaz. Güncel orkestrasyon bağlı olsa da `trashExecutionEnabledProvider` ürün kabulü tamamlanana kadar kapalıdır. 17 Aralık UX düzenlemesi bu kapıyı açmaz; kapalı sürümde çalışmayan bir onay penceresi yerine kısa açıklama ve adayları koruyan “Kaydet ve çık” eylemi gösterilir.
 
 ## Kullanıcıya gösterilen dil
 
